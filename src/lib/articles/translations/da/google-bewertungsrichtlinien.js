@@ -96,7 +96,7 @@ const article = {
       ["Op til 4 uger, med tekst", "ca. 90 %", "**199 €**"],
       ["Alle andre (ældre end 4 uger eller uden tekst)", "–", "Tilgængelig igen fra januar 2027"],
     ] },
-    { t: "p", text: "For de anmeldelser, vi accepterer efter den gratis vurdering, gælder mængderabat: fra 3 anmeldelser **−10 %**, fra 5 **−15 %**, fra 10 **−30 %** – på hver fjernet anmeldelse. For anmeldelser med tekst op til 4 uger gamle tager det som regel 1–2 uger. Anmelderen får ikke at vide, hvem der bad om fjernelsen. Mere om priser: [hvad koster det at fjerne en Google-anmeldelse?](/da/magasin/pris-fjerne-google-anmeldelse/)." },
+    { t: "p", text: "For de anmeldelser, vi accepterer efter den gratis vurdering, gælder mængderabat: fra 3 anmeldelser **−10 %**, fra 5 **−15 %**, fra 10 **−30 %** – på hver fjernet anmeldelse. For anmeldelser med tekst op til 4 uger gamle tager det som regel {DF}. Anmelderen får ikke at vide, hvem der bad om fjernelsen. Mere om priser: [hvad koster det at fjerne en Google-anmeldelse?](/da/magasin/pris-fjerne-google-anmeldelse/)." },
     { t: "note", title: "Er din Google-profil selve problemet?", text: "Skal hele Google-virksomhedsprofilen forsvinde? Læs vores guide [slet Google-virksomhedsprofil](/da/magasin/slet-google-virksomhedsprofil/): hvad Googles officielle trin faktisk gør, og hvordan profilen fjernes med alle anmeldelser." },
     { t: "cta", title: "Hvilke af dine anmeldelser bryder reglerne?", text: "Søg din profil, sæt flueben ved anmeldelserne, så fortæller vi ærligt, hvilke der kan fjernes. **Du betaler kun, når anmeldelsen faktisk er væk.**", btn: "Få gratis vurdering", href: "/da/tjek-profil/?start=reviews", trust: ["Gratis vurdering", "Kun ved succes", "Kun Googles procedurer"] },
   ],
@@ -105,7 +105,7 @@ const article = {
     { q: "Fjerner Google en anmeldelse, hvis jeg er uenig i den?", a: "Nej. Uenighed alene er **ikke en overtrædelse**. Ærlig kritik fra rigtige kunder bliver stående; her er et venligt offentligt svar det bedste skridt." },
     { q: "Er en 1-stjerne-anmeldelse uden tekst en overtrædelse?", a: "Ikke automatisk. Har anmelderen aldrig været kunde, eller er bedømmelsen en del af en falsk bølge eller en interessekonflikt, er chancerne for fjernelse derimod gode." },
     { q: "Hvor mange gange kan jeg klage over ”ingen overtrædelse”?", a: "**Én gang pr. anmeldelse** i Googles værktøj til administration af anmeldelser. Derefter er afgørelsen endelig; ved ulovligt indhold kan du stadig sende en juridisk anmodning." },
-    { q: "Hvor lang tid går der, før Google vurderer en rapporteret anmeldelse?", a: "Alt fra dage til uger; Google lover ingen tidsramme. Hos os tager en fjernelse som regel 1–2 uger for anmeldelser med tekst op til 4 uger gamle." },
+    { q: "Hvor lang tid går der, før Google vurderer en rapporteret anmeldelse?", a: "Alt fra dage til uger; Google lover ingen tidsramme. Hos os tager en fjernelse som regel {DF} for anmeldelser med tekst op til 4 uger gamle." },
     { q: "Hvad koster det at få fjernet en anmeldelse?", a: "**199 €** pr. fjernet anmeldelse op til 4 uger gammel med tekst; alle andre (ældre eller uden tekst) er tilgængelig igen fra januar 2027. Du betaler kun, når anmeldelsen faktisk er væk – intet på forhånd." },
   ],
   related: [

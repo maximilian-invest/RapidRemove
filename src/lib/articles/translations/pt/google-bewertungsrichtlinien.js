@@ -95,7 +95,7 @@ const article = {
       "**199 € por avaliação removida** com texto até 4 semanas. Só paga quando a avaliação desaparecer. Avaliações com mais de 4 semanas e classificações só com estrelas: disponível novamente a partir de janeiro de 2027.",
       "**Probabilidade de sucesso:** cerca de **90 %** em avaliações até 4 semanas, cerca de **50 %** nas mais antigas.",
       "**Desconto de volume** nas avaliações aceites: 3+ −10 %, 5+ −15 %, 10+ −30 %.",
-      "**Prazo:** avaliações com texto até 4 semanas, normalmente 1–2 semanas.",
+      "**Prazo:** avaliações com texto até 4 semanas, normalmente {DF}.",
     ] },
     { t: "p", text: "Desde 2023 removemos mais de 1.600 Perfis de Empresa no Google e fizemos mais de 20.000 verificações gratuitas para clientes em mais de 50 países. Preços e encomenda: [serviço de remoção de avaliações do Google](/pt/remover-uma-avaliacao/)." },
     { t: "note", title: "O problema é o perfil inteiro no Google?", text: "Se o que deve desaparecer é o perfil de empresa inteiro no Google, o guia [eliminar perfil de empresa no Google](/pt/revista/eliminar-perfil-empresa-google/) explica o que os passos oficiais do Google fazem realmente e como a ficha é removida com todas as avaliações." },

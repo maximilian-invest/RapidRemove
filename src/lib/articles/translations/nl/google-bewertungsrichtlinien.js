@@ -96,7 +96,7 @@ const article = {
       ["Met tekst, tot 4 weken", "ca. 90 %", "**€ 199**"],
       ["Alle andere (ouder dan 4 weken of alleen sterren)", "–", "Weer beschikbaar vanaf januari 2027"],
     ] },
-    { t: "p", text: "Voor de reviews die we na de gratis beoordeling accepteren, geldt een staffelkorting: vanaf 3 reviews **−10 %**, vanaf 5 **−15 %**, vanaf 10 **−30 %** – op elke verwijderde review. Reviews met tekst tot 4 weken oud zijn meestal binnen 1–2 weken weg. Oudere reviews en beoordelingen met alleen sterren zijn weer beschikbaar vanaf januari 2027. De schrijver hoort niet wie om verwijdering vroeg. Meer over prijzen: [wat kost het om een Google review te verwijderen?](/nl/magazine/kosten-google-review-verwijderen/)." },
+    { t: "p", text: "Voor de reviews die we na de gratis beoordeling accepteren, geldt een staffelkorting: vanaf 3 reviews **−10 %**, vanaf 5 **−15 %**, vanaf 10 **−30 %** – op elke verwijderde review. Reviews met tekst tot 4 weken oud zijn meestal binnen {DF} weg. Oudere reviews en beoordelingen met alleen sterren zijn weer beschikbaar vanaf januari 2027. De schrijver hoort niet wie om verwijdering vroeg. Meer over prijzen: [wat kost het om een Google review te verwijderen?](/nl/magazine/kosten-google-review-verwijderen/)." },
     { t: "note", title: "Is uw Google-profiel zelf het probleem?", text: "Moet het hele Google-bedrijfsprofiel verdwijnen? Lees dan onze handleiding [Google-bedrijfsprofiel verwijderen](/nl/magazine/google-bedrijfsprofiel-verwijderen/): wat de officiële stappen van Google echt doen en hoe het profiel met alle reviews verdwijnt." },
     { t: "cta", title: "Welke van uw reviews schenden de regels?", text: "Zoek uw profiel, vink de reviews aan en wij zeggen eerlijk welke verwijderbaar zijn. **Alleen betalen als de review echt weg is.**", btn: "Gratis laten beoordelen", href: "/nl/profiel-checken/?start=reviews", trust: ["Gratis beoordeling", "Alleen bij succes", "Alleen procedures van Google"] },
   ],
@@ -105,7 +105,7 @@ const article = {
     { q: "Verwijdert Google een review als ik het er niet mee eens ben?", a: "Nee. Onenigheid alleen is **geen schending**. Eerlijke kritiek van echte klanten blijft staan; dan is een beleefde openbare reactie de beste stap." },
     { q: "Is een 1-sterreview zonder tekst een schending?", a: "Niet automatisch. Was de reviewer nooit klant, of is de review deel van een nepgolf of een belangenconflict, dan zijn de kansen op verwijdering wel goed." },
     { q: "Hoe vaak kan ik in beroep gaan tegen „geen schending”?", a: "**Eén keer per review**, in de Reviewbeheertool van Google. Na dat beroep is de beslissing definitief; bij onwettige inhoud blijft een juridisch verzoek mogelijk." },
-    { q: "Hoe lang duurt het voordat Google een gemelde review beoordeelt?", a: "Dat varieert van dagen tot weken; Google geeft geen vaste termijn. Bij ons duurt een verwijdering meestal 1–2 weken bij reviews met tekst tot 4 weken oud." },
+    { q: "Hoe lang duurt het voordat Google een gemelde review beoordeelt?", a: "Dat varieert van dagen tot weken; Google geeft geen vaste termijn. Bij ons duurt een verwijdering meestal {DF} bij reviews met tekst tot 4 weken oud." },
     { q: "Wat kost het om een review te laten verwijderen?", a: "**€ 199** per verwijderde review met tekst tot 4 weken oud; alle andere (ouder of alleen sterren) zijn weer beschikbaar vanaf januari 2027. U betaalt alleen als de review echt weg is – niets vooraf." },
   ],
   related: [

@@ -49,7 +49,7 @@ const article = {
     { t: "table", head: ["Väg", "Vad tas bort", "Tid", "Framgång", "Kostnad"], rows: [
       ["Rapportera själv", "enskild recension", "osäkert", "låg", "gratis"],
       ["Advokat", "enskild recension", "3–9 månader", "ca 90 %", "per recension, förskott"],
-      ["RapidRemove (enskilda recensioner)", "utvalda recensioner (betyg utan text: tillgängligt igen från januari 2027)", "oftast 1–2 veckor (recensioner med text upp till 4 veckor gamla)", "Google avgör", "Betyg utan text: tillgängligt igen från januari 2027"],
+      ["RapidRemove (enskilda recensioner)", "utvalda recensioner (betyg utan text: tillgängligt igen från januari 2027)", "oftast {DF} (recensioner med text upp till 4 veckor gamla)", "Google avgör", "Betyg utan text: tillgängligt igen från januari 2027"],
       ["RapidRemove (profilborttagning)", "**hela profilen + alla recensioner**", "24–48 tim", "betalning vid framgång", "fast pris efter framgång"],
     ] },
     { t: "p", text: "Vid profilborttagningen betalar du först **efter framgång**, och tack vare garantin tas en profil som dyker upp igen bort utan kostnad." },
@@ -62,7 +62,7 @@ const article = {
     { q: "Hur anmäler jag ett stjärnbetyg utan kommentar?", a: "Via trepunktsmenyn bredvid recensionen, klicka på Rapportera recension och ange som skäl den saknade kopplingen till tjänsten. Statusen följer du via Googles verktyg för hantering av recensioner." },
     { q: "Vad gör jag om Google inte tar bort recensionen?", a: "För en enskild recension hjälper en konkret motiverad invändning från en advokat – eller RapidRemoves borttagning av enskilda recensioner, som för stjärnbetyg utan text är tillgängligt igen från januari 2027. Är din profil skadad som helhet och du vill ha en nystart är profilborttagning via RapidRemove den mest tillförlitliga vägen – då försvinner alla recensioner med profilen." },
     { q: "Tar RapidRemove bort den enskilda 1-stjärniga recensionen?", a: "Stjärnbetyg utan text kräver ett specialförfarande, som är **tillgängligt igen från januari 2027**. Med [borttagning av enskilda recensioner](/sv/ta-bort-omdome/) kan du redan nu ta bort recensioner med text upp till 4 veckor gamla (199 €, bara vid framgång). Är profilen skadad som helhet är borttagning av hela profilen med alla recensioner den grundligaste vägen. Priser och mängdrabatter i detalj hittar du i vår guide om [tjänsten för att ta bort Google-recensioner](/sv/magasin/ta-bort-google-recension-tjanst/)." },
-    { q: "Hur snabbt blir man av med recensionerna?", a: "Via profilborttagning ofta inom 24 till 48 timmar, en enskild recension via RapidRemove oftast på 1–2 veckor om den har text och är högst 4 veckor gammal (betyg utan text: tillgängligt igen från januari 2027) – betydligt snabbare än den flera månader långa rättsliga vägen." },
+    { q: "Hur snabbt blir man av med recensionerna?", a: "Via profilborttagning ofta inom 24 till 48 timmar, en enskild recension via RapidRemove oftast på {DF} om den har text och är högst 4 veckor gammal (betyg utan text: tillgängligt igen från januari 2027) – betydligt snabbare än den flera månader långa rättsliga vägen." },
   ],
   related: [
     { label: "Radera Google-företagsprofil", url: "/sv/magasin/radera-google-foretagsprofil/" },

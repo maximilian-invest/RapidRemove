@@ -106,7 +106,7 @@ const article = {
     { q: "Får jag be en kund ändra sin recension?", a: "Ja, om det är en riktig kund och du har löst problemet. Erbjud **ingen rabatt, present eller annan belöning** – det bryter mot Googles policy." },
     { q: "Försvinner recensionerna om jag markerar profilen som permanent stängd?", a: "Nej. Vid ”permanent stängd” syns både uppgifterna och recensionerna kvar. Bara om hela företagsprofilen raderas försvinner alla recensioner – även de bra." },
     { q: "Vad kostar det att få en Google-recension borttagen?", a: "Hos RapidRemove **199 € per borttagen recension** med text upp till 4 veckor. Du betalar bara om recensionen verkligen försvinner; går den inte att ta bort kostar det ingenting. Äldre recensioner och rena stjärnbetyg utan text är tillgängligt igen från januari 2027." },
-    { q: "Hur lång tid tar det innan en recension är borta?", a: "För recensioner med text upp till 4 veckor gamla oftast 1–2 veckor. Google lovar själv ingen fast handläggningstid – granskningen kan ta allt från dagar till veckor." },
+    { q: "Hur lång tid tar det innan en recension är borta?", a: "För recensioner med text upp till 4 veckor gamla oftast {DF}. Google lovar själv ingen fast handläggningstid – granskningen kan ta allt från dagar till veckor." },
   ],
   related: [
     { label: "Ta bort enskilda Google-recensioner", url: "/sv/ta-bort-omdome/" },

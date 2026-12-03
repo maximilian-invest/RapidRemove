@@ -27,6 +27,9 @@ await ok("Formate je Sprache", () => {
   assert.equal(B.fmtTier({ min: 1, max: 1, unit: "w" }, "en"), "1 week");
   assert.equal(B.fmtTier({ min: 5, max: 5, unit: "d" }, "fr"), "5 jours");
   assert.equal(B.fmtTier({ min: 7, max: 21, unit: "d" }, "xx"), "7–21 days");
+  assert.equal(B.fmtTier({ min: 1, max: 2, unit: "m" }, "de"), "1–2 Monate");
+  assert.equal(B.fmtTier({ min: 1, max: 2, unit: "m" }, "ja"), "1〜2か月");
+  assert.equal(B.fillDur("Meist in {DF} gelöscht", "de", { fresh: { min: 1, max: 2, unit: "m" }, other: { min: 1, max: 2, unit: "m" } }), "Meist in 1–2 Monaten gelöscht");
 });
 await ok("Deutsch: Dativ nach „in“/„von“, sonst Nominativ", () => {
   assert.equal(B.fillDur("Meist in {DF} gelöscht", "de", D721), "Meist in 7–21 Tagen gelöscht");
@@ -43,7 +46,9 @@ await ok("Ungültige Werte → Standard", () => {
   assert.equal(B.normTier({ min: 0, max: 2, unit: "w" }), null);
   assert.equal(B.normTier({ min: 5, max: 3, unit: "d" }), null);
   assert.equal(B.normTier({ min: 1, max: 400, unit: "d" }), null);
-  assert.equal(B.normTier({ min: 1, max: 2, unit: "m" }), null);
+  assert.deepEqual(B.normTier({ min: 1, max: 2, unit: "m" }), { min: 1, max: 2, unit: "m" });
+  assert.equal(B.normTier({ min: 1, max: 13, unit: "m" }), null);
+  assert.equal(B.normTier({ min: 1, max: 2, unit: "y" }), null);
   assert.deepEqual(B.normDur({ fresh: { min: "7", max: "21", unit: "d" } }), { fresh: { min: 7, max: 21, unit: "d" }, other: { min: 1, max: 2, unit: "w" } });
 });
 await ok("Website und Backend formatieren identisch", () => {

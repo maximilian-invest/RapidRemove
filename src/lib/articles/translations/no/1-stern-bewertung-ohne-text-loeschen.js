@@ -49,7 +49,7 @@ const article = {
     { t: "table", head: ["Vei", "Hva fjernes", "Varighet", "Suksess", "Pris"], rows: [
       ["Rapporter selv", "enkeltanmeldelse", "usikkert", "lav", "gratis"],
       ["Advokat", "enkeltanmeldelse", "3-9 måneder", "ca. 90 %", "per anmeldelse, forskudd"],
-      ["RapidRemove (enkeltanmeldelse)", "utvalgte anmeldelser (rene stjernevurderinger: tilgjengelig igjen fra januar 2027)", "som regel 1–2 uker (anmeldelser med tekst opptil 4 uker gamle)", "Google avgjør", "Rene stjernevurderinger: tilgjengelig igjen fra januar 2027"],
+      ["RapidRemove (enkeltanmeldelse)", "utvalgte anmeldelser (rene stjernevurderinger: tilgjengelig igjen fra januar 2027)", "som regel {DF} (anmeldelser med tekst opptil 4 uker gamle)", "Google avgjør", "Rene stjernevurderinger: tilgjengelig igjen fra januar 2027"],
       ["RapidRemove (profilfjerning)", "**hele profilen + alle anmeldelser**", "24-48 t", "betaling ved suksess", "fast pris etter suksess"],
     ] },
     { t: "p", text: "Ved profilfjerningen betaler du først **etter suksess**, og takket være garantien fjernes en profil som dukker opp igjen, uten kostnad." },
@@ -62,7 +62,7 @@ const article = {
     { q: "Hvordan rapporterer jeg en stjernevurdering uten kommentar?", a: "Via tre-prikker-menyen ved siden av anmeldelsen, klikk på Rapporter anmeldelse og angi som begrunnelse den manglende sammenhengen med tjenesten. Statusen følger du via Googles verktøy for håndtering av anmeldelser." },
     { q: "Hva gjør jeg hvis Google ikke fjerner anmeldelsen?", a: "For en enkelt anmeldelse kan en konkret begrunnet innsigelse fra en advokat hjelpe – eller RapidRemoves fjerning av enkeltanmeldelser: anmeldelser med tekst opptil 4 uker (199 €, bare ved suksess); rene stjernevurderinger uten tekst og eldre anmeldelser er tilgjengelig igjen fra januar 2027. Er profilen din skadet som helhet, og vil du ha en ny start, er profilfjerning via RapidRemove den mest pålitelige veien – da forsvinner alle anmeldelser med profilen." },
     { q: "Fjerner RapidRemove den enkelte 1-stjerners anmeldelsen?", a: "Rene 1-stjerners vurderinger uten tekst krever en mer omfattende prosedyre, som er **tilgjengelig igjen fra januar 2027**. [Fjerning av enkeltanmeldelser](/no/fjern-omtale/) dekker allerede nå anmeldelser med tekst opptil 4 uker gamle: ca. 90 % sjanse og 199 € per fjernet anmeldelse – du betaler bare ved suksess, og **beløpet trekkes automatisk først etter fjerningen**. Eldre anmeldelser er også tilgjengelig igjen fra januar 2027. Er profilen skadet som helhet, er fjerning av hele profilen med alle anmeldelser alternativet." },
-    { q: "Hvor raskt blir man kvitt anmeldelsene?", a: "Via profilfjerning ofte innen 24 til 48 timer, ved fjerning av en enkeltanmeldelse vanligvis 1–2 uker for anmeldelser med tekst opptil 4 uker gamle (rene stjernevurderinger uten tekst: tilgjengelig igjen fra januar 2027) – betydelig raskere enn den flere måneder lange rettslige veien for en enkelt anmeldelse." },
+    { q: "Hvor raskt blir man kvitt anmeldelsene?", a: "Via profilfjerning ofte innen 24 til 48 timer, ved fjerning av en enkeltanmeldelse vanligvis {DF} for anmeldelser med tekst opptil 4 uker gamle (rene stjernevurderinger uten tekst: tilgjengelig igjen fra januar 2027) – betydelig raskere enn den flere måneder lange rettslige veien for en enkelt anmeldelse." },
   ],
   related: [
     { label: "Slette Google-bedriftsprofil", url: "/no/magasin/slett-google-bedriftsprofil/" },

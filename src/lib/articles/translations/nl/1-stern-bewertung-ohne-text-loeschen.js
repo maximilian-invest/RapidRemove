@@ -49,7 +49,7 @@ const article = {
     { t: "table", head: ["Weg", "Wat wordt verwijderd", "Duur", "Succes", "Kosten"], rows: [
       ["Zelf rapporteren", "losse review", "onzeker", "gering", "gratis"],
       ["Advocaat", "losse review", "3 – 9 maanden", "ca. 90 %", "per review, vooraf"],
-      ["RapidRemove (losse reviews)", "**geselecteerde reviews** (alleen sterren: weer beschikbaar vanaf januari 2027)", "meestal 1–2 weken (reviews met tekst tot 4 weken oud)", "Google beslist", "Alleen sterren: weer beschikbaar vanaf januari 2027"],
+      ["RapidRemove (losse reviews)", "**geselecteerde reviews** (alleen sterren: weer beschikbaar vanaf januari 2027)", "meestal {DF} (reviews met tekst tot 4 weken oud)", "Google beslist", "Alleen sterren: weer beschikbaar vanaf januari 2027"],
       ["RapidRemove (profielverwijdering)", "**heel profiel + alle reviews**", "24 – 48 uur", "betaling alleen bij succes", "vaste prijs na succes"],
     ] },
     { t: "p", text: "Bij de profielverwijdering betaalt u pas **na succes**, en dankzij de garantie wordt een opnieuw opduikend profiel gratis verwijderd." },
@@ -62,7 +62,7 @@ const article = {
     { q: "Hoe rapporteer ik een sterbeoordeling zonder commentaar?", a: "Klik via het menu met drie puntjes naast de review op Review rapporteren en geef als reden het ontbrekende verband met de dienst op. De status volgt u via de Google-tool voor het beheer van reviews." },
     { q: "Wat te doen als Google de review niet verwijdert?", a: "Voor een losse review zonder tekst helpt een concreet onderbouwde betwisting door een advocaat; de uitgebreidere procedure van RapidRemove ([losse reviews verwijderen](/nl/review-laten-verwijderen/)) is weer beschikbaar vanaf januari 2027. Is uw profiel in zijn geheel beschadigd en wilt u een nieuwe start, dan is profielverwijdering via RapidRemove de betrouwbaarste weg – daarbij verdwijnen alle reviews met het profiel." },
     { q: "Verwijdert RapidRemove die ene 1-sterreview?", a: "Beoordelingen met alleen sterren en geen tekst vereisen een uitgebreidere procedure, die **weer beschikbaar vanaf januari 2027** is. Via [losse reviews verwijderen](/nl/review-laten-verwijderen/) kunt u nu al reviews met tekst tot 4 weken oud laten verwijderen: € 199, alleen bij succes, met staffelkorting vanaf 3 reviews. Oudere reviews zijn eveneens weer beschikbaar vanaf januari 2027. Is uw profiel als geheel beschadigd, dan blijft profielverwijdering de grondigste weg. Hoe u bestelt en wat meerdere reviews kosten, leest u in ons artikel over de [Google-review-verwijderservice](/nl/magazine/google-review-verwijderen-service/)." },
-    { q: "Hoe snel ben je de reviews kwijt?", a: "Via profielverwijdering vaak binnen 24 tot 48 uur, een losse review via RapidRemove meestal binnen 1–2 weken als die tekst heeft en hooguit 4 weken oud is (alleen sterren: weer beschikbaar vanaf januari 2027) – aanzienlijk sneller dan de juridische weg van meerdere maanden." },
+    { q: "Hoe snel ben je de reviews kwijt?", a: "Via profielverwijdering vaak binnen 24 tot 48 uur, een losse review via RapidRemove meestal binnen {DF} als die tekst heeft en hooguit 4 weken oud is (alleen sterren: weer beschikbaar vanaf januari 2027) – aanzienlijk sneller dan de juridische weg van meerdere maanden." },
   ],
   related: [
     { label: "Google-bedrijfsprofiel (Mijn Bedrijf) verwijderen", url: "/nl/magazine/google-bedrijfsprofiel-verwijderen/" },

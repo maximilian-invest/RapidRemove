@@ -331,7 +331,7 @@ const DUR_TIERS = [
   ["fresh", "199 · bis 4 Wochen, mit Text", "Meist in {DF} gelöscht"],
   ["other", "250 · alle anderen (für Kunden pausiert bis Jänner 2027)", "Meist in {DO} gelöscht"],
 ];
-const DUR_PRESETS = [{ min: 1, max: 2, unit: "w" }, { min: 7, max: 14, unit: "d" }, { min: 7, max: 21, unit: "d" }, { min: 2, max: 4, unit: "w" }];
+const DUR_PRESETS = [{ min: 1, max: 2, unit: "w" }, { min: 7, max: 14, unit: "d" }, { min: 7, max: 21, unit: "d" }, { min: 2, max: 4, unit: "w" }, { min: 1, max: 2, unit: "m" }];
 function ExpressDurScreen({ ctx }) {
   const { setMoreSub, toast } = ctx;
   const [saved, setSaved] = React.useState(null); // normDur vom Server
@@ -366,7 +366,7 @@ function ExpressDurScreen({ ctx }) {
           <div key={k} className="card">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
               <b style={{ fontSize: 15 }}>{label}</b>
-              <div className="seg2">{[["d", "Tage"], ["w", "Wochen"]].map(([u, l]) => <button key={u} type="button" className={f[k].unit === u ? "on" : ""} onClick={() => set(k, { unit: u })}>{l}</button>)}</div>
+              <div className="seg2">{[["d", "Tage"], ["w", "Wochen"], ["m", "Monate"]].map(([u, l]) => <button key={u} type="button" className={f[k].unit === u ? "on" : ""} onClick={() => set(k, { unit: u })}>{l}</button>)}</div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <label className="pfld" style={{ margin: 0 }}><span>von</span><input type="number" inputMode="numeric" min={1} max={DUR_MAX} value={f[k].min} onChange={(e) => set(k, { min: e.target.value })} /></label>
@@ -380,7 +380,7 @@ function ExpressDurScreen({ ctx }) {
               })}
             </div>
             <p style={{ fontSize: 13, margin: "12px 0 0", color: bad ? "var(--danger)" : "var(--g3)" }}>
-              {bad ? `Bitte ganze Zahlen 1–${DUR_MAX}, „bis“ mindestens so groß wie „von“.` : <>Kunden sehen: <b style={{ color: "var(--ink,#111)" }}>„{fillDur(sample, "de", { fresh: t, other: t })}“</b> · EN „{fmtTier(t, "en")}“</>}
+              {bad ? `Bitte ganze Zahlen, höchstens ${DUR_MAX} Tage bzw. 12 Monate, „bis“ mindestens so groß wie „von“.` : <>Kunden sehen: <b style={{ color: "var(--ink,#111)" }}>„{fillDur(sample, "de", { fresh: t, other: t })}“</b> · EN „{fmtTier(t, "en")}“</>}
             </p>
           </div>
         );

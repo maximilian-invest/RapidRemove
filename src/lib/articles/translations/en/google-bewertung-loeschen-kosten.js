@@ -29,7 +29,7 @@ const article = {
       ["Cost model", "Free", "Hourly, usually upfront", "Per attempt or in advance; prices often hidden", "**$199 per removed review** (up to 4 weeks old, with text); all others available again from January 2027"],
       ["If the review stays", "You've lost time", "You still pay", "Money is usually gone", "**You pay nothing**"],
       ["Risk", "Low cost, low success rate", "High cost, uncertain outcome", "Paying for nothing", "**None on cost**"],
-      ["Typical duration", "Days to weeks, no fixed timeline", "Often months", "Varies", "Usually 1–2 weeks (≤ 4 weeks, with text)"],
+      ["Typical duration", "Days to weeks, no fixed timeline", "Often months", "Varies", "Usually {DF} (≤ 4 weeks, with text)"],
       ["Effort for you", "Medium (reporting, tracking, appeal)", "High (briefing, documents, follow-up)", "Medium", "About 2 minutes"],
     ] },
     { t: "p", text: "**Reporting yourself** is the right first step if you have time and a clear policy violation. You report the review in Google Maps or your Business Profile, then track the status in Google's [Reviews Management Tool](https://support.google.com/business/workflow/9945796), where you can **appeal once** if Google decides there's no violation. Step by step: [how to delete a Google review yourself](/en/magazine/how-to-delete-a-google-review/)." },
@@ -69,7 +69,7 @@ const article = {
     { t: "h2", id: "payment", text: "How payment works: per removed review", toc: "How you pay" },
     { t: "p", text: "You pay **after** a review has been removed, never before. Once it's gone, that review is **charged automatically** to the card or PayPal you stored when ordering." },
     { t: "ul", items: [
-            "**Different reviews come down at different times.** Reviews up to 4 weeks old with text usually take 1–2 weeks ([how long Google takes](/en/magazine/how-long-does-google-take-to-remove-a-review/)).",
+            "**Different reviews come down at different times.** Reviews up to 4 weeks old with text usually take {DF} ([how long Google takes](/en/magazine/how-long-does-google-take-to-remove-a-review/)).",
       "That's why each review is **charged separately** as soon as it's removed, not the whole batch at once.",
       "Your **volume discount is already included** in every charge.",
       "You can store a **card or PayPal**.",

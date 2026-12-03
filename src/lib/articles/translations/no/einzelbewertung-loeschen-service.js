@@ -50,7 +50,7 @@ const article = {
         ["10 eller flere", "**−30 %**"],
       ] },
       { t: "p", text: "**Eksempler:** 3 ferske anmeldelser med tekst koster 597 €, minus 10 % = **537,30 €**. 5 ferske anmeldelser koster 995 €, minus 15 % = **845,75 €**. Rabattrinnet avhenger av hvor mange anmeldelser **vi godtar etter den gratis vurderingen**, og rabatten gjelder for hver av dem som blir fjernet. Du betaler fortsatt bare for anmeldelser som faktisk forsvinner: godtar vi 3 og 2 blir fjernet, betaler du 2 × 199 € minus 10 % = **358,20 €**; hvert beløp trekkes først når anmeldelsen er fjernet." },
-      { t: "p", text: "**Betaling per anmeldelse:** hvor lang tid fjerningen tar, kan variere fra anmeldelse til anmeldelse – anmeldelser opptil 4 uker gamle med tekst vanligvis 1–2 uker. Derfor trekkes betalingen per anmeldelse: hver anmeldelse trekkes automatisk fra det lagrede kortet eller PayPal så snart den er fjernet. Anmeldelser som vi fortsatt jobber med, koster deg ingenting ennå." },
+      { t: "p", text: "**Betaling per anmeldelse:** hvor lang tid fjerningen tar, kan variere fra anmeldelse til anmeldelse – anmeldelser opptil 4 uker gamle med tekst vanligvis {DF}. Derfor trekkes betalingen per anmeldelse: hver anmeldelse trekkes automatisk fra det lagrede kortet eller PayPal så snart den er fjernet. Anmeldelser som vi fortsatt jobber med, koster deg ingenting ennå." },
       { t: "tip", title: "Bestill tidlig", text: "Sjansen for å lykkes faller fra rundt 90 % til rundt 50 % når en anmeldelse er eldre enn fire uker – og fjerning av eldre anmeldelser er først tilgjengelig igjen fra januar 2027. En fersk falsk anmeldelse er den billigste og sikreste å fjerne. Til sammenligning: advokater tar som regel betalt per anmeldelse **på forskudd**, og det tar ofte måneder ([advokat eller teknisk fjerning?](/no/magasin/negativ-google-anmeldelse-advokat/))." },
 
       { t: "h2", id: "bestellen", text: "Slik bestiller du – på rundt to minutter", toc: "Slik bestiller du" },
@@ -66,13 +66,13 @@ const article = {
       { t: "cta", title: "Velg anmeldelsene som skal bort", text: "Søk etter bedriften din, kryss av for anmeldelsene – og se nøyaktig pris med en gang. **Fra 199 € per fjernet anmeldelse**, ingenting på forskudd.", btn: "Velg anmeldelser", href: "/no/sjekk-profil/?start=reviews", trust: ["Ingenting på forskudd", "Betal per fjernet anmeldelse", "Først en ærlig vurdering"] },
 
       { t: "h2", id: "dauer", text: "Hvor lang tid tar det?", toc: "Varighet" },
-      { t: "p", text: "Anmeldelser opptil 4 uker gamle med tekst: vanligvis **1–2 uker**, noen ganger raskere, i enkelte tilfeller litt lenger, avhengig av anmeldelsen og grunnlaget for fjerningen. Du trenger ikke gjøre noe i mellomtiden – vi holder deg oppdatert. Hva som skjer hos Google i mellomtiden – status på rapporten, verktøyet for administrasjon av anmeldelser og muligheten til å klage – forklarer vi i [hvor lang tid Google bruker på å fjerne en anmeldelse](/no/magasin/hvor-lang-tid-google-fjerne-anmeldelse/)." },
+      { t: "p", text: "Anmeldelser opptil 4 uker gamle med tekst: vanligvis **{DF}**, noen ganger raskere, i enkelte tilfeller litt lenger, avhengig av anmeldelsen og grunnlaget for fjerningen. Du trenger ikke gjøre noe i mellomtiden – vi holder deg oppdatert. Hva som skjer hos Google i mellomtiden – status på rapporten, verktøyet for administrasjon av anmeldelser og muligheten til å klage – forklarer vi i [hvor lang tid Google bruker på å fjerne en anmeldelse](/no/magasin/hvor-lang-tid-google-fjerne-anmeldelse/)." },
 
       { t: "h2", id: "vergleich", text: "Enkeltanmeldelser, hele profilen, advokat eller selv – sammenlignet", toc: "Sammenligning" },
       { t: "table", rrCol: 1, head: ["Kriterium", "Fjerning av enkeltanmeldelser", "Profilfjerning", "Advokat", "Rapportere selv"], rows: [
         ["Hva fjernes", "Valgte anmeldelser", "Hele profilen + alle anmeldelser", "Enkeltanmeldelse", "Enkeltanmeldelse"],
         ["Gode anmeldelser blir stående", "Ja", "Nei", "Ja", "Ja"],
-        ["Varighet", "Som regel 1–2 uker (≤ 4 uker, med tekst)", "Som regel 24–48 timer", "3–9 måneder", "Usikkert"],
+        ["Varighet", "Som regel {DF} (≤ 4 uker, med tekst)", "Som regel 24–48 timer", "3–9 måneder", "Usikkert"],
         ["Pris", "199 €, bare ved fjerning", "Fast pris, etter suksess", "Per anmeldelse, på forskudd", "Gratis"],
         ["Innsats for deg", "2 minutter", "Minimal", "Høy", "Middels"],
       ] },

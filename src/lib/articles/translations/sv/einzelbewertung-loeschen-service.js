@@ -47,7 +47,7 @@ const article = {
         ["10 eller fler", "**−30 %**"],
       ] },
       { t: "p", text: "**Exempel:** 3 färska recensioner kostar 597 €, minus 10 % = **537,30 €**. 5 färska recensioner kostar 995 €, minus 15 % = **845,75 €**. Rabattnivån avgörs av hur många recensioner **vi accepterar efter den kostnadsfria bedömningen**, och den gäller för varje sådan recension som tas bort. Du betalar fortfarande bara för recensioner som faktiskt försvinner: accepterar vi 3 och 2 tas bort, betalar du 2 × 199 € minus 10 % = **358,20 €** – allt dras automatiskt först när respektive recension är borta." },
-      { t: "p", text: "**Betalning per recension:** hur lång tid borttagningen tar kan variera från recension till recension – recensioner upp till 4 veckor gamla med text oftast 1–2 veckor. Därför dras betalningen per recension, automatiskt när respektive recension har tagits bort. Recensioner som vi fortfarande arbetar med kostar dig ingenting än." },
+      { t: "p", text: "**Betalning per recension:** hur lång tid borttagningen tar kan variera från recension till recension – recensioner upp till 4 veckor gamla med text oftast {DF}. Därför dras betalningen per recension, automatiskt när respektive recension har tagits bort. Recensioner som vi fortfarande arbetar med kostar dig ingenting än." },
       { t: "tip", title: "Beställ tidigt", text: "Chansen att lyckas sjunker från ca. 90 % till ca. 50 % när en recension är äldre än fyra veckor – och borttagning av äldre recensioner är först tillgängligt igen från januari 2027. En färsk falsk recension är alltså den billigaste och säkraste att ta bort. Som jämförelse: advokater tar oftast betalt per recension **i förskott**, och det tar ofta månader ([advokat eller teknisk borttagning?](/sv/magasin/negativ-google-recension-advokat/))." },
 
       { t: "h2", id: "bestellen", text: "Så beställer du – på ungefär två minuter", toc: "Så beställer du" },
@@ -63,13 +63,13 @@ const article = {
       { t: "cta", title: "Välj de recensioner som ska bort", text: "Sök ditt företag, bocka i recensionerna – och se det exakta priset direkt. **Från 199 € per borttagen recension**, inget i förskott.", btn: "Välj recensioner", href: "/sv/kontrollera-profil/?start=reviews", trust: ["Inget i förskott", "Betala per borttagen recension", "Först en ärlig bedömning"] },
 
       { t: "h2", id: "dauer", text: "Hur lång tid tar det?", toc: "Tidsåtgång" },
-      { t: "p", text: "Recensioner upp till 4 veckor gamla med text: oftast **1–2 veckor**, ibland snabbare, i enstaka fall något längre, beroende på recensionen och skälet till borttagningen. Du behöver inte göra något under tiden – vi håller dig uppdaterad. Vad som händer hos Google under tiden – anmälans status, verktyget för hantering av recensioner och överklagande – förklarar vi i [hur lång tid det tar för Google att ta bort en recension](/sv/magasin/hur-lang-tid-tar-google-ta-bort-recension/)." },
+      { t: "p", text: "Recensioner upp till 4 veckor gamla med text: oftast **{DF}**, ibland snabbare, i enstaka fall något längre, beroende på recensionen och skälet till borttagningen. Du behöver inte göra något under tiden – vi håller dig uppdaterad. Vad som händer hos Google under tiden – anmälans status, verktyget för hantering av recensioner och överklagande – förklarar vi i [hur lång tid det tar för Google att ta bort en recension](/sv/magasin/hur-lang-tid-tar-google-ta-bort-recension/)." },
 
       { t: "h2", id: "vergleich", text: "Enskilda recensioner, hela profilen, advokat eller själv – en jämförelse", toc: "Jämförelse" },
       { t: "table", rrCol: 1, head: ["Kriterium", "Borttagning av enskilda recensioner", "Profilborttagning", "Advokat", "Anmäla själv"], rows: [
         ["Vad tas bort", "Utvalda recensioner", "Hela profilen + alla recensioner", "Enskild recension", "Enskild recension"],
         ["Bra recensioner blir kvar", "Ja", "Nej", "Ja", "Ja"],
-        ["Tidsåtgång", "Oftast 1–2 veckor (≤ 4 veckor, med text)", "Oftast 24 – 48 timmar", "3 – 9 månader", "Osäkert"],
+        ["Tidsåtgång", "Oftast {DF} (≤ 4 veckor, med text)", "Oftast 24 – 48 timmar", "3 – 9 månader", "Osäkert"],
         ["Kostnad", "199 €, bara om den tas bort (äldre än 4 veckor/betyg utan text: tillgängligt igen från januari 2027)", "Fast pris, efter framgång", "Per recension, i förskott", "Gratis"],
         ["Din insats", "2 minuter", "Minimal", "Hög", "Medel"],
       ] },

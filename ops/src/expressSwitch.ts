@@ -47,7 +47,7 @@ export function registerExpressSwitch(app: FastifyInstance, adminToken: string):
     if (!pool) return reply.code(503).send({ ok: false, error: "keine Datenbank" });
     const d = (b.dur || {}) as Record<string, unknown>;
     const fresh = normTier(d.fresh), other = normTier(d.other);
-    if (!fresh || !other) return reply.code(400).send({ ok: false, error: "Ungültige Dauer: von/bis ganze Zahlen 1–365, bis ≥ von, Einheit Tage oder Wochen" });
+    if (!fresh || !other) return reply.code(400).send({ ok: false, error: "Ungültige Dauer: von/bis ganze Zahlen 1–365, bis ≥ von, Einheit Tage, Wochen oder Monate" });
     const dur = await saveDurations({ fresh, other });
     app.log.info({ dur }, "Löschdauer geändert");
     return { ok: true, dur };

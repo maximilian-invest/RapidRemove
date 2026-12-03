@@ -80,7 +80,7 @@ const article = {
       "**Paghi solo a risultato per le recensioni con testo:** 199 € per recensione rimossa (fino a 4 settimane); più vecchie: di nuovo disponibile da gennaio 2027. Nulla in anticipo, nessun costo per i tentativi.",
       "**Sconto quantità:** un'ondata estorsiva di solito significa molte recensioni. Su quelle che accettiamo: 3+ −10 %, 5+ −15 %, 10+ −30 %. Esempio: 10 recensioni estorsive recenti costano 1.990 €, meno il 30 % = **1.393 €**, e solo per quelle effettivamente rimosse.",
       "**Buone probabilità:** le recensioni recenti hanno circa il **90 % di probabilità di successo**, e quelle estorsive sono tra le recensioni che Google rimuove con più affidabilità.",
-      "**Di solito 1–2 settimane** per le recensioni con testo fino a 4 settimane. Le recensioni possono sparire in momenti diversi, quindi puoi pagare recensione per recensione.",
+      "**Di solito {DF}** per le recensioni con testo fino a 4 settimane. Le recensioni possono sparire in momenti diversi, quindi puoi pagare recensione per recensione.",
       "**Solo metodi puliti:** niente account falsi, niente bot, niente finte diffide legali. Gli autori non sanno chi ha chiesto la rimozione.",
     ] },
     { t: "cta", title: "Sei vittima di estorsione? Mandaci le recensioni", text: "Cerca la tua attività, spunta le recensioni estorsive o incolla i loro link – e vedi subito il prezzo. **Da 199 € per recensione rimossa**, nulla in anticipo.", btn: "Seleziona le recensioni", href: "/it/verifica-profilo/?start=reviews", trust: ["Nulla in anticipo", "Paghi per recensione rimossa", "Prima una valutazione onesta"] },

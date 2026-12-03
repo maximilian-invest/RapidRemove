@@ -10,6 +10,7 @@ import {
 import { authorFor, roleFor, authorPathFor } from "@/lib/authors";
 import { withReviewsPromo } from "@/lib/articles/reviews-promo";
 import { getDurationsServer } from "@/lib/durations-server";
+import { fillDeep } from "@/lib/durations";
 import { HUB_SLUG, hubHreflang, hubLangUrls } from "@/lib/articles/hubs";
 import { HUBS } from "@/lib/articles/hub-data";
 import { requireKnownParams } from "@/lib/route-guard";
@@ -68,13 +69,16 @@ export default async function Page({ params }) {
       </>
     );
   }
-  const r = resolveLocalized(lang, aslug2);
+  const r0 = resolveLocalized(lang, aslug2);
+  // Löschdauer-Platzhalter ({DF}/{DO}/{DA}) in Ratgeber-Texten mit dem Admin-Stand füllen (Admin → Express & Löschdauer).
+  const dur = await getDurationsServer();
+  const r = { ...r0, t: fillDeep(r0.t, lang, dur) };
   const author = authorFor(r.deSlug);
   const data = {
     meta: { ...r.t.meta, date: dateFor(r.deSlug), author: author.name, authorRole: roleFor(author, lang), authorHref: authorPathFor(author, lang) },
     dek: r.t.dek,
     // Bewertungs-Ratgeber (nicht de): Service-Hinweis aufs neue Produkt einfügen.
-    blocks: withReviewsPromo(r.deSlug, lang, r.t.blocks, await getDurationsServer()),
+    blocks: withReviewsPromo(r.deSlug, lang, r.t.blocks, dur),
     faq: r.t.faq,
     category: r.t.category || r.de.category,
     iconKey: r.de.iconKey,

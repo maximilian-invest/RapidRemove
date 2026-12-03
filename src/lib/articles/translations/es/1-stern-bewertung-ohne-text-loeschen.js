@@ -49,7 +49,7 @@ const article = {
     { t: "table", head: ["Vía", "Qué se elimina", "Duración", "Éxito", "Coste"], rows: [
       ["Denunciar tú mismo", "reseña individual", "incierto", "bajo", "gratis"],
       ["Abogado", "reseña individual", "3 – 9 meses", "aprox. 90 %", "por reseña, por adelantado"],
-      ["RapidRemove (reseñas individuales)", "**reseñas seleccionadas** (solo estrellas: disponible de nuevo a partir de enero de 2027)", "normalmente 1–2 semanas (reseñas con texto de hasta 4 semanas)", "decide Google", "Solo estrellas: disponible de nuevo a partir de enero de 2027"],
+      ["RapidRemove (reseñas individuales)", "**reseñas seleccionadas** (solo estrellas: disponible de nuevo a partir de enero de 2027)", "normalmente {DF} (reseñas con texto de hasta 4 semanas)", "decide Google", "Solo estrellas: disponible de nuevo a partir de enero de 2027"],
       ["RapidRemove (perfil)", "**todo el perfil + todas las reseñas**", "24 – 48 h", "pago solo si hay éxito", "precio fijo tras el éxito"],
     ] },
     { t: "p", text: "Con la eliminación del perfil solo pagas **tras el éxito** y, gracias a la garantía, un perfil que reaparezca se elimina gratis." },

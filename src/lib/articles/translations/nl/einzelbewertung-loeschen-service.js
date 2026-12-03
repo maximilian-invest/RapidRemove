@@ -49,7 +49,7 @@ const article = {
       ] },
       { t: "p", text: "**Rekenvoorbeelden:** 3 recente reviews kosten € 597, min 10 % = **€ 537,30**. 5 recente reviews kosten € 995, min 15 % = **€ 845,75**. De kortingstrap hangt af van het aantal reviews **dat wij na de gratis beoordeling accepteren**, en geldt voor elke review daarvan die verwijderd wordt. U betaalt nog steeds alleen voor reviews die echt weg zijn: accepteren we er 3 en verdwijnen er 2, dan betaalt u 2 × € 199 min 10 % = **€ 358,20**." },
       { t: "p", text: "**Oudere reviews en beoordelingen met alleen sterren, zonder tekst:** die vereisen een **uitgebreidere procedure**, die we de rest van 2026 niet aanbieden – ze zijn **weer beschikbaar vanaf januari 2027**." },
-      { t: "p", text: "**Betalen per review:** de doorlooptijd kan per review verschillen – reviews tot 4 weken oud met tekst meestal 1–2 weken. Daarom wordt er per review afgeschreven, automatisch nadat die review verwijderd is. Reviews waar we nog mee bezig zijn, kosten u op dat moment nog niets." },
+      { t: "p", text: "**Betalen per review:** de doorlooptijd kan per review verschillen – reviews tot 4 weken oud met tekst meestal {DF}. Daarom wordt er per review afgeschreven, automatisch nadat die review verwijderd is. Reviews waar we nog mee bezig zijn, kosten u op dat moment nog niets." },
       { t: "tip", title: "Wacht niet te lang", text: "De slagingskans daalt van zo'n 90 % naar zo'n 50 % zodra een review ouder is dan vier weken – en het verwijderen van oudere reviews is pas weer beschikbaar vanaf januari 2027. Een verse nepreview is dus het goedkoopst en het zekerst te verwijderen. Ter vergelijking: advocaten rekenen meestal per review **vooraf** af, en het duurt vaak maanden ([advocaat of technische verwijdering?](/nl/magazine/negatieve-google-review-verwijderen-advocaat/))." },
 
       { t: "h2", id: "bestellen", text: "Zo bestelt u – in ongeveer twee minuten", toc: "Bestellen" },
@@ -65,13 +65,13 @@ const article = {
       { t: "cta", title: "Selecteer de reviews die weg moeten", text: "Zoek uw bedrijf, vink de reviews aan – en zie direct de exacte prijs. **Vanaf € 199 per verwijderde review**, niets vooraf.", btn: "Reviews selecteren", href: "/nl/profiel-checken/?start=reviews", trust: ["Niets vooraf", "Betalen per verwijderde review", "Eerst een eerlijke inschatting"] },
 
       { t: "h2", id: "dauer", text: "Hoe lang duurt het?", toc: "Duur" },
-      { t: "p", text: "Reviews tot 4 weken oud met tekst: meestal **1–2 weken**, soms sneller, in enkele gevallen iets langer – afhankelijk van de review en de reden voor verwijdering. U hoeft in de tussentijd niets te doen; wij houden u op de hoogte. Wat er intussen aan de kant van Google gebeurt – de status van de melding, de tool voor reviewbeheer en bezwaar maken – leest u in [hoe lang het duurt voordat Google een review verwijdert](/nl/magazine/hoe-lang-duurt-google-review-verwijderen/)." },
+      { t: "p", text: "Reviews tot 4 weken oud met tekst: meestal **{DF}**, soms sneller, in enkele gevallen iets langer – afhankelijk van de review en de reden voor verwijdering. U hoeft in de tussentijd niets te doen; wij houden u op de hoogte. Wat er intussen aan de kant van Google gebeurt – de status van de melding, de tool voor reviewbeheer en bezwaar maken – leest u in [hoe lang het duurt voordat Google een review verwijdert](/nl/magazine/hoe-lang-duurt-google-review-verwijderen/)." },
 
       { t: "h2", id: "vergleich", text: "Losse reviews, heel profiel, advocaat of zelf melden – vergeleken", toc: "Vergelijking" },
       { t: "table", rrCol: 1, head: ["Criterium", "Losse reviews verwijderen", "Profielverwijdering", "Advocaat", "Zelf melden"], rows: [
         ["Wat wordt verwijderd", "Geselecteerde reviews", "Heel profiel + alle reviews", "Losse review", "Losse review"],
         ["Goede reviews blijven", "Ja", "Nee", "Ja", "Ja"],
-        ["Duur", "Meestal 1–2 weken (≤ 4 weken, met tekst)", "Meestal 24 – 48 uur", "3 – 9 maanden", "Onzeker"],
+        ["Duur", "Meestal {DF} (≤ 4 weken, met tekst)", "Meestal 24 – 48 uur", "3 – 9 maanden", "Onzeker"],
         ["Kosten", "€ 199, alleen bij succes (ouder of alleen sterren: weer beschikbaar vanaf januari 2027)", "Vaste prijs, na succes", "Per review, vooraf", "Gratis"],
         ["Inspanning voor u", "2 minuten", "Minimaal", "Hoog", "Gemiddeld"],
       ] },

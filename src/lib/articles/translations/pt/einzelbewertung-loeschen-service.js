@@ -49,7 +49,7 @@ const article = {
       ] },
       { t: "p", text: "**Exemplos:** 3 avaliações recentes custam 597 €, menos 10 % = **537,30 €**. 5 avaliações recentes custam 995 €, menos 15 % = **845,75 €**. O escalão de desconto depende do número de avaliações **que aceitamos após a análise gratuita** e aplica-se a cada uma delas que for removida. Continua a pagar só pelas avaliações efetivamente removidas: se aceitarmos 3 e desaparecerem 2, paga 2 × 199 € menos 10 % = **358,20 €**." },
       { t: "p", text: "**Avaliações mais antigas e classificações só com estrelas, sem texto:** exigem um **procedimento mais extenso**, que não oferecemos no resto de 2026 – **disponível novamente a partir de janeiro de 2027**." },
-      { t: "p", text: "**Pagamento por avaliação:** o prazo de remoção pode variar de avaliação para avaliação – normalmente 1–2 semanas para avaliações com texto até 4 semanas. Por isso, a cobrança é feita avaliação a avaliação, automaticamente depois de cada remoção. As avaliações em que ainda estamos a trabalhar não lhe custam nada por enquanto." },
+      { t: "p", text: "**Pagamento por avaliação:** o prazo de remoção pode variar de avaliação para avaliação – normalmente {DF} para avaliações com texto até 4 semanas. Por isso, a cobrança é feita avaliação a avaliação, automaticamente depois de cada remoção. As avaliações em que ainda estamos a trabalhar não lhe custam nada por enquanto." },
       { t: "tip", title: "Encomende cedo", text: "A probabilidade de sucesso desce de cerca de 90 % para cerca de 50 % quando a avaliação tem mais de quatro semanas – e a remoção de avaliações mais antigas só estará disponível novamente a partir de janeiro de 2027. Uma avaliação falsa recente é a mais barata e a mais segura de remover. Para comparação: os advogados cobram normalmente por avaliação e **adiantado**, e o processo demora muitas vezes meses ([advogado ou remoção técnica?](/pt/revista/avaliacao-negativa-google-advogado/))." },
 
       { t: "h2", id: "bestellen", text: "Como encomendar – em cerca de dois minutos", toc: "Como encomendar" },
@@ -65,13 +65,13 @@ const article = {
       { t: "cta", title: "Selecione as avaliações que devem sair", text: "Pesquise a sua empresa, marque as avaliações – e veja de imediato o preço exato. **Desde 199 € por avaliação removida**, nada adiantado.", btn: "Selecionar avaliações", href: "/pt/verificar-perfil/?start=reviews", trust: ["Nada adiantado", "Pagamento por avaliação removida", "Primeiro uma opinião honesta"] },
 
       { t: "h2", id: "dauer", text: "Quanto tempo demora?", toc: "Duração" },
-      { t: "p", text: "Avaliações com texto até 4 semanas: normalmente **1–2 semanas**, por vezes mais rápido, em casos pontuais um pouco mais, consoante a avaliação e o motivo da remoção. Entretanto não tem de fazer nada – mantemo-lo informado. O que acontece entretanto do lado do Google – estado da denúncia, a ferramenta de gestão de avaliações e o recurso – explicamos em [quanto tempo demora o Google a remover uma avaliação](/pt/revista/quanto-tempo-google-remover-avaliacao/)." },
+      { t: "p", text: "Avaliações com texto até 4 semanas: normalmente **{DF}**, por vezes mais rápido, em casos pontuais um pouco mais, consoante a avaliação e o motivo da remoção. Entretanto não tem de fazer nada – mantemo-lo informado. O que acontece entretanto do lado do Google – estado da denúncia, a ferramenta de gestão de avaliações e o recurso – explicamos em [quanto tempo demora o Google a remover uma avaliação](/pt/revista/quanto-tempo-google-remover-avaliacao/)." },
 
       { t: "h2", id: "vergleich", text: "Avaliações individuais, perfil completo, advogado ou por conta própria – comparação", toc: "Comparação" },
       { t: "table", rrCol: 1, head: ["Critério", "Remoção de avaliações individuais", "Remoção do perfil", "Advogado", "Denunciar por si mesmo"], rows: [
         ["O que é removido", "Avaliações selecionadas", "Perfil inteiro + todas as avaliações", "Avaliação isolada", "Avaliação isolada"],
         ["As avaliações boas mantêm-se", "Sim", "Não", "Sim", "Sim"],
-        ["Duração", "Normalmente 1–2 semanas (≤ 4 semanas, com texto)", "Normalmente 24 – 48 horas", "3 – 9 meses", "Incerta"],
+        ["Duração", "Normalmente {DF} (≤ 4 semanas, com texto)", "Normalmente 24 – 48 horas", "3 – 9 meses", "Incerta"],
         ["Custo", "199 €, só se for removida (mais antigas ou só estrelas: disponível novamente a partir de janeiro de 2027)", "Preço fixo, após sucesso", "Por avaliação, adiantado", "Gratuito"],
         ["O seu esforço", "2 minutos", "Mínimo", "Elevado", "Médio"],
       ] },

@@ -1,6 +1,6 @@
 import { REVIEWS_OTHER_PAUSED } from "./pricing";
 /* Löschdauer Standard je Preisstufe (Admin → Einstellungen → Express & Löschdauer, 02.11.2026).
-   fresh = 179er (bis 4 Wochen, mit Text) · other = 250er (alle anderen). unit "d" = Tage, "w" = Wochen.
+   fresh = 179er (bis 4 Wochen, mit Text) · other = 250er (alle anderen). unit "d" = Tage, "w" = Wochen, "m" = Monate (03.12.2026).
    Texte tragen Platzhalter: {DF} = Dauer 179er, {DO} = Dauer 250er, {DA} = Spanne über beide (allgemeine Aussagen).
    Gleiche Logik im Backend: ops/src/durations.ts (Mails, Chatbot) — beide Dateien gemeinsam ändern. */
 
@@ -14,9 +14,9 @@ const int = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) 
 /** Eine Stufe prüfen. Ungültig → null. */
 export function normTier(x) {
   if (!x || typeof x !== "object") return null;
-  const unit = x.unit === "d" || x.unit === "w" ? x.unit : null;
+  const unit = x.unit === "d" || x.unit === "w" || x.unit === "m" ? x.unit : null;
   const min = int(x.min), max = int(x.max);
-  if (!unit || !(min >= 1) || !(max >= min) || max > DUR_MAX) return null;
+  if (!unit || !(min >= 1) || !(max >= min) || toDays(max, unit) > DUR_MAX) return null;
   return { min, max, unit };
 }
 /** Beide Stufen; fehlende/ungültige fallen auf den Standard zurück. */
@@ -25,7 +25,7 @@ export function normDur(x) {
   return { fresh: normTier(o.fresh) || { ...DUR_DEFAULT.fresh }, other: normTier(o.other) || { ...DUR_DEFAULT.other } };
 }
 export const durKey = (d) => [d.fresh.min, d.fresh.max, d.fresh.unit, d.other.min, d.other.max, d.other.unit].join(".");
-const toDays = (n, u) => (u === "w" ? n * 7 : n);
+const toDays = (n, u) => (u === "m" ? n * 30 : u === "w" ? n * 7 : n);
 export const maxDays = (t) => toDays(t.max, t.unit);
 /** Spanne über beide Stufen (für allgemeine Aussagen „meist …"). */
 export function durAll(d) {
@@ -36,19 +36,19 @@ export function durAll(d) {
 
 // [Einzahl, Mehrzahl] je Sprache und Einheit; de zusätzlich Dativ Mehrzahl („in 7–21 Tagen").
 const UNITS = {
-  de: { d: ["Tag", "Tage", "Tagen"], w: ["Woche", "Wochen", "Wochen"] },
-  en: { d: ["day", "days"], w: ["week", "weeks"] },
-  es: { d: ["día", "días"], w: ["semana", "semanas"] },
-  fr: { d: ["jour", "jours"], w: ["semaine", "semaines"] },
-  it: { d: ["giorno", "giorni"], w: ["settimana", "settimane"] },
-  nl: { d: ["dag", "dagen"], w: ["week", "weken"] },
-  pt: { d: ["dia", "dias"], w: ["semana", "semanas"] },
-  ja: { d: ["日", "日"], w: ["週間", "週間"] },
-  sv: { d: ["dag", "dagar"], w: ["vecka", "veckor"] },
-  da: { d: ["dag", "dage"], w: ["uge", "uger"] },
-  no: { d: ["dag", "dager"], w: ["uke", "uker"] },
+  de: { d: ["Tag", "Tage", "Tagen"], w: ["Woche", "Wochen", "Wochen"], m: ["Monat", "Monate", "Monaten"] },
+  en: { d: ["day", "days"], w: ["week", "weeks"], m: ["month", "months"] },
+  es: { d: ["día", "días"], w: ["semana", "semanas"], m: ["mes", "meses"] },
+  fr: { d: ["jour", "jours"], w: ["semaine", "semaines"], m: ["mois", "mois"] },
+  it: { d: ["giorno", "giorni"], w: ["settimana", "settimane"], m: ["mese", "mesi"] },
+  nl: { d: ["dag", "dagen"], w: ["week", "weken"], m: ["maand", "maanden"] },
+  pt: { d: ["dia", "dias"], w: ["semana", "semanas"], m: ["mês", "meses"] },
+  ja: { d: ["日", "日"], w: ["週間", "週間"], m: ["か月", "か月"] },
+  sv: { d: ["dag", "dagar"], w: ["vecka", "veckor"], m: ["månad", "månader"] },
+  da: { d: ["dag", "dage"], w: ["uge", "uger"], m: ["måned", "måneder"] },
+  no: { d: ["dag", "dager"], w: ["uke", "uker"], m: ["måned", "måneder"] },
 };
-/** „1–2 Wochen", „7–21 Tage", „1〜2週間", „5 days". dative = deutscher Dativ („in 7–21 Tagen"). */
+/** „1–2 Wochen", „7–21 Tage", „1〜2週間", „1–2 Monate", „5 days". dative = deutscher Dativ („in 7–21 Tagen"). */
 export function fmtTier(t, lang, dative = false) {
   const L = UNITS[lang] ? lang : "en";
   const u = UNITS[L][t.unit] || UNITS[L].w;

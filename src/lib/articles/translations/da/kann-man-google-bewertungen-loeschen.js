@@ -106,7 +106,7 @@ const article = {
     { q: "Må jeg bede en kunde om at ændre sin anmeldelse?", a: "Ja, hvis det er en rigtig kunde, og du har løst problemet. Tilbyd **ingen rabat, gave eller anden belønning** – det bryder Googles politik." },
     { q: "Forsvinder anmeldelserne, hvis jeg markerer profilen som permanent lukket?", a: "Nej. Ved »permanent lukket« er både oplysningerne og anmeldelserne stadig synlige. Kun hvis hele virksomhedsprofilen slettes, forsvinder alle anmeldelser – også de gode." },
     { q: "Hvad koster det at få fjernet en Google-anmeldelse?", a: "Hos RapidRemove **199 € pr. fjernet anmeldelse**, hvis anmeldelsen er højst 4 uger gammel og har tekst. Du betaler kun, hvis anmeldelsen faktisk forsvinder; kan den ikke fjernes, koster det ingenting. Ældre anmeldelser og rene stjernebedømmelser uden tekst er tilgængelig igen fra januar 2027." },
-    { q: "Hvor lang tid går der, før en anmeldelse er væk?", a: "For anmeldelser med tekst op til 4 uger gamle som regel 1–2 uger. Google lover ikke selv en fast sagsbehandlingstid – vurderingen kan tage alt fra dage til uger." },
+    { q: "Hvor lang tid går der, før en anmeldelse er væk?", a: "For anmeldelser med tekst op til 4 uger gamle som regel {DF}. Google lover ikke selv en fast sagsbehandlingstid – vurderingen kan tage alt fra dage til uger." },
   ],
   related: [
     { label: "Få fjernet enkelte Google-anmeldelser", url: "/da/fjern-anmeldelse/" },
