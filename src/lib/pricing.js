@@ -97,16 +97,19 @@ export const PRICE_V2_FRESH_LEGACIES = [PRICE_V2_FRESH_LEGACY2, PRICE_V2_FRESH_L
 export const PRICE_V2_OTHER = 250;
 /* Preis nach Land × Branche (06.11.2026) – synchron mit ops/src/reviewsPricing.ts. Nur Einzelbewertungen, nur Neukunden:
    Land des Profils US/CA/GB/AU/CH/NO/DK/SE/JP → 249, sonst 199; Premium-Branche (src/lib/industry.js) +25 % auf 9 gerundet
-   → 249 bzw. 309. Bestandskunden: 199 (entscheidet der Server, Wizard fragt /price-quote). */
+   → 249 bzw. 309. USA ab 03.12.2026 pauschal 500. Bestandskunden: 199 (entscheidet der Server, Wizard fragt /price-quote). */
 export const REVIEW_HIGH_COUNTRIES = ["US", "CA", "GB", "AU", "CH", "NO", "DK", "SE", "JP"];
 export const REVIEW_HIGH_PRICE = 249;
+/** USA (03.12.2026, Maximilian): pauschal 500 je gelöschter Bewertung (auch Premium-Branchen), nur Neukunden. */
+export const REVIEW_US_PRICE = 500;
 export const PREMIUM_PCT = 25;
 export const round9 = (v) => Math.round((v + 1) / 10) * 10 - 1;
 export function freshPriceFor(country, premium) {
+  if (String(country || "").toUpperCase() === "US") return REVIEW_US_PRICE;
   const base = REVIEW_HIGH_COUNTRIES.includes(String(country || "").toUpperCase()) ? REVIEW_HIGH_PRICE : PRICE_V2_FRESH;
   return premium ? round9((base * (100 + PREMIUM_PCT)) / 100) : base;
 }
-export const PRICE_V2_FRESH_TIERS = [...new Set([PRICE_V2_FRESH, freshPriceFor("US", false), freshPriceFor("AT", true), freshPriceFor("US", true)])];
+export const PRICE_V2_FRESH_TIERS = [...new Set([PRICE_V2_FRESH, freshPriceFor("CA", false), freshPriceFor("AT", true), freshPriceFor("CA", true), REVIEW_US_PRICE])];
 /* Black Friday (28.11.2026, Maximilian) – synchron mit ops/src/reviewsPricing.ts: −25 % auf alles Einmalige
    (Profil-Löschung, Neustart, Einzelbewertungen) bis So. 29.11.2026 23:59 Wiener Zeit. Express + Schutz unverändert.
    PayPal/Wise-Vorauszahlung bis Mo. 30.11.2026 20:00 Wien ausgesetzt. Den Preis legt der Server fest – das hier ist nur Anzeige. */

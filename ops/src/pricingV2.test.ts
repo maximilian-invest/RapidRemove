@@ -83,13 +83,14 @@ import { freshPriceFor, round9, PRICE_V2_FRESH_TIERS } from "./reviewsPricing";
 import { industryOf, isPremiumIndustry, industryFromDisplay } from "./industry";
 ok("Land × Branche: 199 / 249 / 249 / 309", () => {
   assert.equal(freshPriceFor("AT", false), 199); assert.equal(freshPriceFor("FR", false), 199);
-  assert.equal(freshPriceFor("US", false), 249); assert.equal(freshPriceFor("ch", false), 249); assert.equal(freshPriceFor("JP", false), 249);
-  assert.equal(freshPriceFor("IT", true), 249); assert.equal(freshPriceFor("US", true), 309); assert.equal(freshPriceFor("", true), 249);
-  assert.deepEqual([...PRICE_V2_FRESH_TIERS].sort(), [199, 249, 309]); assert.equal(round9(248.75), 249); assert.equal(round9(311.25), 309);
+  assert.equal(freshPriceFor("CA", false), 249); assert.equal(freshPriceFor("ch", false), 249); assert.equal(freshPriceFor("JP", false), 249);
+  assert.equal(freshPriceFor("IT", true), 249); assert.equal(freshPriceFor("CA", true), 309); assert.equal(freshPriceFor("", true), 249);
+  assert.equal(freshPriceFor("US", false), 500); assert.equal(freshPriceFor("us", true), 500);
+  assert.deepEqual([...PRICE_V2_FRESH_TIERS].sort((a, b) => a - b), [199, 249, 309, 500]); assert.equal(round9(248.75), 249); assert.equal(round9(311.25), 309);
 });
 ok("Listenpreis mit Preisstufe; 250er bleiben 250; unbekannte Stufe → 199", () => {
   assert.equal(listPriceV2({ days: 3 }, 309), 309); assert.equal(listPriceV2({ days: 40 }, 309), PRICE_V2_OTHER);
-  assert.equal(listPriceV2({ days: 3 }, 500), 199); assert.equal(lpOf({ lp: 249 }), 249); assert.equal(lpOf({ lp: 309 }), 309); assert.ok(isFreshLp(249) && isFreshLp(309));
+  assert.equal(listPriceV2({ days: 3 }, 500), 500); assert.equal(listPriceV2({ days: 3 }, 777), 199); assert.ok(isFreshLp(500)); assert.equal(lpOf({ lp: 249 }), 249); assert.equal(lpOf({ lp: 309 }), 309); assert.ok(isFreshLp(249) && isFreshLp(309));
 });
 ok("Quote mit 309 und 249: Summe + Mengenrabatt", () => {
   const q = quoteReviews([{ lp: 309 }, { lp: 309 }, { lp: 309 }], "usd"); assert.equal(q.total, Math.round(927 * 0.9)); assert.equal(q.per, "$309 (−10 %)");

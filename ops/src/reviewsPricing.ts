@@ -37,16 +37,19 @@ export const PRICE_V2_OTHER = 250;
  *  Der gewählte Preis wird je Bewertung als lp festgeschrieben (wie bisher) → Abrechnung, Dashboard, Admin unverändert. */
 export const REVIEW_HIGH_COUNTRIES: readonly string[] = ["US", "CA", "GB", "AU", "CH", "NO", "DK", "SE", "JP"];
 export const REVIEW_HIGH_PRICE = 249;
+/** USA (03.12.2026, Maximilian): pauschal 500 je gelöschter Bewertung (auch Premium-Branchen), nur Neukunden. */
+export const REVIEW_US_PRICE = 500;
 export const PREMIUM_PCT = 25;
 /** Auf die nächste Zahl mit 9 am Ende runden (248,75 → 249, 311,25 → 309). */
 export const round9 = (v: number): number => Math.round((v + 1) / 10) * 10 - 1;
-/** Frisch-Preis je Bewertung für Neukunden: 199 / 249 / 309. */
+/** Frisch-Preis je Bewertung für Neukunden: 199 / 249 / 309, USA 500. */
 export function freshPriceFor(country: string | null | undefined, premium: boolean): number {
+  if (String(country || "").toUpperCase() === "US") return REVIEW_US_PRICE;
   const base = REVIEW_HIGH_COUNTRIES.includes(String(country || "").toUpperCase()) ? REVIEW_HIGH_PRICE : PRICE_V2_FRESH;
   return premium ? round9((base * (100 + PREMIUM_PCT)) / 100) : base;
 }
 /** Alle Frisch-Listenpreise für neue Bestellungen (Basis, Land, Premium, Land+Premium). */
-export const PRICE_V2_FRESH_TIERS: readonly number[] = [...new Set([PRICE_V2_FRESH, freshPriceFor("US", false), freshPriceFor("AT", true), freshPriceFor("US", true)])];
+export const PRICE_V2_FRESH_TIERS: readonly number[] = [...new Set([PRICE_V2_FRESH, freshPriceFor("CA", false), freshPriceFor("AT", true), freshPriceFor("CA", true), REVIEW_US_PRICE])];
 
 /* ---- Profil-Löschung nach Branche (06.11.2026, Maximilian) – synchron mit src/lib/pricing.js ----
  *  Premium-Branche (industry.ts) +25 %, auf 9 gerundet: Löschung 450 € → 559 €, $495 → $619; Löschen + Neustart 850 € → 1.059 €, $950 → $1.189.
@@ -145,7 +148,7 @@ export const listPriceV2 = (it: { old?: boolean; nt?: boolean; sw?: boolean; tex
   const old = it.old === true || (Number.isFinite(days) && it.days !== null && it.days !== undefined && days >= 28);
   return it.nt || it.sw || old ? PRICE_V2_OTHER : (PRICE_V2_FRESH_TIERS.includes(fresh) ? fresh : PRICE_V2_FRESH);
 };
-/** Frisch-Preis (199/249/309 neu, 179/99 Bestand)? */
+/** Frisch-Preis (199/249/309/500 neu, 179/99 Bestand)? */
 export const isFreshLp = (v: number): boolean => PRICE_V2_FRESH_TIERS.includes(v) || PRICE_V2_FRESH_LEGACIES.includes(v);
 /** Listenpreis einer gespeicherten Bewertung (0 = Bestandsauftrag, Preismodell 1). 99/179 bleiben für Bestandsaufträge gültig. */
 export const lpOf = (it: { lp?: unknown } | null | undefined): number => { const v = Number(it?.lp); return isFreshLp(v) || v === PRICE_V2_OTHER ? v : 0; };

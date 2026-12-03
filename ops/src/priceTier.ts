@@ -1,6 +1,6 @@
 /* Preis nach Land × Branche + Branchen-Erfassung (06.11.2026, Maximilian).
  *
- *  - resolveTier(): welcher Frisch-Preis gilt für diese Bestellung (199 / 249 / 309)?
+ *  - resolveTier(): welcher Frisch-Preis gilt für diese Bestellung (199 / 249 / 309, USA 500)?
  *      Land + Branche kommen aus Google (Place-Details per placeId, serverseitig – nicht vom Browser übernommen).
  *      Bestandskunden (E-Mail hat schon einen Auftrag oder ein Kundenkonto) zahlen weiter 199.
  *  - POST /price-quote: der Wizard/Chat fragt damit den Preis ab, sobald Profil (und E-Mail) bekannt sind.
