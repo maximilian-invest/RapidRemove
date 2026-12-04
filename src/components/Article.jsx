@@ -60,6 +60,25 @@ function Shot({ f, w, h, alt, cap }) {
   );
 }
 
+function HubVideo() {
+  const [on, setOn] = React.useState(false);
+  return (
+    <figure className="art-video">
+      <div className="art-video-frame">
+        {on ? (
+          <video src={asset("/video/google-unternehmensprofil-loeschen-lassen.mp4")} controls autoPlay playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", background: "#000" }} />
+        ) : (
+          <button type="button" className="art-video-poster" onClick={() => setOn(true)} aria-label="Video abspielen: Google-Unternehmensprofil löschen lassen">
+            <img src={asset("/video/google-unternehmensprofil-loeschen-lassen-poster.webp")} alt="Video: Google-Unternehmensprofil löschen lassen – so funktioniert RapidRemove" width={1280} height={720} loading="lazy" />
+            <span className="art-video-play" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <figcaption>In 78 Sekunden erklärt: warum Google Ihr Profil nicht löscht – und wie es mit RapidRemove vollständig verschwindet.</figcaption>
+    </figure>
+  );
+}
+
 function ArticleBody() {
   const [progress, setProgress] = React.useState(0);
   const [active, setActive] = React.useState(SECTIONS[0].id);
@@ -425,6 +444,7 @@ function ArticleBody() {
           </p>
 
           <h2 id="ablauf">So läuft die Löschung mit RapidRemove ab</h2>
+          <HubVideo />
           <p>Drei Schritte, transparent geführt – Sie tun fast nichts:</p>
           <div className="art-steps">
             {[

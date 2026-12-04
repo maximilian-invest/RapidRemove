@@ -66,6 +66,16 @@ function hubJsonLd() {
           { "@type": "ListItem", position: 3, name: "Google-Unternehmensprofil löschen", item: ARTICLE_META.url },
         ],
       },
+      {
+        "@type": "VideoObject",
+        name: "Google-Unternehmensprofil löschen lassen – so funktioniert RapidRemove",
+        description: "Warum Google ein Unternehmensprofil nicht löscht („Unternehmensprofil entfernen“ und „Dauerhaft geschlossen“ lassen Eintrag und Bewertungen online) und wie RapidRemove das Profil samt aller Bewertungen entfernt.",
+        thumbnailUrl: `${SITE_URL}/video/google-unternehmensprofil-loeschen-lassen-poster.webp`,
+        contentUrl: `${SITE_URL}/video/google-unternehmensprofil-loeschen-lassen.mp4`,
+        uploadDate: "2026-12-04",
+        duration: "PT1M18S",
+        inLanguage: "de",
+      },
       { "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     ],
   };
