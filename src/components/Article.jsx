@@ -140,6 +140,7 @@ function ArticleBody() {
               Profil samt aller Bewertungen nur über Googles offizielle Entfernungsverfahren – genau das übernimmt
               RapidRemove, Zahlung erst nach Erfolg.
             </div>
+          </div>
 
           <h2 id="kurzanleitung">Google Unternehmensprofil löschen: Kurzanleitung in 5 Schritten</h2>
           <ol>
@@ -155,7 +156,6 @@ function ArticleBody() {
             <a href="#anleitung">ausführlichen Schritten</a> – wie der Eintrag ganz verschwindet, unter{" "}
             <a href="#ablauf">So läuft die Löschung mit RapidRemove ab</a>.
           </p>
-          </div>
 
           <h2 id="selbst-loeschen">Warum es keinen einfachen „Löschen“-Knopf gibt</h2>
           <p>
