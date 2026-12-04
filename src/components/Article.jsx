@@ -31,6 +31,7 @@ function ArticleIngestAnim() {
 
 const SECTIONS = [
   { id: "ueberblick", label: "Das Wichtigste in Kürze" },
+  { id: "kurzanleitung", label: "Kurzanleitung in 5 Schritten" },
   { id: "selbst-loeschen", label: "Kein „Löschen“-Knopf" },
   { id: "anleitung", label: "Googles offizielle Schritte" },
   { id: "optionen", label: "Alle Optionen im Vergleich" },
@@ -139,6 +140,21 @@ function ArticleBody() {
               Profil samt aller Bewertungen nur über Googles offizielle Entfernungsverfahren – genau das übernimmt
               RapidRemove, Zahlung erst nach Erfolg.
             </div>
+
+          <h2 id="kurzanleitung">Google Unternehmensprofil löschen: Kurzanleitung in 5 Schritten</h2>
+          <ol>
+            <li>Mit dem Google-Konto anmelden, dem das Profil gehört, und in der Google-Suche nach dem eigenen Firmennamen suchen.</li>
+            <li>Im Unternehmensprofil das Drei-Punkte-Menü <strong>(⋮)</strong> öffnen.</li>
+            <li><strong>Einstellungen für das Unternehmensprofil</strong> wählen.</li>
+            <li><strong>Unternehmensprofil entfernen</strong> → <strong>Profilinhalt und Administratoren entfernen</strong> anklicken.</li>
+            <li>Mit <strong>Weiter</strong> und <strong>Entfernen</strong> bestätigen.</li>
+          </ol>
+          <p>
+            <strong>Wichtig:</strong> Damit entfernen Sie das Profil nur aus Ihrem Konto. Der Eintrag und alle Bewertungen
+            bleiben laut Google in Suche und Maps sichtbar. Was jede Option bewirkt, steht in den{" "}
+            <a href="#anleitung">ausführlichen Schritten</a> – wie der Eintrag ganz verschwindet, unter{" "}
+            <a href="#ablauf">So läuft die Löschung mit RapidRemove ab</a>.
+          </p>
           </div>
 
           <h2 id="selbst-loeschen">Warum es keinen einfachen „Löschen“-Knopf gibt</h2>
@@ -361,7 +377,7 @@ function ArticleBody() {
           <h2 id="legal">Ist das Löschen legal?</h2>
           <p>
             Ja. Eine professionelle Entfernung arbeitet ausschließlich über die <strong>offiziellen, von Google
-            vorgesehenen Verfahren</strong>, im Auftrag des Inhabers, und wurde juristisch geprüft. Ihr Google-Konto, Gmail
+            vorgesehenen Verfahren</strong>, im Auftrag des Inhabers. Ihr Google-Konto, Gmail
             und etwaige Google-Ads-Konten bleiben dabei vollständig unberührt – ebenso Ihre Website, Ihr organisches Ranking
             und Ihre Kampagnen. Wann eine Löschung rechtlich zulässig ist und wer dabei helfen darf, erklärt unser Ratgeber{" "}
             <a href={asset("/magazin/negative-google-bewertung-anwalt-oder-technische-loeschung/")}>Google-Bewertung löschen: Wann ist das legal?</a>
@@ -497,7 +513,7 @@ function ArticleBody() {
             <div className="cta-trust"><Icon.shieldCheck /> Null Risiko · Zahlung nur nach erfolgreicher Löschung</div>
           </div>
 
-          <div className="art-updated"><Icon.checkCircle /> Zuletzt aktualisiert: November 2026 · juristisch geprüft</div>
+          <div className="art-updated"><Icon.checkCircle /> Zuletzt aktualisiert: Dezember 2026</div>
 
           <div className="art-author">
             <img className="aa-ava" src={asset(HUB_AUTHOR.image)} alt={HUB_AUTHOR.name} style={{ objectFit: "cover" }} />

@@ -74,7 +74,7 @@ export const FAQ = [
   },
   {
     q: "Ist es legal, ein Google-Unternehmensprofil löschen zu lassen?",
-    a: "Ja. Die Entfernung erfolgt über die offiziellen, von Google vorgesehenen Verfahren und wurde juristisch geprüft. Es wird kein unbefugter Zugriff verschafft und nichts umgangen. Ihr Google-Konto, Gmail und etwaige Ads-Konten bleiben vollständig unberührt.",
+    a: "Ja. Die Entfernung erfolgt über die offiziellen, von Google vorgesehenen Verfahren, im Auftrag des Inhabers. Es wird kein unbefugter Zugriff verschafft und nichts umgangen. Ihr Google-Konto, Gmail und etwaige Ads-Konten bleiben vollständig unberührt.",
   },
   {
     q: "Werden auch alle Bewertungen entfernt?",
