@@ -37,6 +37,7 @@ const SECTIONS = [
   { id: "was-passiert", label: "Was passiert nach dem Löschen?" },
   { id: "neu-anfangen", label: "Löschen und neu anfangen" },
   { id: "maps", label: "Aus Google Maps entfernen" },
+  { id: "dach", label: "Österreich, Deutschland, Schweiz" },
   { id: "keine-option", label: "Keine Löschen-Option?" },
   { id: "wege", label: "Selbst, Anwalt oder Profi" },
   { id: "bewertungen", label: "Einzelne Bewertungen vs. Profil" },
@@ -100,7 +101,7 @@ function ArticleBody() {
             <span className="am-dot" />
             <span><Icon.clock />{ARTICLE_META.readingMin} Min. Lesezeit</span>
             <span className="am-dot" />
-            <span>Aktualisiert: November 2026</span>
+            <span>Aktualisiert: Dezember 2026</span>
           </div>
         </div>
       </header>
@@ -263,6 +264,30 @@ function ArticleBody() {
             Bei echten, bestehenden Unternehmen werden solche Vorschläge meist abgelehnt oder in ein „Dauerhaft
             geschlossen“ umgewandelt – Eintrag und Bewertungen bleiben. Mehr zu eigenen, fremden und doppelten Einträgen:{" "}
             <a href={asset("/magazin/google-maps-eintrag-loeschen/")}>Google-Maps-Eintrag löschen</a>.
+          </p>
+
+          <h2 id="dach">Unternehmen in Österreich, Deutschland oder der Schweiz aufgelöst – und der Google-Eintrag?</h2>
+          <p>
+            Wer „Unternehmen löschen“ sucht, meint oft zwei verschiedene Dinge: die Firma bei der Behörde abmelden – oder den
+            Eintrag bei Google entfernen. Das eine erledigt das andere <strong>nicht</strong>. Google erfährt von der Abmeldung
+            nichts; Unternehmensprofil, Google-Maps-Eintrag und alle Bewertungen bleiben online, bis jemand sie schließt oder
+            entfernen lässt.
+          </p>
+          <ul>
+            <li><strong>Österreich:</strong> Gewerbe ruhend melden oder zurücklegen (Gewerbebehörde, GISA), GmbH, OG oder KG im
+              Firmenbuch löschen lassen – der Google-Eintrag bleibt davon unberührt.</li>
+            <li><strong>Deutschland:</strong> Gewerbeabmeldung beim Gewerbeamt, Löschung im Handelsregister – ebenfalls ohne
+              Wirkung auf Google.</li>
+            <li><strong>Schweiz:</strong> Löschung im Handelsregister (sichtbar in Zefix) – auch hier bleibt der Eintrag bei
+              Google bestehen.</li>
+          </ul>
+          <p>
+            Die Schritte bei Google sind in allen drei Ländern gleich: Profil aus dem Konto entfernen (siehe{" "}
+            <a href="#anleitung">offizielle Schritte</a>), als „dauerhaft geschlossen“ markieren oder den Eintrag samt
+            Bewertungen vollständig entfernen lassen. RapidRemove ist ein Unternehmen aus Österreich und arbeitet für Inhaber in
+            Österreich, Deutschland und der Schweiz – im Auftrag des Inhabers, über die von Google vorgesehenen Verfahren. Mehr
+            dazu, wie die ganze Firma aus der Google-Suche verschwindet:{" "}
+            <a href={asset("/magazin/firma-bei-google-loeschen/")}>Firma bei Google löschen</a>.
           </p>
 
           <h2 id="keine-option">Warum sehe ich keine Option zum Löschen?</h2>

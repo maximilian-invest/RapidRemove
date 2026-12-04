@@ -16,7 +16,7 @@ export const ARTICLE_META = {
   description:
     "Google lässt Sie Ihr Profil nicht löschen – „dauerhaft geschlossen“ lässt Eintrag und Bewertungen online. So verschwindet es wirklich. Stand: Nov. 2026",
   datePublished: "2026-05-12",
-  dateModified: "2026-11-06",
+  dateModified: "2026-12-04",
   author: "Maximilian Hölzl",
   authorRole: "Gründer & Reputations-Experte, RapidRemove",
   authorImage: "/assets/maximilian-hoelzl.jpg",
@@ -43,6 +43,10 @@ export const FAQ = [
   {
     q: "Was ist der Unterschied zwischen „dauerhaft geschlossen“ und „gelöscht“?",
     a: "„Dauerhaft geschlossen“ ist nur ein Status. Das Profil bleibt in der Google-Suche und auf Google Maps sichtbar, inklusive Name, Adresse und allen Bewertungen – versehen mit dem Hinweis „Dauerhaft geschlossen“. Eine echte Löschung entfernt den Eintrag und alle Bewertungen vollständig aus der Anzeige.",
+  },
+  {
+    q: "Wird der Google-Eintrag gelöscht, wenn ich meine Firma abmelde (Gewerbe, Firmenbuch, Handelsregister)?",
+    a: "Nein. Ob Sie in Österreich das Gewerbe zurücklegen oder die GmbH im Firmenbuch löschen, in Deutschland das Gewerbe abmelden oder in der Schweiz aus dem Handelsregister austragen – Google erfährt davon nichts. Unternehmensprofil, Google-Maps-Eintrag und alle Bewertungen bleiben sichtbar, bis Sie das Profil selbst schließen oder den Eintrag vollständig entfernen lassen.",
   },
   {
     q: "Wie lösche ich mein Google-Unternehmensprofil dauerhaft?",

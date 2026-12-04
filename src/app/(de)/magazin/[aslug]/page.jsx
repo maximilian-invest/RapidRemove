@@ -52,7 +52,7 @@ function hubJsonLd() {
         image: "https://assets.simplesolution.at/rapid-remove-product-image.jpg",
         datePublished: ARTICLE_META.datePublished,
         dateModified: ARTICLE_META.dateModified,
-        inLanguage: "de-DE",
+        inLanguage: "de",
         author: authorPersonLd(authorFor("google-unternehmensprofil-loeschen")),
         publisher: { "@type": "Organization", name: "RapidRemove", logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/rapidremove-logo-full.png` } },
         mainEntityOfPage: { "@type": "WebPage", "@id": ARTICLE_META.url },

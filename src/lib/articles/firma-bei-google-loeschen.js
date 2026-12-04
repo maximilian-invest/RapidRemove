@@ -25,7 +25,7 @@ const article = {
     author: "Matthias Lang",
     authorRole: "Google-Experte",
     date: "2026-06-04",
-    updated: "2026-11-06",
+    updated: "2026-12-04",
     keywords: [
       "firma bei google löschen",
       "google firma löschen",
@@ -110,6 +110,8 @@ const article = {
     { t: "p", text: "Ob Sie den Google-Eintrag löschen sollten, hängt davon ab, warum die Firma nicht mehr so existiert wie bisher:" },
     { t: "h3", text: "Firma geschlossen, Insolvenz oder Ruhestand" },
     { t: "p", text: "Hier wollen die meisten den Eintrag wirklich loswerden – vor allem, wenn Bewertungen unter Ihrem Namen stehen bleiben würden. „Dauerhaft geschlossen“ ist die kostenlose Minimallösung, der Eintrag bleibt aber sichtbar. Wer einen sauberen Abschluss möchte, lässt den Eintrag samt Bewertungen vollständig entfernen." },
+    { t: "h3", text: "Firma abgemeldet: Gewerbe, Firmenbuch, Handelsregister (AT, DE, CH)" },
+    { t: "p", text: "Die Abmeldung bei der Behörde löscht den Google-Eintrag **nicht**: In **Österreich** das Gewerbe ruhend melden oder zurücklegen (GISA) bzw. die GmbH, OG oder KG im **Firmenbuch** löschen, in **Deutschland** die Gewerbeabmeldung oder die Löschung im **Handelsregister**, in der **Schweiz** die Löschung im **Handelsregister** (Zefix) – Google erfährt davon nichts. Eintrag und Bewertungen bleiben online, bis Sie das Profil schließen oder den Eintrag entfernen lassen. Die Schritte bei Google sind in allen drei Ländern gleich." },
     { t: "h3", text: "Firma verkauft oder übergeben" },
     { t: "p", text: "Dann **nicht löschen**, sondern die **Inhaberschaft an den Käufer übertragen**: Käufer als Inhaber hinzufügen, zum primären Inhaber machen, sich selbst entfernen. Eintrag und Bewertungen gehören zum Standort – für den Nachfolger sind sie oft bares Geld wert. Löschen ist nur sinnvoll, wenn beide Seiten bewusst einen Neustart wollen." },
     { t: "h3", text: "Firma umgezogen" },
