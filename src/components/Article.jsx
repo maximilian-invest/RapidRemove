@@ -38,7 +38,7 @@ const SECTIONS = [
   { id: "was-passiert", label: "Was passiert nach dem Löschen?" },
   { id: "neu-anfangen", label: "Löschen und neu anfangen" },
   { id: "maps", label: "Aus Google Maps entfernen" },
-  { id: "dach", label: "Österreich, Deutschland, Schweiz" },
+  { id: "dach", label: "In AT, DE und CH löschen" },
   { id: "keine-option", label: "Keine Löschen-Option?" },
   { id: "wege", label: "Selbst, Anwalt oder Profi" },
   { id: "bewertungen", label: "Einzelne Bewertungen vs. Profil" },
@@ -282,10 +282,11 @@ function ArticleBody() {
             <a href={asset("/magazin/google-maps-eintrag-loeschen/")}>Google-Maps-Eintrag löschen</a>.
           </p>
 
-          <h2 id="dach">Unternehmen in Österreich, Deutschland oder der Schweiz aufgelöst – und der Google-Eintrag?</h2>
+          <h2 id="dach">Unternehmen auf Google löschen in Österreich, Deutschland und der Schweiz: so geht's 2026</h2>
           <p>
-            Wer „Unternehmen löschen“ sucht, meint oft zwei verschiedene Dinge: die Firma bei der Behörde abmelden – oder den
-            Eintrag bei Google entfernen. Das eine erledigt das andere <strong>nicht</strong>. Google erfährt von der Abmeldung
+            Die Schritte bei Google sind in Österreich, Deutschland und der Schweiz gleich – es gibt keine Länder-Sonderwege.
+            Wichtig ist nur eine Verwechslung: Die Firma bei der Behörde abmelden und den Eintrag bei Google entfernen sind zwei
+            verschiedene Dinge. Das eine erledigt das andere <strong>nicht</strong>. Google erfährt von der Abmeldung
             nichts; Unternehmensprofil, Google-Maps-Eintrag und alle Bewertungen bleiben online, bis jemand sie schließt oder
             entfernen lässt.
           </p>
@@ -298,7 +299,7 @@ function ArticleBody() {
               Google bestehen.</li>
           </ul>
           <p>
-            Die Schritte bei Google sind in allen drei Ländern gleich: Profil aus dem Konto entfernen (siehe{" "}
+            Bei Google haben Sie in allen drei Ländern dieselben Möglichkeiten: Profil aus dem Konto entfernen (siehe{" "}
             <a href="#anleitung">offizielle Schritte</a>), als „dauerhaft geschlossen“ markieren oder den Eintrag samt
             Bewertungen vollständig entfernen lassen. RapidRemove ist ein Unternehmen aus Österreich und arbeitet für Inhaber in
             Österreich, Deutschland und der Schweiz – im Auftrag des Inhabers, über die von Google vorgesehenen Verfahren. Mehr
