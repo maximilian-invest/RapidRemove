@@ -62,7 +62,7 @@ export const FAQ = [
   },
   {
     q: "Wie entferne ich mein Unternehmen aus Google Maps?",
-    a: "Jeder kann bei dem Ort in Google Maps „Änderung vorschlagen“ → „Schließen oder entfernen“ wählen. Google entscheidet selbst und behält bei echten Unternehmen meist den Eintrag oder markiert ihn nur als geschlossen. Eine vollständige Entfernung des Eintrags samt Bewertungen läuft über Googles offizielle Entfernungsverfahren.",
+    a: "Jeder kann bei dem Ort in Google Maps „Änderung vorschlagen“ → „Ort ist geschlossen oder nicht hier“ (in der Maps-App teils „Schließen oder entfernen“) wählen. Google entscheidet selbst und behält bei echten Unternehmen meist den Eintrag oder markiert ihn nur als geschlossen. Eine vollständige Entfernung des Eintrags samt Bewertungen läuft über Googles offizielle Entfernungsverfahren.",
   },
   {
     q: "Warum sehe ich in meinem Unternehmensprofil keine Option zum Löschen?",

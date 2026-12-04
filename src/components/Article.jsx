@@ -50,6 +50,16 @@ const SECTIONS = [
   { id: "fazit", label: "Fazit" },
 ];
 
+const SHOT = "/assets/magazin/profil-loeschen/";
+function Shot({ f, w, h, alt, cap }) {
+  return (
+    <figure className="art-shot">
+      <img src={asset(SHOT + f + ".webp")} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+      <figcaption>{cap}</figcaption>
+    </figure>
+  );
+}
+
 function ArticleBody() {
   const [progress, setProgress] = React.useState(0);
   const [active, setActive] = React.useState(SECTIONS[0].id);
@@ -190,9 +200,15 @@ function ArticleBody() {
             <li>Mit dem Google-Konto anmelden, dem das Profil gehört, und nach dem eigenen Firmennamen (oder „Mein Unternehmen“) suchen.</li>
             <li>Im Unternehmensprofil das Drei-Punkte-Menü <strong>(⋮)</strong> öffnen → <strong>Einstellungen für das Unternehmensprofil</strong>.</li>
             <li><strong>Unternehmensprofil entfernen</strong> wählen → <strong>Profilinhalt und Administratoren entfernen</strong>.</li>
-            <li>Optional ankreuzen, dass das Unternehmen dauerhaft geschlossen ist.</li>
+            <li>Im nächsten Fenster gibt es den Schalter <strong>„Ihr Unternehmen als dauerhaft geschlossen kennzeichnen“</strong> – an oder aus, je nach Wunsch.</li>
             <li>Mit <strong>Weiter</strong> → <strong>Entfernen</strong> bestätigen.</li>
           </ol>
+          <p>So sieht das bei Google aus (Stand Dezember 2026, eigenes Testprofil):</p>
+          <Shot f="01-menu" w={918} h={506} alt="Google-Unternehmensprofil in der Google-Suche: Drei-Punkte-Menü mit dem Eintrag Einstellungen für das Unternehmensprofil" cap="Schritt 2: Im Profil das Drei-Punkte-Menü (⋮) öffnen → „Einstellungen für das Unternehmensprofil“." />
+          <Shot f="02-einstellungen" w={694} h={368} alt="Einstellungen für das Unternehmensprofil mit dem Punkt Unternehmensprofil entfernen" cap="Schritt 3: „Unternehmensprofil entfernen“ wählen." />
+          <Shot f="03-entfernen-optionen" w={694} h={358} alt="Unternehmensprofil entfernen: Optionen Profil nicht mehr verwalten, als geschlossen kennzeichnen, Profilinhalt und Administratoren entfernen" cap="Schritt 4: „Profilinhalt und Administratoren entfernen“ – die anderen beiden Optionen übertragen das Profil oder markieren es nur als geschlossen." />
+          <Shot f="04-profilinhalt-entfernen" w={694} h={684} alt="Hinweis von Google: Das Unternehmen und einige allgemeine Informationen erscheinen weiterhin in der Google Suche und auf Google Maps" cap="Googles eigener Hinweis in diesem Schritt: „Das Unternehmen und einige allgemeine Informationen dazu erscheinen weiterhin in der Google Suche und auf Google Maps.“" />
+          <Shot f="05-bestaetigen" w={564} h={237} alt="Bestätigungsdialog: Möchten Sie die Inhalte und Administratoren aus diesem Unternehmensprofil entfernen?" cap="Schritt 5: Mit „Entfernen“ bestätigen. Gelöscht werden Ihre Inhalte und Ihr Zugriff – nicht der Eintrag." />
           <h3>In der Google-Maps-App</h3>
           <p>
             Mit dem Inhaber-Konto Google Maps öffnen, zum eigenen Unternehmensprofil wechseln und über das Menü dieselben
@@ -231,10 +247,14 @@ function ArticleBody() {
                 <tr><td>Als dauerhaft geschlossen markieren</td><td>Profil bearbeiten → Öffnungsstatus</td><td>Bleibt online mit „Dauerhaft geschlossen“</td><td className="no">Bleiben sichtbar</td></tr>
                 <tr><td>Als vorübergehend geschlossen markieren</td><td>Profil bearbeiten → Öffnungsstatus</td><td>Bleibt online, „Vorübergehend geschlossen“</td><td className="no">Bleiben sichtbar</td></tr>
                 <tr><td>Google-Konto löschen</td><td>Einstellungen des Google-Kontos</td><td>Bleibt online, wird herrenlos</td><td className="no">Bleiben sichtbar</td></tr>
-                <tr><td>„Änderung vorschlagen“ → „Schließen oder entfernen“ (jeder)</td><td>Google Maps / Suche</td><td>Google entscheidet – meist abgelehnt</td><td>Bleiben, außer Google entfernt den Eintrag</td></tr>
+                <tr><td>„Änderung vorschlagen“ → „Ort ist geschlossen oder nicht hier“ (jeder)</td><td>Google Maps / Suche</td><td>Google entscheidet – meist abgelehnt</td><td>Bleiben, außer Google entfernt den Eintrag</td></tr>
                 <tr><td>Vollständige Profil-Entfernung (RapidRemove)</td><td>Googles offizielle Entfernungsverfahren</td><td className="rr ok">Aus Suche und Maps entfernt</td><td className="rr ok">Alle mit entfernt</td></tr>
               </tbody>
             </table>
+          </div>
+          <div className="art-shot-row">
+            <Shot f="06-dauerhaft-geschlossen" w={694} h={708} alt="Öffnungszeiten im Google-Unternehmensprofil mit der Option Dauerhaft geschlossen" cap="„Dauerhaft geschlossen“ ist eine Auswahl bei den Öffnungszeiten – ein Status, keine Löschung." />
+            <Shot f="08-geschlossen-bewertungen-bleiben" w={396} h={508} alt="Als dauerhaft geschlossen markierter Google-Eintrag, Sternebewertung und Rezensionen weiterhin sichtbar" cap="So sieht ein dauerhaft geschlossener Eintrag aus: Sterne und über 2.000 Rezensionen bleiben sichtbar (Beispiel, Name unkenntlich gemacht)." />
           </div>
           <p>
             Noch eine häufige Verwechslung: <strong>„Google My Business“ bzw. „Google Mein Unternehmen“ ist nur der alte Name
@@ -272,10 +292,11 @@ function ArticleBody() {
           <p>Bei Google Maps kann jeder – Inhaber oder nicht – Google bitten, einen Ort zu schließen oder zu entfernen:</p>
           <ol>
             <li>Den Ort in Google Maps oder der Google-Suche öffnen.</li>
-            <li><strong>Änderung vorschlagen</strong> → <strong>Schließen oder entfernen</strong> wählen.</li>
-            <li>Einen Grund angeben, etwa dauerhaft geschlossen, existiert nicht, Duplikat oder Spam.</li>
+            <li><strong>Änderung vorschlagen</strong> → <strong>Ort ist geschlossen oder nicht hier</strong> wählen (in der Maps-App teils „Schließen oder entfernen“).</li>
+            <li>Einen Grund angeben, etwa dauerhaft geschlossen, gibt es hier nicht, Duplikat oder anstößig.</li>
             <li>Absenden – Google prüft den Vorschlag und entscheidet selbst.</li>
           </ol>
+          <Shot f="07-aenderung-vorschlagen" w={397} h={210} alt="Google: Änderung vorschlagen mit der Option Ort ist geschlossen oder nicht hier" cap="Für jeden sichtbar: „Änderung vorschlagen“ → „Ort ist geschlossen oder nicht hier“." />
           <p>
             Bei echten, bestehenden Unternehmen werden solche Vorschläge meist abgelehnt oder in ein „Dauerhaft
             geschlossen“ umgewandelt – Eintrag und Bewertungen bleiben. Mehr zu eigenen, fremden und doppelten Einträgen:{" "}
