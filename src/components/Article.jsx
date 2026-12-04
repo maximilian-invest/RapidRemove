@@ -66,7 +66,7 @@ function HubVideo() {
     <figure className="art-video">
       <div className="art-video-frame">
         {on ? (
-          <video src={asset("/video/google-unternehmensprofil-loeschen-lassen.mp4")} controls autoPlay playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", background: "#000" }} />
+          <iframe src="https://www.youtube-nocookie.com/embed/vOhV88ruqp4?autoplay=1&rel=0" title="Google Unternehmensprofil löschen lassen (2026) – so geht's wirklich" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
         ) : (
           <button type="button" className="art-video-poster" onClick={() => setOn(true)} aria-label="Video abspielen: Google-Unternehmensprofil löschen lassen">
             <img src={asset("/video/google-unternehmensprofil-loeschen-lassen-poster.webp")} alt="Video: Google-Unternehmensprofil löschen lassen – so funktioniert RapidRemove" width={1280} height={720} loading="lazy" />

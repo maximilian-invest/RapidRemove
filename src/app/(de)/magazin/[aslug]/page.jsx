@@ -72,6 +72,7 @@ function hubJsonLd() {
         description: "Warum Google ein Unternehmensprofil nicht löscht („Unternehmensprofil entfernen“ und „Dauerhaft geschlossen“ lassen Eintrag und Bewertungen online) und wie RapidRemove das Profil samt aller Bewertungen entfernt.",
         thumbnailUrl: `${SITE_URL}/video/google-unternehmensprofil-loeschen-lassen-poster.webp`,
         contentUrl: `${SITE_URL}/video/google-unternehmensprofil-loeschen-lassen.mp4`,
+        embedUrl: "https://www.youtube.com/embed/vOhV88ruqp4",
         uploadDate: "2026-12-04",
         duration: "PT1M18S",
         inLanguage: "de",
