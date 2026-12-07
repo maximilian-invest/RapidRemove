@@ -170,7 +170,7 @@ export async function runExpressSetup(opts: {
       metadata: { [MARK]: `${svc.key}|${currency}`, rapidremove_service: svc.key },
     };
     if (taxBehavior) params.tax_behavior = taxBehavior;
-    if (productId) params.product = productId; else params.product_data = { name: `${svc.label} inkl. Express-Bearbeitung (≤6 h)` };
+    if (productId) params.product = productId; else params.product_data = { name: `${svc.label} inkl. Löschung am selben Tag` };
     if (!APPLY) { log(`    · Express-Preis: ${amount} ${currency.toUpperCase()} einmalig${taxBehavior ? ", tax_behavior=" + taxBehavior : ""}`); return "price_DRYRUN"; }
     return (await api<{ id: string }>("POST", "prices", params)).id;
   }

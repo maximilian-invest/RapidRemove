@@ -45,8 +45,8 @@ import { payDiscountEnabled } from "../partner";
 import { newOrderEnabled } from "../custNewOrder";
 /** Aktuelle Einstellung PayPal/Wise −12,5 % (Admin → Einstellungen) als Zusatz zum System-Prompt – überschreibt alles darüber. */
 async function discLine(): Promise<string> {
-  const x = (await expressOn().catch(() => true)) && expressHoursOpen(); // Express nur 05:00–20:00 Wien (07.12.2026)
-  const xl = x ? "" : `\n\nCURRENT SETTING (overrides everything above): Express removal is currently NOT available. If asked, say Express is unavailable right now (it can be booked daily 5:00 am–8:00 pm Vienna time, when switched on) and to check back later; never offer or book Express. Standard timeframes still apply.`;
+  const x = (await expressOn().catch(() => true)) && expressHoursOpen(); // Löschung am selben Tag nur 00:00–20:00 Wien (07.12.2026)
+  const xl = x ? "" : `\n\nCURRENT SETTING (overrides everything above): Express removal is currently NOT available. If asked, say Express is unavailable right now (same-day deletion can be ordered daily until 8:00 pm Vienna time, available again from midnight) and to check back later; never offer or book Express. Standard timeframes still apply.`;
   return (await discLine0()) + xl;
 }
 async function discLine0(): Promise<string> {

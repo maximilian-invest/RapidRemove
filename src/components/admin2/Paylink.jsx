@@ -33,7 +33,7 @@ function autoPayload(o) {
     protAmount: (o.protection && o.protAmount) ? o.protAmount : 0, protType: o.protection || "",
     total: (o.amount || 0) + (o.protection && o.protAmount ? o.protAmount : 0),
     protectionLabel: o.protection ? (PROT_L[o.protection] || "Schutz") + (o.protAmount ? " – " + money(o.protAmount, c) + (o.protection === "yearly" ? "/Jahr" : o.protection !== "lifetime" ? "/Mon." : "") : "") : "",
-    express: !!o.express, expressLabel: o.express ? "Express-Bearbeitung (≤6 h)" + (o.expressAmount ? " · +" + money(o.expressAmount, c) : "") : undefined,
+    express: !!o.express, expressLabel: o.express ? "Löschung am selben Tag" + (o.expressAmount ? " · +" + money(o.expressAmount, c) : "") : undefined,
     lang: o.lang || "de",
   };
 }

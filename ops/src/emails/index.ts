@@ -76,7 +76,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
     sample: {
       lang: "de",
       total: "668,90 € (netto)",
-      expressLabel: "Beschleunigt (≤6 h) · +149 €",
+      expressLabel: "Löschung am selben Tag · +149 €",
       protectionLabel: "Enthält monatlichen Schutz + Überwachung",
       upgradeUrl: "https://www.rapid-remove.com/",
       due: "sofort",

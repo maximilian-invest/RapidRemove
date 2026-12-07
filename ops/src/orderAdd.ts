@@ -70,7 +70,7 @@ export async function addReviewsToOrder(orderId: string, input: AddItem[], opts:
   const country = String(o.country || raw.profileCountry || "").toUpperCase();
 
   // 1) säubern
-  const xAllowed = !!opts.express && expressHoursOpen() && await expressOn().catch(() => true); // Admin-Schalter Express + Zeitfenster 05:00–20:00 Wien
+  const xAllowed = !!opts.express && expressHoursOpen() && await expressOn().catch(() => true); // Admin-Schalter Express + Zeitfenster 00:00–20:00 Wien
   const clean: AddItem[] = [];
   for (const x of input.slice(0, 30)) {
     const url = httpUrl(x.url), name = clip(x.name, 80), text = clip(x.text, 400);

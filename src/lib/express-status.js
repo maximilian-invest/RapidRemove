@@ -23,13 +23,13 @@ async function fetchStatus() {
   return inflight;
 }
 export async function fetchExpressOn() { return (await fetchStatus()).on; }
-/** Express-Zeitfenster 05:00–20:00 Wien (07.12.2026); prüft jede halbe Minute neu, damit der Schalter um 20:00 verschwindet. */
+/** Express-Zeitfenster 00:00–20:00 Wien (07.12.2026); prüft jede halbe Minute neu, damit der Schalter um 20:00 verschwindet. */
 export function useExpressHours() {
   const [open, setOpen] = React.useState(() => expressHoursOpen());
   React.useEffect(() => { const t = setInterval(() => setOpen(expressHoursOpen()), 30_000); return () => clearInterval(t); }, []);
   return open;
 }
-/** Express bestellbar = Admin-Schalter an UND innerhalb 05:00–20:00 Wien. null = lädt noch. */
+/** Express bestellbar = Admin-Schalter an UND innerhalb 00:00–20:00 Wien. null = lädt noch. */
 export function useExpressOn() {
   const [on, setOn] = React.useState(() => (memo ? memo.on : null));
   const hours = useExpressHours();

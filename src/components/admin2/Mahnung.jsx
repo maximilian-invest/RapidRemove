@@ -46,7 +46,7 @@ function profilePayload(o, stage) {
     email: o.email, name: o.name, orderId: o.id, currency: o.country === "US" ? "usd" : "eur", service: o.service, protection: o.protection || "none",
     serviceAmount: o.amount || 0, protAmount: (o.protection && o.protAmount) ? o.protAmount : 0, protType: o.protection || "",
     total: (o.amount || 0) + (o.protection && o.protAmount ? o.protAmount : 0), protectionLabel: label, express: !!o.express,
-    expressLabel: o.express ? ("Express-Bearbeitung (≤6 h)" + (o.expressAmount ? " · +" + money(o.expressAmount, c) : "")) : undefined,
+    expressLabel: o.express ? ("Löschung am selben Tag" + (o.expressAmount ? " · +" + money(o.expressAmount, c) : "")) : undefined,
     lang: o.lang || "de", template: "mahnung", stage,
   };
 }
