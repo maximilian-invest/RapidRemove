@@ -414,6 +414,12 @@ const rsNeeds = (o) => rsKeys(o).length > 0;
 const vOpen = (o) => vNeeds(o) && o.verify.status !== "checking" && !(o.verify.status === "pending" && o.verify.uploaded);
 /* „Keine Rechte" (Profil-Auftrag): Kunde entscheidet – fortfahren (+Aufpreis bei Erfolg, danach ggf. Zahlungsart) oder stornieren. */
 const kNeeds = (o) => !!(o && !o.cancelled && o.kind === "profile" && o.rights && o.rights.status === "pending");
+/* „Mit Google verbinden" (12/2026): Profil-Auftrag, Inhaberschaft noch nicht bei uns → Kunde kann sein Google-Konto verbinden
+   (RapidRemove wird per Business Profile API automatisch Inhaber). Nicht bei „Keine Rechte" – da hilft das Verbinden nicht. */
+const GC_SVC = ["remove", "reset", "express"];
+const gcShow = (o, on) => !!(on && o && !o.cancelled && o.kind === "profile" && o.profileOrder && GC_SVC.includes(o.profileOrder.service)
+  && ["new", "working"].includes(o.profileOrder.status) && !o.rights && !(o.gbp && o.gbp.done));
+const GC_MSG = { ok: "gcOkT", noowner: "gcNoOwner", none: "gcNone", cancel: "gcCancel", expired: "gcExpired", error: "gcErr" };
 const startPhases = (o, autopay) => (o && !o.cancelled
   ? (kNeeds(o) ? ["k", ...(o.rights.pay && !autopay ? ["p"] : [])]
     : [...(rsNeeds(o) ? ["r"] : []), ...(vOpen(o) ? ["v"] : []), ...(pgNeeds(o) && !autopay ? ["p"] : [])])
@@ -1403,6 +1409,8 @@ export default function CustomerDashboard() {
   const prev = React.useRef(null);
   const celeSeen = React.useRef(null); // Set der schon gefeierten Löschungen (zusätzlich im localStorage)
   const [cele, setCele] = React.useState(null);
+  const [gcBusy, setGcBusy] = React.useState(false); // „Mit Google verbinden": Weiterleitung zu Google / Übernahme läuft
+  const [gcPick, setGcPick] = React.useState(null); // { oid, sid, cands } – Profil nicht eindeutig gefunden, Kunde wählt
   const [intro, setIntro] = React.useState(true);
   const toastT = React.useRef(0);
   const mainRef = React.useRef(null);
@@ -1529,6 +1537,47 @@ export default function CustomerDashboard() {
       .catch((e) => showToast(e && e.code === "coverage" ? T("apNoFunds", { amount: money(e.data && e.data.amount, e.data && e.data.cur) }) + (e.data && e.data.reasonText ? " " + T("covFailR", { reason: e.data.reasonText }) : "") : T(e && e.code === "prepaid" ? "apPrepaid" : "genericErr"), true))
       .finally(() => { setBusy(""); prev.current = null; load(token); }); // kein zweiter „Bezahlt"-Toast aus dem Vergleich
   }, [token, load, showToast]);
+  // Rückkehr von Google („Mit Google verbinden"): ?gbp=ok|pick|noowner|none|cancel|expired|error&o=…(&sid=…)
+  const gcRet = React.useRef(false);
+  const gcResult = React.useCallback((res, oid) => {
+    if (res === "ok") setCele({ id: Date.now(), kind: "paid", title: T("gcOkT"), sub: T("gcOkS") });
+    else showToast(T(GC_MSG[res] || "gcErr"), res !== "cancel");
+    if (oid) setDetailId(oid);
+  }, [showToast]);
+  React.useEffect(() => {
+    if (!token || gcRet.current) return;
+    let res = "", oid = "", sid = "";
+    try { const sp = new URLSearchParams(window.location.search); res = sp.get("gbp") || ""; oid = sp.get("o") || ""; sid = sp.get("sid") || ""; } catch (e) { return; }
+    if (!res) return;
+    gcRet.current = true;
+    try { const u = new URL(window.location.href); ["gbp", "o", "sid"].forEach((k) => u.searchParams.delete(k)); window.history.replaceState(null, "", u.pathname + (u.search || "")); } catch (e) { /* */ }
+    track("gbp_" + res, oid);
+    if (res === "pick" && sid) {
+      call("gbp/cands", { token, sid })
+        .then((r) => { setGcPick({ oid: r.orderId || oid, sid, cands: r.cands || [] }); setDetailId(r.orderId || oid); })
+        .catch(() => gcResult("expired", oid));
+      return;
+    }
+    gcResult(res, oid);
+    load(token);
+  }, [token, load, gcResult]);
+  const gcStart = async (o) => {
+    if (imp || (data && data.adminView)) { showToast("In der Admin-Ansicht nicht möglich", true); return; }
+    setGcBusy(true);
+    try {
+      const r = await call("gbp/start", { token, orderId: o.id, ret: window.location.origin + window.location.pathname });
+      track("gbp_start", o.id);
+      window.location.href = r.url;
+    } catch (e) { setGcBusy(false); showToast(T("genericErr"), true); }
+  };
+  const gcChoose = async (loc) => {
+    if (!gcPick) return;
+    setGcBusy(true);
+    const oid = gcPick.oid;
+    try { const r = await call("gbp/pick", { token, sid: gcPick.sid, location: loc }); setGcPick(null); gcResult(r.result, oid); }
+    catch (e) { setGcPick(null); gcResult(e && e.code === "expired" ? "expired" : "error", oid); }
+    setGcBusy(false); load(token);
+  };
   React.useEffect(() => { if (!data || !intro || gate) return undefined; const t = setTimeout(() => setIntro(false), 1600); return () => clearTimeout(t); }, [data, intro, gate]);
   // Live: alle 30 s (sichtbar) + beim Zurückkommen in den Tab; Dauer „In progress · 12 min" jede Minute.
   React.useEffect(() => {
@@ -1990,6 +2039,7 @@ export default function CustomerDashboard() {
           {prepNeed.map((o) => <AlertBtn key={"pp" + o.id} title={T("prepT", { amount: money(o.prepay.amount, o.prepay.cur) }) + " · " + (o.prepay.method === "wise" ? "Wise" : "PayPal")} sub={(prepNeed.length > 1 ? (o.business || "#" + o.id) + " · " : "") + T("prepS")} onClick={() => openPrep(o)} />)}
           {orders.filter((o) => o.priceHold).map((o) => <AlertBtn key={"ph" + o.id} title={T("phT")} sub={(orders.length > 1 ? (o.business || "#" + o.id) + " · " : "") + phTxt(o.priceHold)} onClick={() => setDetailId(o.id)} />)}
           {holdN ? <div className="holdn"><span className="ai"><Timer /></span><span><b>{T("holdT")}</b><span>{T("holdS", { n: holdN })}</span></span></div> : null}
+          {orders.filter((o) => gcShow(o, data.gbp)).slice(0, 1).map((o) => <AlertBtn key={"gc" + o.id} title={T("gcAlertT")} sub={(orders.length > 1 ? (o.business || "#" + o.id) + " · " : "") + T("gcAlertS")} onClick={() => setDetailId(o.id)} />)}
           {stNeed.length ? <AlertBtn title={stAlert(stNeed[0], data.autopay).t} sub={(stNeed.length > 1 || orders.length > 1 ? (stNeed[0].business || "#" + stNeed[0].id) + " · " : "") + stAlert(stNeed[0], data.autopay).s} onClick={() => setSfId(stNeed[0].id)} /> : null}
           {sw.length ? (sw.every((r) => r.pre) ? <AlertBtn title={T("st_swpay")} sub={T("why_swpay")} /> : <AlertBtn title={T("problemOrders", { n: swOrders })} sub={T("needDecision", { n: sw.length })} />) : null}
           <CustApp token={token} lang={LANG} T={T} showToast={showToast} />
@@ -2061,6 +2111,7 @@ export default function CustomerDashboard() {
           {prepNeed.map((o) => <AlertBtn key={"pp" + o.id} title={T("prepT", { amount: money(o.prepay.amount, o.prepay.cur) }) + " · " + (o.prepay.method === "wise" ? "Wise" : "PayPal")} sub={(prepNeed.length > 1 ? (o.business || "#" + o.id) + " · " : "") + T("prepS")} onClick={() => openPrep(o)} />)}
           {orders.filter((o) => o.priceHold).map((o) => <AlertBtn key={"ph" + o.id} title={T("phT")} sub={(orders.length > 1 ? (o.business || "#" + o.id) + " · " : "") + phTxt(o.priceHold)} onClick={() => setDetailId(o.id)} />)}
           {holdN ? <div className="holdn"><span className="ai"><Timer /></span><span><b>{T("holdT")}</b><span>{T("holdS", { n: holdN })}</span></span></div> : null}
+          {orders.filter((o) => gcShow(o, data.gbp)).slice(0, 1).map((o) => <AlertBtn key={"gc" + o.id} title={T("gcAlertT")} sub={(orders.length > 1 ? (o.business || "#" + o.id) + " · " : "") + T("gcAlertS")} onClick={() => setDetailId(o.id)} />)}
           {stNeed.length ? <AlertBtn title={stAlert(stNeed[0], data.autopay).t} sub={(stNeed.length > 1 || orders.length > 1 ? (stNeed[0].business || "#" + stNeed[0].id) + " · " : "") + stAlert(stNeed[0], data.autopay).s} onClick={() => setSfId(stNeed[0].id)} /> : null}
           {sw.length ? (sw.every((r) => r.pre) ? <AlertBtn title={T("st_swpay")} sub={T("why_swpay")} /> : <AlertBtn title={T("problemOrders", { n: swOrders })} sub={T("needDecision", { n: sw.length })} />) : null}
           <CustApp token={token} lang={LANG} T={T} showToast={showToast} />
@@ -2275,6 +2326,35 @@ export default function CustomerDashboard() {
           <button className="back" onClick={() => setDetailId(null)} aria-label="Close"><ArrowLeft className="li" /><X className="xi" /></button>
           <div className="dh"><h1>{o.business || T("orderN", { id: o.id })}</h1><p>{svc} · #{o.id} · {T("ordered", { date: shortDate(o.created) })}</p></div>
           {kNeeds(o) ? <div style={{ marginBottom: 18 }}><AlertBtn title={T("kAlertT")} sub={T("kAlertS")} onClick={() => { setDetailId(null); setSfId(o.id); }} /></div> : null}
+          {gcPick && gcPick.oid === o.id ? (
+            <div className="gc-card">
+              <h2>{T("gcPickH")}</h2>
+              <p className="bsub">{T("gcPickP", { biz: o.business || "#" + o.id })}</p>
+              <div className="gc-list">
+                {gcPick.cands.map((c) => (
+                  <button key={c.location} className="paycard" disabled={gcBusy} onClick={() => gcChoose(c.location)}>
+                    <span className="ico"><Store /></span><span><b>{c.title}</b><span>{c.addr}</span></span>{gcBusy ? <Loader className="spin" /> : <ChevronRight />}
+                  </button>
+                ))}
+              </div>
+              <button className="pg-later" disabled={gcBusy} onClick={() => gcChoose("none")}>{T("gcPickNone")}</button>
+            </div>
+          ) : gcShow(o, data.gbp) ? (
+            <div className="gc-card">
+              <div className="fl-k">{T("gcK")}</div>
+              <h2>{T("gcH")}</h2>
+              <p className="bsub">{T("gcP")}</p>
+              <div className="pgs-f">
+                <div><span className="ico"><Lock /></span><b>{T("gcF1")}</b></div>
+                <div><span className="ico"><ShieldCheck /></span><b>{T("gcF2")}</b></div>
+                <div><span className="ico"><LinkIcon /></span><b>{T("gcF3")}</b></div>
+              </div>
+              <button className="cta" disabled={gcBusy} onClick={() => gcStart(o)}>{gcBusy ? <Loader className="spin" /> : <LinkIcon />}{gcBusy ? T("gcBusy") : T("gcBtn")}</button>
+              <p className="bsub">{T("gcAlt")}</p>
+            </div>
+          ) : o.gbp && o.gbp.done && !p.paid && p.status !== "removed" ? (
+            <div className="paycard" style={{ marginBottom: 18 }}><span className="ico"><BadgeCheck /></span><span><b>{T("gcDoneT")}</b><span>{T("gcDoneS")}</span></span></div>
+          ) : null}
           <div className="bigprog"><ProfRing st={p.status} /><span><b>{T("pst_" + p.status)}</b><span>{p.paid ? T("pPaid") : p.open > 0 ? T("pOpen", { amount: net(money(p.open, o.cur)) }) : p.addr || ""}</span></span></div>
           {p.open > 0 ? <div className="paycard due pwrap" style={{ marginBottom: 18 }}><span className="ico pr"><Wallet /></span><span><b>{T("pOpen", { amount: net(money(p.open, o.cur)) })}</b><span>{T("pPayNote")}</span></span></div> : null}
           {rank >= 0 ? (

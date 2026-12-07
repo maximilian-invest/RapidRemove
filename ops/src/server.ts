@@ -29,6 +29,7 @@ import { registerExpressSwitch, expressOn } from "./expressSwitch";
 import { quoteReviews, fmtReviewMoney, chatPctOf, payPctOf, PAY_DISC_PCT, reviewMethod, cpOf, listPriceV2, lpOf, isPausedReview, REVIEWS_OTHER_PAUSED, PRICE_V2_OTHER, EXPRESS_FEE, EXPRESS_CUSTOMER_H, profilePriceFor, PROFILE_EXPRESS_FEE, PROFILE_BASE, PROFILE_LIST_PRICES, PROFILE_KNOWN_PRICES, PROTECTION_PRICES, protectionInterval, bfActive, bfPrice, ppPaused, BF_PCT, type PricedItem } from "./reviewsPricing";
 import { CHAT_INTERNAL } from "./chat/chat";
 import { BULK_INTERNAL, registerCustBulk } from "./custBulk";
+import { registerGbpConnect } from "./gbpConnect";
 import { registerPricingRoutes } from "./bulkPricing";
 import { registerBulkRules } from "./bulkRules";
 import { startOrderIfReady, waitingFor } from "./orderStart";
@@ -221,7 +222,7 @@ registerExpressSwitch(app, ADMIN_TOKEN); // Express-Löschung an/aus (Admin → 
 registerVerifyRoutes(app, ADMIN_TOKEN); // Inhaber-Nachweis bei 4–5-Sterne-Bewertungen (KI-Prüfung)
 registerReasonsRoutes(app, ADMIN_TOKEN); // Gründe je Bewertung + Zusicherung im Dashboard (Start erst danach)
 registerAutopayRoutes(app); // Automatisch bezahlen (hinterlegte Zahlungsart) – Test-Konten: STRIPE_TEST_SECRET_KEY, live nur mit AUTOPAY_LIVE=on
-registerCustNewOrder(app); registerCustBulk(app); registerBulkRules(app, customerSessionInfo); registerPricingRoutes(app, ADMIN_TOKEN, { // Admin → Kunden & Preise: Kunden-Dashboard anlegen + Login-Link
+registerCustNewOrder(app); registerCustBulk(app); registerGbpConnect(app, ADMIN_TOKEN); registerBulkRules(app, customerSessionInfo); registerPricingRoutes(app, ADMIN_TOKEN, { // Admin → Kunden & Preise: Kunden-Dashboard anlegen + Login-Link
   ensureAccount: (email) => ensureCustomerAccount(email),
   setPassword: (email, pw, locked) => setCustomerPasswordAdmin(email, pw, locked),
   pwInfo: (emails) => customerPwInfo(emails),

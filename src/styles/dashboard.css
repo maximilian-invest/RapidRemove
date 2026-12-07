@@ -1691,3 +1691,11 @@ html:has(.rra .app),html:has(.rra .app) body{overflow:hidden;overscroll-behavior
 .rra .rp-icon-btn{width:38px;height:38px;border-radius:50%;background:#f4f4f4;color:#6b6b6b;display:grid;place-items:center}
 .rra .rp-icon-btn svg{width:17px;height:17px}
 @media (min-width:821px){.rra .rp-loc-wrap{max-width:720px}.rra .rp-loc-wrap .rp-loc{max-width:none}.rra .rp-loc-wrap:hover{background:linear-gradient(120deg,#ffecd9,#fff 75%)}}
+
+/* „Mit Google verbinden" (12/2026) – Profil-Auftrag im Detail */
+.rra .gc-card{display:flex;flex-direction:column;gap:10px;border-radius:20px;padding:18px;margin-bottom:18px;background:var(--card,#fff);border:2px solid var(--primary)}
+.rra .gc-card h2{font-size:19px;margin:0}
+.rra .gc-card .bsub{margin:0}
+.rra .gc-card .cta{margin-top:4px}
+.rra .gc-list{display:flex;flex-direction:column;gap:8px}
+.rra .gc-list .paycard{width:100%;text-align:left;cursor:pointer}

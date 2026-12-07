@@ -25,6 +25,7 @@ import { logCustEvent, deviceOf } from "./custTrack";
 
 const SITE_URL = (process.env.SITE_URL || "https://www.rapid-remove.com").replace(/\/+$/, "");
 import { DASH_URL } from "./dashUrl";
+import { gbpEnabledFor } from "./gbpFlag";
 export { DASH_URL };
 
 export async function initCustomerTables(): Promise<void> {
@@ -668,6 +669,8 @@ function profileView(o: ProfileRow): OrderView {
     autoPay: raw.payMethod === "auto", // wird bei „Löschung abgeschlossen" automatisch abgebucht
     // Vorauszahlung PayPal/Wise (25.11.2026): offen → Dashboard zeigt Betrag + PayPal/Wise; Auftrag startet nach Zahlungseingang.
     prepay: prepayOf(raw, st === "cancelled", cur),
+    // „Mit Google verbinden" (12/2026): Ergebnis der automatischen Inhaberschafts-Übernahme (nur Status, keine Google-Daten des Kunden).
+    gbp: raw.gbpConnect ? { status: String((raw.gbpConnect as { status?: string }).status || ""), done: ["primary", "owner"].includes(String((raw.gbpConnect as { status?: string }).status)) } : null,
     payPref: raw.payPref === "wise" || raw.payPref === "paypal" ? (raw.payPref as string) : null,
   } as unknown as OrderView;
 }
@@ -825,7 +828,7 @@ export function registerCustomerRoutes(app: FastifyInstance, hooks: { sendResetL
     // Vom Admin angelegtes Dashboard ohne Auftrag: Name/Sprache aus den Stammdaten (Admin → Kunden & Preise).
     const setup = !d.orders.length ? await custSetup(email).catch(() => null) : null;
     const locked = await pwLocked(email);
-    return { ok: true, pwLocked: locked, email, name: d.name || setup?.name || "", lang: d.orders.length ? d.lang : setup?.lang || d.lang, orders: d.orders, adminView: imp, wiseBank, autopay: ap?.saved || null, autopayAvailable: !!ap?.available, autopayTest: !!ap?.test, autopayLocked: ordersRunning(d.orders), billing: ap?.billing || null, covFail: ap?.covFail || null };
+    return { ok: true, pwLocked: locked, email, name: d.name || setup?.name || "", lang: d.orders.length ? d.lang : setup?.lang || d.lang, orders: d.orders, adminView: imp, wiseBank, autopay: ap?.saved || null, autopayAvailable: !!ap?.available, autopayTest: !!ap?.test, autopayLocked: ordersRunning(d.orders), billing: ap?.billing || null, covFail: ap?.covFail || null, gbp: gbpEnabledFor(email) };
   });
 
   /** Offene Zahlung wiederverwenden (gleiche Bewertungen + Betrag), sonst neuen Stripe-Link mit Referenz anlegen. */
