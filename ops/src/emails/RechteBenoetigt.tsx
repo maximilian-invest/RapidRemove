@@ -1,8 +1,28 @@
 /* Template: Rechte benötigt – Zugriffsrechte bestätigen / Please grant access rights (DE/EN). */
 import * as React from "react";
-import { EmailShell, P, Support } from "./components";
+import { EmailShell, P, Support, CtaButton } from "./components";
 
-export interface RechteBenoetigtProps { lang?: "de" | "en" | "es" | "fr" | "it" | "nl" | "pt" | "ja" | "sv" | "da" | "no"; }
+export interface RechteBenoetigtProps {
+  lang?: "de" | "en" | "es" | "fr" | "it" | "nl" | "pt" | "ja" | "sv" | "da" | "no";
+  /** „Mit Google verbinden" an (Admin-Schalter): Kunde verbindet im Dashboard statt die Google-Mail zu bestätigen */
+  gbp?: boolean;
+  dashUrl?: string;
+}
+
+/** „Mit Google verbinden" (12/2026): [p2 fett, p2 Text, Button, p3 fett, p3 Text, Alternative] */
+const GBP: Record<string, [string, string, string, string, string, string]> = {
+  de: ["So geht's in 30 Sekunden:", " Öffnen Sie Ihr Dashboard, klicken Sie auf „Mit Google verbinden“ und melden Sie sich mit dem Google-Konto an, mit dem Sie Ihr Unternehmensprofil verwalten. Den Rest erledigen wir automatisch.", "Mit Google verbinden", "Sicher:", " Ihr Passwort sehen wir nie. Übertragen wird nur das Unternehmensprofil – Gmail, Ads und YouTube bleiben unberührt, und Ihr Zugang wird danach sofort wieder getrennt.", "Alternativ können Sie die Anfrage in der E-Mail von Google bestätigen („Antworten“ → Inhaberschaft übertragen)."],
+  en: ["Here's how, in 30 seconds:", " Open your dashboard, click “Connect with Google” and sign in with the Google account you use to manage your Business Profile. We take care of the rest automatically.", "Connect with Google", "Safe:", " We never see your password. Only the Business Profile is transferred – Gmail, Ads and YouTube stay untouched, and your access is disconnected again right after.", "Alternatively, you can confirm the request in the email from Google (“Respond” → transfer ownership)."],
+  es: ["Así se hace en 30 segundos:", " Abra su panel, haga clic en «Conectar con Google» e inicie sesión con la cuenta de Google con la que gestiona su perfil de empresa. Del resto nos encargamos automáticamente.", "Conectar con Google", "Seguro:", " Nunca vemos su contraseña. Solo se transfiere el perfil de empresa: Gmail, Ads y YouTube no se tocan y su acceso se desconecta justo después.", "También puede confirmar la solicitud en el correo de Google («Responder» → transferir la propiedad)."],
+  fr: ["Voici comment faire en 30 secondes :", " Ouvrez votre espace client, cliquez sur « Se connecter avec Google » et connectez-vous avec le compte Google qui gère votre fiche d'établissement. Nous nous occupons du reste automatiquement.", "Se connecter avec Google", "En toute sécurité :", " Nous ne voyons jamais votre mot de passe. Seule la fiche d'établissement est transférée – Gmail, Ads et YouTube ne sont pas touchés, et votre accès est déconnecté juste après.", "Vous pouvez aussi confirmer la demande dans l'e-mail de Google (« Répondre » → transférer la propriété)."],
+  it: ["Ecco come fare in 30 secondi:", " Apra la dashboard, clicchi su «Collegati con Google» e acceda con l'account Google con cui gestisce il profilo dell'attività. Al resto pensiamo noi automaticamente.", "Collegati con Google", "In sicurezza:", " Non vediamo mai la sua password. Viene trasferito solo il profilo dell'attività – Gmail, Ads e YouTube restano intatti e il suo accesso viene scollegato subito dopo.", "In alternativa può confermare la richiesta nell'e-mail di Google («Rispondi» → trasferisci la proprietà)."],
+  nl: ["Zo werkt het in 30 seconden:", " Open uw dashboard, klik op ‘Koppelen met Google’ en log in met het Google-account waarmee u uw bedrijfsprofiel beheert. De rest regelen wij automatisch.", "Koppelen met Google", "Veilig:", " Uw wachtwoord zien wij nooit. Alleen het bedrijfsprofiel wordt overgedragen – Gmail, Ads en YouTube blijven onaangeroerd en uw toegang wordt direct daarna weer losgekoppeld.", "U kunt ook het verzoek in de e-mail van Google bevestigen (‘Beantwoorden’ → eigendom overdragen)."],
+  pt: ["Veja como em 30 segundos:", " Abra o seu painel, clique em «Ligar ao Google» e inicie sessão com a conta Google com que gere o perfil da empresa. Tratamos do resto automaticamente.", "Ligar ao Google", "Seguro:", " Nunca vemos a sua palavra-passe. Só é transferido o perfil da empresa – Gmail, Ads e YouTube ficam intactos e o seu acesso é desligado logo a seguir.", "Em alternativa, pode confirmar o pedido no e-mail da Google («Responder» → transferir a propriedade)."],
+  ja: ["30秒で完了する手順:", " ダッシュボードを開き「Googleと連携」をクリックして、ビジネスプロフィールを管理しているGoogleアカウントでログインしてください。あとは自動で処理されます。", "Googleと連携", "安全性:", " パスワードが当社に伝わることはありません。移行されるのはビジネスプロフィールのみで、Gmail・広告・YouTubeには影響せず、連携は完了後すぐに解除されます。", "Googleからのメールでリクエストを承認することもできます（「返信」→ オーナー権限を移行）。"],
+  sv: ["Så gör du på 30 sekunder:", " Öppna din översikt, klicka på ”Anslut med Google” och logga in med det Google-konto som du hanterar din företagsprofil med. Resten sköter vi automatiskt.", "Anslut med Google", "Säkert:", " Vi ser aldrig ditt lösenord. Bara företagsprofilen överförs – Gmail, Ads och YouTube påverkas inte och din åtkomst kopplas bort direkt efteråt.", "Du kan också bekräfta förfrågan i mejlet från Google (”Svara” → överför ägarskapet)."],
+  da: ["Sådan gør du på 30 sekunder:", " Åbn dit dashboard, klik på „Forbind med Google“, og log ind med den Google-konto, du administrerer din virksomhedsprofil med. Resten klarer vi automatisk.", "Forbind med Google", "Sikkert:", " Vi ser aldrig din adgangskode. Kun virksomhedsprofilen overføres – Gmail, Ads og YouTube berøres ikke, og din adgang afbrydes igen lige bagefter.", "Du kan også bekræfte anmodningen i e-mailen fra Google („Svar“ → overdrag ejerskabet)."],
+  no: ["Slik gjør du det på 30 sekunder:", " Åpne dashbordet, klikk på «Koble til Google» og logg inn med Google-kontoen du administrerer bedriftsprofilen med. Resten ordner vi automatisk.", "Koble til Google", "Trygt:", " Vi ser aldri passordet ditt. Bare bedriftsprofilen overføres – Gmail, Ads og YouTube berøres ikke, og tilgangen din kobles fra igjen rett etterpå.", "Du kan også bekrefte forespørselen i e-posten fra Google («Svar» → overfør eierskapet)."],
+};
 
 const T = {
   de: {
@@ -154,14 +174,28 @@ export function subject(p: RechteBenoetigtProps = {}): string {
   return (T[p.lang || "de"] || T.de).subject;
 }
 
-export default function RechteBenoetigt({ lang = "de" }: RechteBenoetigtProps = {}) {
+export default function RechteBenoetigt({ lang = "de", gbp, dashUrl }: RechteBenoetigtProps = {}) {
   const t = T[lang] || T.de;
   return (
-    <EmailShell preview={t.preview} title={t.title} lang={lang}>
+    <EmailShell preview={gbp && dashUrl ? (GBP[lang] || GBP.en)[1].trim() : t.preview} title={t.title} lang={lang}>
       <P><strong>{t.greeting}</strong></P>
       <P>{t.p1}</P>
-      <P><strong>{t.p2Bold}</strong>{t.p2a}<strong>{t.p2Bold2}</strong>{t.p2Rest}</P>
-      <P><strong>{t.p3Bold}</strong>{t.p3}</P>
+      {gbp && dashUrl ? (() => {
+        const g = GBP[lang] || GBP.en;
+        return (
+          <>
+            <P><strong>{g[0]}</strong>{g[1]}</P>
+            <CtaButton href={dashUrl}>{g[2]}</CtaButton>
+            <P><strong>{g[3]}</strong>{g[4]}</P>
+            <P muted>{g[5]}</P>
+          </>
+        );
+      })() : (
+        <>
+          <P><strong>{t.p2Bold}</strong>{t.p2a}<strong>{t.p2Bold2}</strong>{t.p2Rest}</P>
+          <P><strong>{t.p3Bold}</strong>{t.p3}</P>
+        </>
+      )}
       <Support lang={lang} />
     </EmailShell>
   );

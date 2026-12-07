@@ -713,6 +713,10 @@ async function adminPost(path, body) {
   return j;
 }
 export const partnersList = () => adminPost("/admin/partners");
+/** „Mit Google verbinden" (12/2026): Schalter + Einrichtungsstand; Link zum einmaligen Verbinden des RapidRemove-Google-Kontos. */
+export const gbpInfo = () => adminPost("/admin/gbp/info");
+export const gbpToggle = (on) => adminPost("/admin/gbp/toggle", { on: !!on });
+export const gbpAuthUrl = () => (OPS ? OPS + "/admin/gbp/auth?token=" + encodeURIComponent(TOKEN) : "");
 /** Branchen-Auswertung (Übersicht): days = 0 → alle Aufträge, sonst die letzten n Tage. */
 export const industryStatsApi = (days = 0) => adminPost("/admin/industry-stats", { days });
 /** Geplante automatische Mails eines Auftrags (Mail-Verlauf „Als Nächstes"). */

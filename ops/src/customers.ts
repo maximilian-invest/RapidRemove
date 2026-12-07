@@ -828,7 +828,7 @@ export function registerCustomerRoutes(app: FastifyInstance, hooks: { sendResetL
     // Vom Admin angelegtes Dashboard ohne Auftrag: Name/Sprache aus den Stammdaten (Admin → Kunden & Preise).
     const setup = !d.orders.length ? await custSetup(email).catch(() => null) : null;
     const locked = await pwLocked(email);
-    return { ok: true, pwLocked: locked, email, name: d.name || setup?.name || "", lang: d.orders.length ? d.lang : setup?.lang || d.lang, orders: d.orders, adminView: imp, wiseBank, autopay: ap?.saved || null, autopayAvailable: !!ap?.available, autopayTest: !!ap?.test, autopayLocked: ordersRunning(d.orders), billing: ap?.billing || null, covFail: ap?.covFail || null, gbp: gbpEnabledFor(email) };
+    return { ok: true, pwLocked: locked, email, name: d.name || setup?.name || "", lang: d.orders.length ? d.lang : setup?.lang || d.lang, orders: d.orders, adminView: imp, wiseBank, autopay: ap?.saved || null, autopayAvailable: !!ap?.available, autopayTest: !!ap?.test, autopayLocked: ordersRunning(d.orders), billing: ap?.billing || null, covFail: ap?.covFail || null, gbp: await gbpEnabledFor(email).catch(() => false) };
   });
 
   /** Offene Zahlung wiederverwenden (gleiche Bewertungen + Betrag), sonst neuen Stripe-Link mit Referenz anlegen. */

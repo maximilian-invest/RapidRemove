@@ -18,6 +18,22 @@ import type { FastifyInstance } from "fastify";
 import { pool } from "../db";
 import { logCustEvent } from "../custTrack";
 import { KNOWLEDGE } from "./knowledge";
+import { gbpOn } from "../gbpFlag";
+
+/* „Mit Google verbinden" (12/2026): Ist der Admin-Schalter an, erklärt der Bot den neuen Weg der Rechteübertragung.
+   Wird alle 60 s aus der DB nachgeladen (Prompts sind synchron). */
+let gbpKb = "";
+const GBP_KB = `
+
+## UPDATE – Ownership transfer via "Connect with Google" (overrides section 4, step 2)
+For profile removals (remove / remove + restart / express) the fastest way to transfer ownership is now in the customer dashboard: after ordering, the customer opens the dashboard, clicks "Connect with Google" on the order and signs in with the Google account that manages the Business Profile. RapidRemove then takes over ownership automatically (invite as owner → accepted → profile transferred) – usually within seconds.
+- No password is ever shared with RapidRemove. Only the Business Profile is affected – Gmail, Ads, YouTube stay untouched. The connection is disconnected again right after.
+- The customer must be an owner of the profile with that Google account; a manager cannot do it. If it doesn't work, the old way still works: confirm the Google email ("Respond" → transfer ownership).
+- If the customer no longer has any access to the profile, "Connect with Google" doesn't help – then the "no rights" process applies.
+- Never claim RapidRemove is a Google partner or that Google endorses RapidRemove.`;
+const refreshGbpKb = () => { gbpOn().then((on) => { gbpKb = on ? GBP_KB : ""; }).catch(() => {}); };
+refreshGbpKb();
+setInterval(refreshGbpKb, 60_000).unref?.();
 import { expressOn } from "../expressSwitch";
 import { fillDur, loadDurations } from "../durations"; // Löschdauer {DF}/{DO} aus Admin → Express & Löschdauer
 import { quoteReviews, listPriceV2 } from "../reviewsPricing";
@@ -285,7 +301,7 @@ Customer's order data (live from our system):
 ${ctx}
 
 Knowledge base (German, translate as needed):
-${KNOWLEDGE}`;
+${KNOWLEDGE}${gbpKb}`;
 
 /* ---- Fallback ohne KI ---- */
 function fallback(msg: string, lang: string, d: { orders: Record<string, unknown>[] }): { reply: string; handoff: boolean } {
@@ -479,7 +495,7 @@ What to do:
 The visitor is on this page: ${page || "/"}
 
 Knowledge base (German, translate as needed):
-${KNOWLEDGE}`;
+${KNOWLEDGE}${gbpKb}`;
 
 let siteReady = false;
 async function initSite(): Promise<void> {

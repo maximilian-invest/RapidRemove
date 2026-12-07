@@ -30,6 +30,7 @@ import { quoteReviews, fmtReviewMoney, chatPctOf, payPctOf, PAY_DISC_PCT, review
 import { CHAT_INTERNAL } from "./chat/chat";
 import { BULK_INTERNAL, registerCustBulk } from "./custBulk";
 import { registerGbpConnect } from "./gbpConnect";
+import { gbpOn, gbpService } from "./gbpFlag";
 import { registerPricingRoutes } from "./bulkPricing";
 import { registerBulkRules } from "./bulkRules";
 import { startOrderIfReady, waitingFor } from "./orderStart";
@@ -738,7 +739,7 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
   }
   const props = isReviews
     ? { lang: tlang, name, items: reviewItems, per: revPer, total: revTotal, currency: revCur, orderId, dash, chatPct: revChatPct, verify: verifyNeeded, verifyN: verifyNeeded ? (((b as Record<string, unknown>).verify as { keys?: string[] } | undefined)?.keys?.length || 0) : 0, payGate, reasons: reasonsGate, policyAt: ((b as Record<string, unknown>).policyConsent as { at?: string } | null)?.at || "" }
-    : { lang: tlang, anrede, ...(dash && !isPress ? { dash, profile: true } : {}), ...(profGate ? { payGate: true } : {}), ...(profAuto && !profGate ? { savedPm: profPm || "" } : {}),
+    : { lang: tlang, anrede, ...(dash && !isPress ? { dash, profile: true } : {}), ...(dash && isProfileOrder && gbpService(service || "remove") && (await gbpOn().catch(() => false)) ? { gbp: true } : {}), ...(profGate ? { payGate: true } : {}), ...(profAuto && !profGate ? { savedPm: profPm || "" } : {}),
         ...(prepay ? { prepay: prepayMailProps(prepay, email, orderId) } : {}) };
   const html = await render(React.createElement(t.component, props as any));
 
@@ -1062,7 +1063,7 @@ app.post("/admin/orders/create", async (req, reply) => {
       }
       const props = type === "reviews"
         ? { lang: tlang, name, items, per: q!.per, total: q!.totalStr, currency: cur, orderId: id, dash, payGate: gate, reasons: askReasons }
-        : { lang: tlang, anrede: (GREETING[tlang] || GREETING.de)(name), dash, payGate: gate, profile: true };
+        : { lang: tlang, anrede: (GREETING[tlang] || GREETING.de)(name), dash, payGate: gate, profile: true, ...(dash && (await gbpOn().catch(() => false)) ? { gbp: true } : {}) };
       const html = await render(React.createElement(t.component, props as any));
       const subj = t.subject(props as any);
       await sendMail({ to: email, subject: subj, html, replyTo: process.env.MAIL_REPLY_TO });
@@ -2687,8 +2688,17 @@ app.post("/admin/send-template", async (req, reply) => {
       const durl = await dashLink(to, tlang);
       krDash = acc?.created ? { url: durl, email: to.toLowerCase(), password: acc.password } : { url: durl, existing: true };
     }
+    // „Rechte benötigt" bei eingeschaltetem „Mit Google verbinden": Kunde verbindet im Dashboard (Button), Google-Mail nur als Alternative.
+    let rbGbp: { gbp: true; dashUrl: string } | null = null;
+    if (key === "rechte-benoetigt" && dbReady() && (await gbpOn().catch(() => false))) {
+      const svc = orderId ? (await pool?.query(`SELECT service FROM orders WHERE id=$1`, [orderId]).catch(() => null))?.rows[0]?.service : "remove";
+      if (gbpService(svc || "remove")) {
+        await ensureCustomerAccount(to).catch(() => null);
+        rbGbp = { gbp: true, dashUrl: await dashLink(to, tlang) };
+      }
+    }
     const props = {
-      ...(t.sample as object), lang: tlang,
+      ...(t.sample as object), lang: tlang, ...(rbGbp || {}),
       name: clip(b.name, 120) || undefined,            // persönliche Anrede (z. B. „Hallo Alex,")
       company: clip(b.company, 160) || undefined,      // Unternehmens-/Profilname (z. B. Rückgewinnung)
       hasSub: b.hasSub === true || b.hasSub === "true", // laufender Schutz (Abo) → Bündel-Angebot

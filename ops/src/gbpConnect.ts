@@ -9,8 +9,11 @@
  *   GET  /admin/gbp/auth   ?token=ADMIN_TOKEN        → einmalig: office@simplesolution.at verbinden (Refresh-Token verschlüsselt in der DB)
  *   GET  /admin/gbp/status ?token=ADMIN_TOKEN        → ist alles eingerichtet?
  *
- * Env: GBP_CLIENT_ID, GBP_CLIENT_SECRET (OAuth-Client Typ „Webanwendung"), GBP_TARGET_ACCOUNT (accounts/… = Standortgruppe, in die übertragen wird),
- *      GBP_CONNECT = off | test | on (siehe gbpFlag.ts). Redirect-URI bei Google: {OPS_PUBLIC_URL}/gbp/callback
+ *   POST /admin/gbp/info   { token }                 → Schalter + Einrichtungsstand (Admin → Einstellungen)
+ *   POST /admin/gbp/toggle { token, on }             → Hauptschalter an/aus
+ *
+ * Env: GBP_CLIENT_ID, GBP_CLIENT_SECRET (OAuth-Client Typ „Webanwendung"), GBP_TARGET_ACCOUNT (accounts/… = Standortgruppe, in die übertragen wird;
+ *      07.12.2026: „Kunden 2"). Ein/aus über den Admin-Schalter (gbpFlag.ts). Redirect-URI bei Google: {OPS_PUBLIC_URL}/gbp/callback
  *
  * Datenschutz: Der Kunden-Token lebt nur für diesen einen Ablauf (max. 15 Min., AES-verschlüsselt), wird danach bei Google widerrufen und gelöscht.
  * Gespeichert wird am Auftrag nur das Ergebnis (Profil-ID, Name, Status). Gelöscht wird NICHTS automatisch – die Löschung macht weiter das Team. */
@@ -22,7 +25,7 @@ import { notifyTeam } from "./notify";
 import { encPwScoped, decPwScoped } from "./pwCrypt";
 import { isTestEmail } from "./testAccounts";
 import { DASH_URL, isDashReturnUrl } from "./dashUrl";
-import { gbpConfigured, gbpEnabledFor, GBP_SERVICES } from "./gbpFlag";
+import { gbpConfigured, gbpEnabledFor, gbpSwitch, setGbpSwitch, GBP_SERVICES } from "./gbpFlag";
 
 const SCOPE = "https://www.googleapis.com/auth/business.manage";
 const AM = "https://mybusinessaccountmanagement.googleapis.com/v1";
@@ -244,7 +247,7 @@ export function registerGbpConnect(app: FastifyInstance, adminToken: string): vo
     if (!s || !pool) return reply.code(401).send({ ok: false, error: "session" });
     if (s.imp) return reply.code(403).send({ ok: false, error: "admin_view" });
     const email = s.email.toLowerCase();
-    if (!gbpEnabledFor(email) || !OPS_PUBLIC()) return reply.code(403).send({ ok: false, error: "disabled" });
+    if (!(await gbpEnabledFor(email)) || !OPS_PUBLIC()) return reply.code(403).send({ ok: false, error: "disabled" });
     if (limited("gs:" + email, 20)) return reply.code(429).send({ ok: false, error: "rate" });
     await ensure();
     const o = await loadOrder(clip(b.orderId, 40));
@@ -344,13 +347,38 @@ export function registerGbpConnect(app: FastifyInstance, adminToken: string): vo
     return reply.redirect(authUrl(sid, true, "office@simplesolution.at"));
   });
 
+  /** Einrichtungsstand für Admin + Status-Seite. */
+  const info = async () => {
+    const tok = await ourToken().catch(() => null);
+    let groupName: string | null = null, groupErr: string | null = null;
+    if (tok && TARGET()) { const r = await g("GET", `${AM}/${TARGET()}`, tok); if (r.ok) groupName = String(r.j.accountName || ""); else groupErr = gErr(r); }
+    const last = pool ? (await pool.query(`SELECT order_id, status, created_at FROM gbp_sessions WHERE kind='cust' ORDER BY created_at DESC LIMIT 10`).catch(() => ({ rows: [] }))).rows : [];
+    const stats = pool ? (await pool.query(`SELECT raw->'gbpConnect'->>'status' AS s, count(*)::int AS n FROM orders WHERE raw ? 'gbpConnect' GROUP BY 1`).catch(() => ({ rows: [] }))).rows : [];
+    return { on: await gbpSwitch(), configured: gbpConfigured(), redirectUri: REDIRECT(), target: TARGET(), ourAccount: !!tok, groupName, groupErr, last, stats };
+  };
+
+  app.post("/admin/gbp/info", async (req, reply) => {
+    const b = (req.body || {}) as Record<string, unknown>;
+    if (!isAdmin(b.token)) return reply.code(401).send({ ok: false, error: "unauthorized" });
+    await ensure().catch(() => {});
+    return { ok: true, ...(await info()) };
+  });
+
+  app.post("/admin/gbp/toggle", async (req, reply) => {
+    const b = (req.body || {}) as Record<string, unknown>;
+    if (!isAdmin(b.token)) return reply.code(401).send({ ok: false, error: "unauthorized" });
+    const on = b.on === true;
+    if (on && !gbpConfigured()) return reply.code(400).send({ ok: false, error: "Noch nicht eingerichtet (GBP_CLIENT_ID / GBP_CLIENT_SECRET / GBP_TARGET_ACCOUNT in Railway)" });
+    if (on && !(await ourToken().catch(() => null))) return reply.code(400).send({ ok: false, error: "RapidRemove-Konto noch nicht verbunden – zuerst „Google-Konto verbinden“" });
+    await setGbpSwitch(on);
+    app.log.info({ on }, "GBP-Schalter geändert");
+    return { ok: true, ...(await info()) };
+  });
+
   app.get("/admin/gbp/status", async (req, reply) => {
     const q = (req.query || {}) as Record<string, string>;
     if (!isAdmin(q.token)) return reply.code(401).send({ ok: false, error: "unauthorized" });
-    const tok = await ourToken().catch(() => null);
-    let groupOk: string | null = null;
-    if (tok) { const r = await g("GET", `${AM}/${TARGET()}`, tok); groupOk = r.ok ? String(r.j.accountName || "") : gErr(r); }
-    const last = pool ? (await pool.query(`SELECT order_id, status, created_at FROM gbp_sessions WHERE kind='cust' ORDER BY created_at DESC LIMIT 10`).catch(() => ({ rows: [] }))).rows : [];
-    return { ok: true, configured: gbpConfigured(), mode: String(process.env.GBP_CONNECT || "off"), redirectUri: REDIRECT(), target: TARGET(), ourAccount: !!tok, targetGroup: groupOk, last };
+    await ensure().catch(() => {});
+    return { ok: true, ...(await info()) };
   });
 }

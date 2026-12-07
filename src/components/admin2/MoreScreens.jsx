@@ -4,12 +4,13 @@ import React from "react";
 import {
   RefreshCw, Euro, TrendingUp, TrendingDown, ChevronRight, FlaskConical, Plus, ExternalLink, Mail, Image as ImageIcon, Maximize2, Store,
   ArrowLeft, Search, Handshake, Settings, Users, LogOut, Zap, Copy, StarOff, Check, Activity as ActIcon, BarChart3, MessageCircle, Banknote, Timer,
+  KeyRound, Link as LinkIcon,
 } from "lucide-react";
 import { IMG, ageMin, fmtAge, orderMoney, money, ST, bucketsOf, mainBucket, SERVICE_L } from "./model";
 import { Avatar, KTag } from "./OrdersScreens";
 import { ChecksScreen } from "./Checks";
 import { GlobalActivityScreen } from "./Activity";
-import { monitorShotUrl, testPurgeApi, expressStatus, expressSet, durationsSet, industryStatsApi } from "@/lib/admin-api";
+import { monitorShotUrl, testPurgeApi, expressStatus, expressSet, durationsSet, industryStatsApi, gbpInfo, gbpToggle, gbpAuthUrl } from "@/lib/admin-api";
 import { normDur, normTier, fmtTier, fillDur, durKey, DUR_DEFAULT, DUR_MAX } from "@/lib/durations";
 import PartnerStatsScreen from "./PartnerStats";
 import SiteChatsScreen from "./SiteChats";
@@ -261,6 +262,7 @@ function SettingsScreen({ ctx }) {
       <div className="anav"><button type="button" className="circ mbk" aria-label="Zurück" onClick={() => setMoreSub(null)}><ArrowLeft /></button></div>
       <div className="ttl">Einstellungen</div>
       <ExpressDurRow ctx={ctx} />
+      <GbpBlock ctx={ctx} />
       <AutoMaster ctx={ctx} />
       <RoutesBlock ctx={ctx} />
       <div className="sec3"><h2>PayPal / Wise −12,5 % · Vorauszahlung</h2></div>
@@ -274,6 +276,55 @@ function SettingsScreen({ ctx }) {
         ))}
       </div>
       <TestPurge ctx={ctx} />
+    </>
+  );
+}
+
+
+/* „Mit Google verbinden" (07.12.2026): Hauptschalter. An = Kunden verbinden bei Profil-Löschungen im Dashboard ihr Google-Konto und
+   RapidRemove wird automatisch Inhaber (Profil landet in „Kunden 2"); Auftragsbestätigung, „Rechte benötigt" und Chatbot erklären diesen Weg.
+   Aus = wie bisher (Anfrage über Google, Kunde bestätigt in der Google-Mail). Test-Konten sehen den Button immer, sobald eingerichtet.
+   Ausschalten mit zweitem Tippen. */
+function GbpBlock({ ctx }) {
+  const { toast } = ctx;
+  const [st, setSt] = React.useState(null);
+  const [busy, setBusy] = React.useState(false);
+  const [arm, setArm] = React.useState(false);
+  const load = React.useCallback(() => { gbpInfo().then(setSt).catch(() => setSt({ err: true })); }, []);
+  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { if (!arm) return undefined; const x = setTimeout(() => setArm(false), 4000); return () => clearTimeout(x); }, [arm]);
+  const ready = !!(st && st.configured && st.ourAccount);
+  const tap = async () => {
+    if (!st || st.err || busy) return;
+    if (st.on && !arm) { setArm(true); return; }
+    setArm(false); setBusy(true);
+    try { setSt(await gbpToggle(!st.on)); toast && toast(!st.on ? "Mit Google verbinden: an" : "Mit Google verbinden: aus"); }
+    catch (e) { toast && toast("Fehler: " + e.message); }
+    setBusy(false);
+  };
+  const ok = (st && st.stats || []).reduce((n, r) => n + (["primary", "owner"].includes(r.s) ? r.n : 0), 0);
+  const sub = !st ? "…" : st.err ? "Status nicht ladbar" : arm ? "Nochmal tippen: ausschalten"
+    : st.on ? "An · Kunden verbinden im Dashboard, Mails + Chatbot erklären den Google-Weg"
+    : ready ? "Aus · wie bisher (Kunde bestätigt die Google-Mail)" : "Aus · noch nicht fertig eingerichtet";
+  return (
+    <>
+      <div className="sec3"><h2>Mit Google verbinden</h2></div>
+      <p className="sh">Bei Profil-Löschungen meldet sich der Kunde im Dashboard mit Google an – wir werden automatisch Inhaber (Profil landet in „Kunden 2“). An = Auftragsbestätigung, „Rechte benötigt“ und Chatbot erklären diesen Weg. Aus = wie bisher über die Google-Mail. Test-Konten sehen den Button immer.</p>
+      <div className="info">
+        <button type="button" className="ir" disabled={!st || st.err || busy || (!st.on && !ready)} onClick={tap}>
+          <span className="ico"><KeyRound /></span>
+          <span className="t"><b>Hauptschalter</b><span style={arm ? { color: "var(--danger)", fontWeight: 600 } : undefined}>{sub}</span></span>
+          <span className={"tg" + (st && st.on ? " on" : "")}><i /></span>
+        </button>
+        {st && !st.err ? (
+          <a className="ir" href={gbpAuthUrl()} target="_blank" rel="noopener noreferrer">
+            <span className="ico"><LinkIcon /></span>
+            <span className="t"><b>RapidRemove-Google-Konto</b><span>{!st.configured ? "Railway-Werte fehlen (GBP_CLIENT_ID / _SECRET / _TARGET_ACCOUNT)" : st.ourAccount ? `Verbunden · Ziel: ${st.groupName || st.target}${st.groupErr ? " · Fehler: " + st.groupErr : ""}` : "Nicht verbunden – tippen und mit office@simplesolution.at anmelden"}</span></span>
+            <ChevronRight />
+          </a>
+        ) : null}
+      </div>
+      {st && !st.err && ok ? <p className="sh" style={{ marginTop: 6 }}>Bisher {ok} Profil{ok === 1 ? "" : "e"} per Google übernommen.</p> : null}
     </>
   );
 }

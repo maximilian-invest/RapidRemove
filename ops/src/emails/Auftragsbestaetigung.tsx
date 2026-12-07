@@ -20,7 +20,24 @@ export interface AuftragsbestaetigungProps {
   savedPm?: string;
   /** Vorauszahlung PayPal/Wise (−12,5 %, 25.11.2026): Zahlungsdaten + „wir starten nach Zahlungseingang" */
   prepay?: PrepayInfo;
+  /** „Mit Google verbinden" ist an (Admin-Schalter): Inhaberschaft im Dashboard per Google-Anmeldung statt über die Google-Mail */
+  gbp?: boolean;
 }
+
+/** „Mit Google verbinden" (12/2026): [fett, Text] – ersetzt den Hinweis auf die Google-Mail („Antworten"). Anrede: de/nl Sie/u, Rest wie Mail. */
+const GBP_NOTE: Record<string, [string, string]> = {
+  de: ["Wichtig — Inhaberschaft übertragen (dauert 30 Sekunden):", " Öffnen Sie Ihr Dashboard und klicken Sie auf „Mit Google verbinden“. Melden Sie sich mit dem Google-Konto an, mit dem Sie Ihr Unternehmensprofil verwalten – wir übernehmen die Inhaberschaft dann automatisch und starten. Ihr Passwort sehen wir nie, Gmail, Ads und YouTube bleiben unberührt, und Ihr Zugang wird danach sofort wieder getrennt."],
+  en: ["Important — transfer ownership (takes 30 seconds):", " Open your dashboard and click “Connect with Google”. Sign in with the Google account you use to manage your Business Profile – we then take over ownership automatically and get started. We never see your password, Gmail, Ads and YouTube stay untouched, and your access is disconnected again right after."],
+  es: ["Importante: transfiere la propiedad (30 segundos):", " Abre tu panel y haz clic en «Conectar con Google». Inicia sesión con la cuenta de Google con la que gestionas tu perfil de empresa: asumimos la propiedad automáticamente y empezamos. Nunca vemos tu contraseña, Gmail, Ads y YouTube no se tocan y tu acceso se desconecta justo después."],
+  fr: ["Important — transfère la propriété (30 secondes) :", " Ouvre ton espace client et clique sur « Se connecter avec Google ». Connecte-toi avec le compte Google qui gère ta fiche d'établissement – nous reprenons alors la propriété automatiquement et commençons. Nous ne voyons jamais ton mot de passe, Gmail, Ads et YouTube ne sont pas touchés, et ton accès est déconnecté juste après."],
+  it: ["Importante — trasferisci la proprietà (30 secondi):", " Apri la dashboard e clicca su «Collegati con Google». Accedi con l'account Google con cui gestisci il profilo dell'attività: ne assumiamo la proprietà automaticamente e partiamo. Non vediamo mai la tua password, Gmail, Ads e YouTube restano intatti e il tuo accesso viene scollegato subito dopo."],
+  nl: ["Belangrijk — eigendom overdragen (duurt 30 seconden):", " Open uw dashboard en klik op ‘Koppelen met Google’. Log in met het Google-account waarmee u uw bedrijfsprofiel beheert – wij nemen het eigendom dan automatisch over en starten. Uw wachtwoord zien wij nooit, Gmail, Ads en YouTube blijven onaangeroerd en uw toegang wordt direct daarna weer losgekoppeld."],
+  pt: ["Importante — transfere a propriedade (30 segundos):", " Abre o teu painel e clica em «Ligar ao Google». Inicia sessão com a conta Google com que geres o perfil da empresa – assumimos a propriedade automaticamente e começamos. Nunca vemos a tua palavra-passe, Gmail, Ads e YouTube ficam intactos e o teu acesso é desligado logo a seguir."],
+  ja: ["重要 — オーナー権限の移行（約30秒）:", " ダッシュボードを開き「Googleと連携」をクリックしてください。ビジネスプロフィールを管理しているGoogleアカウントでログインすると、オーナー権限が自動で移行され、作業を開始します。パスワードが当社に伝わることはなく、Gmail・広告・YouTubeには影響しません。連携は完了後すぐに解除されます。"],
+  sv: ["Viktigt — överför ägarskapet (tar 30 sekunder):", " Öppna din översikt och klicka på ”Anslut med Google”. Logga in med det Google-konto som du hanterar din företagsprofil med – då tar vi över ägarskapet automatiskt och sätter igång. Vi ser aldrig ditt lösenord, Gmail, Ads och YouTube påverkas inte och din åtkomst kopplas bort direkt efteråt."],
+  da: ["Vigtigt — overdrag ejerskabet (tager 30 sekunder):", " Åbn dit dashboard, og klik på „Forbind med Google“. Log ind med den Google-konto, du administrerer din virksomhedsprofil med – så overtager vi ejerskabet automatisk og går i gang. Vi ser aldrig din adgangskode, Gmail, Ads og YouTube berøres ikke, og din adgang afbrydes igen lige bagefter."],
+  no: ["Viktig — overfør eierskapet (tar 30 sekunder):", " Åpne dashbordet og klikk på «Koble til Google». Logg inn med Google-kontoen du administrerer bedriftsprofilen med – da overtar vi eierskapet automatisk og setter i gang. Vi ser aldri passordet ditt, Gmail, Ads og YouTube berøres ikke, og tilgangen din kobles fra igjen rett etterpå."],
+};
 
 /** Einleitung, wenn erst die Zahlungsart fehlt: NICHT „wir beginnen umgehend" (14.10.2026). [vor, fett, nach] */
 const GATE_INTRO: Record<string, [string, string, string]> = {
@@ -205,7 +222,7 @@ export function subject(p: AuftragsbestaetigungProps = {}): string {
   return (T[p.lang || "de"] || T.de).subject;
 }
 
-export default function Auftragsbestaetigung({ lang = "de", anrede, dash, payGate, profile, savedPm, prepay }: AuftragsbestaetigungProps = {}) {
+export default function Auftragsbestaetigung({ lang = "de", anrede, dash, payGate, profile, savedPm, prepay, gbp }: AuftragsbestaetigungProps = {}) {
   const t = T[lang] || T.de;
   const pi = prepay ? prepayIntro(lang) : null;
   return (
@@ -230,7 +247,9 @@ export default function Auftragsbestaetigung({ lang = "de", anrede, dash, payGat
       ) : null}
       {dash ? <DashBox lang={lang} dash={dash} profile={profile} /> : null}
       <NoteBox>
-        <strong>{t.noteBold}</strong>{t.note}
+        {gbp && dash
+          ? <><strong>{(GBP_NOTE[lang] || GBP_NOTE.en)[0]}</strong>{(GBP_NOTE[lang] || GBP_NOTE.en)[1]}</>
+          : <><strong>{t.noteBold}</strong>{t.note}</>}
       </NoteBox>
       <P muted>{t.outro}</P>
       <LegalSection lang={lang} />
