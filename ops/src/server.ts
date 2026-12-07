@@ -2352,7 +2352,7 @@ async function payDueTick(): Promise<void> {
       ? { url: "/admin/send-template", body: { token: ADMIN_TOKEN, key: method === "wise" ? "wise-mahnung" : "paypal-mahnung", to: o.email, orderId: o.id, lang, name: o.name || "", service: o.service, stage: 1, dueDate: pd.at } }
       : { url: "/admin/paylink", body: { token: ADMIN_TOKEN, email: o.email, name: o.name, orderId: o.id, currency: usd ? "usd" : "eur", service: o.service, protection: o.protection || "none",
           serviceAmount: amount, protAmount: prot, protType: prot ? o.protection : "", total: amount + prot, express,
-          expressLabel: express ? `Löschung am selben Tag${raw.expressAmount ? " · +" + raw.expressAmount + " " + c : ""}` : undefined,
+          expressLabel: express ? `Express-Bearbeitung (6–12 h)${raw.expressAmount ? " · +" + raw.expressAmount + " " + c : ""}` : undefined,
           lang, template: "mahnung", stage: 1, dueDate: pd.at } };
     try {
       const res = await app.inject({ method: "POST", url: payload.url, payload: payload.body, headers: { "content-type": "application/json" } });
@@ -2532,7 +2532,7 @@ app.post("/admin/prepay-done", async (req, reply) => {
       const PL: Record<string, string> = { lifetime: "Lebenslanger Schutz", monthly: "Schutz · 12 Monate", monitor: "Schutz · 12 Monate", yearly: "Jahresschutz" };
       const props = { lang: mailLang(o.lang), total: fmtReviewMoney(Number(pp.amount) || 0, pp.cur || (usd ? "usd" : "eur")), due: "", payUrl: "", service: o.service || undefined,
         protectionLabel: o.protection && PL[o.protection] ? PL[o.protection] : undefined,
-        expressLabel: raw.express === true || raw.express === "true" ? "Löschung am selben Tag" : undefined, paidVia: pp.method || "paypal" };
+        expressLabel: raw.express === true || raw.express === "true" ? "Express (6–12 h)" : undefined, paidVia: pp.method || "paypal" };
       const html = await render(React.createElement(t.component, props as any));
       const subj = t.subject(props as any);
       await sendMail({ to: o.email, subject: subj, html, replyTo: process.env.MAIL_REPLY_TO });
@@ -2572,7 +2572,7 @@ async function payDunTick(): Promise<void> {
         ? { url: "/admin/send-template", body: { token: ADMIN_TOKEN, key: method === "wise" ? "wise-mahnung" : "paypal-mahnung", to: o.email, orderId: o.id, lang, name: o.name || "", service: o.service, stage: next, auto: true } }
         : { url: "/admin/paylink", body: { token: ADMIN_TOKEN, email: o.email, name: o.name, orderId: o.id, currency: usd ? "usd" : "eur", service: o.service, protection: o.protection || "none",
             serviceAmount: amount, protAmount: prot, protType: prot ? o.protection : "", total: amount + prot, express,
-            expressLabel: express ? `Löschung am selben Tag${raw.expressAmount ? " · +" + raw.expressAmount + " " + (usd ? "$" : "€") : ""}` : undefined,
+            expressLabel: express ? `Express-Bearbeitung (6–12 h)${raw.expressAmount ? " · +" + raw.expressAmount + " " + (usd ? "$" : "€") : ""}` : undefined,
             lang, template: "mahnung", stage: next, auto: true } };
       // Sperre VOR dem Versand setzen: selbst wenn danach etwas scheitert, geht dieselbe Stufe frühestens in 48 h erneut raus.
       const lock = { stage: next, at: new Date().toISOString() };
@@ -2867,7 +2867,7 @@ async function sendPaylinkAfterAutoFail(orderId: string, why: string): Promise<v
   const express = raw.express === true || raw.express === "true";
   const body = { token: ADMIN_TOKEN, email: o.email, name: o.name, orderId: o.id, currency: usd ? "usd" : "eur", service: o.service, protection: o.protection || "none",
     serviceAmount: amount, protAmount: prot, protType: prot ? o.protection : "", total: amount + prot, express,
-    expressLabel: express ? `Löschung am selben Tag${raw.expressAmount ? " · +" + raw.expressAmount + " " + (usd ? "$" : "€") : ""}` : undefined,
+    expressLabel: express ? `Express-Bearbeitung (6–12 h)${raw.expressAmount ? " · +" + raw.expressAmount + " " + (usd ? "$" : "€") : ""}` : undefined,
     lang: mailLang(o.lang), template: "zahlungslink", celebrate: false };
   const res = await app.inject({ method: "POST", url: "/admin/paylink", payload: body, headers: { "content-type": "application/json" } });
   const j = (() => { try { return JSON.parse(res.body); } catch { return {}; } })() as { ok?: boolean; error?: string };

@@ -3,7 +3,7 @@
 import { curDur, durKey, fillDur } from "@/lib/durations";
 const XP = {
   de: {
-    na: "Gerade nicht verfügbar – schauen Sie zu einem späteren Zeitpunkt nochmal vorbei.", naS: "Nicht verfügbar", naH: "Löschung am selben Tag ist bis 20:00 Uhr (Wiener Zeit) bestellbar – ab 0:00 Uhr wieder.",
+    na: "Gerade nicht verfügbar – schauen Sie zu einem späteren Zeitpunkt nochmal vorbei.", naS: "Nicht verfügbar", naH: "Gerade nicht verfügbar – schauen Sie zu einem späteren Zeitpunkt nochmal vorbei.",
     label: "Tempo", h: "Wie schnell soll es gehen?", sub: "Standard reicht in den meisten Fällen. Wenn es eilt, kommen Ihre Bewertungen ganz nach vorne.",
     stdT: "Standard", stdD: "Meist innerhalb von {DO} gelöscht", stdP: "Inklusive", stdS: "ohne Aufpreis",
     xT: "Express", xD: (h) => `Höchste Priorität – Ziel: gelöscht innerhalb von ${h} Stunden`, xS: "je Bewertung · entfällt, wenn wir es nicht schaffen", xBadge: "Am schnellsten",
@@ -21,7 +21,7 @@ const XP = {
     t3: ["Express", (h, p) => `Derzeit nicht verfügbar – wieder verfügbar ab Januar 2027`],
   },
   en: {
-    na: "Currently unavailable – please check back later.", naS: "Unavailable", naH: "Same-day deletion can be ordered until 8:00 pm (Vienna time) – available again from midnight.",
+    na: "Currently unavailable – please check back later.", naS: "Unavailable", naH: "Currently unavailable – please check back later.",
     label: "Speed", h: "How fast should it go?", sub: "Standard is enough for most cases. If it's urgent, your reviews jump to the front of the queue.",
     stdT: "Standard", stdD: "Usually removed within {DO}", stdP: "Included", stdS: "no extra cost",
     xT: "Express", xD: (h) => `Top priority – target: removed within ${h} hours`, xS: "per review · dropped if we miss it", xBadge: "Fastest",
@@ -39,7 +39,7 @@ const XP = {
     t3: ["Express", (h, p) => `Currently not available – available again from January 2027`],
   },
   es: {
-    na: "No disponible en este momento – vuelva a consultarlo más tarde.", naS: "No disponible", naH: "La eliminación en el mismo día se puede pedir hasta las 20:00 (hora de Viena) – de nuevo disponible desde medianoche.",
+    na: "No disponible en este momento – vuelva a consultarlo más tarde.", naS: "No disponible", naH: "No disponible en este momento – vuelva a consultarlo más tarde.",
     label: "Rapidez", h: "¿Con qué rapidez?", sub: "El estándar basta en la mayoría de los casos. Si es urgente, tus reseñas pasan al primer lugar de la cola.",
     stdT: "Estándar", stdD: "Normalmente eliminadas en {DO}", stdP: "Incluido", stdS: "sin coste extra",
     xT: "Exprés", xD: (h) => `Máxima prioridad – objetivo: eliminada en ${h} horas`, xS: "por reseña · se anula si no lo logramos", xBadge: "La más rápida",
@@ -57,7 +57,7 @@ const XP = {
     t3: ["Exprés", (h, p) => `No disponible por ahora – disponible de nuevo a partir de enero de 2027`],
   },
   fr: {
-    na: "Actuellement indisponible – revenez un peu plus tard.", naS: "Indisponible", naH: "La suppression le jour même peut être commandée jusqu'à 20h00 (heure de Vienne) – à nouveau disponible dès minuit.",
+    na: "Actuellement indisponible – revenez un peu plus tard.", naS: "Indisponible", naH: "Actuellement indisponible – revenez un peu plus tard.",
     label: "Rapidité", h: "À quelle vitesse ?", sub: "La formule standard suffit dans la plupart des cas. En cas d'urgence, vos avis passent en tête de file.",
     stdT: "Standard", stdD: "Généralement supprimés en {DO}", stdP: "Inclus", stdS: "sans supplément",
     xT: "Express", xD: (h) => `Priorité maximale – objectif : supprimé en ${h} heures`, xS: "par avis · annulé si nous n'y arrivons pas", xBadge: "Le plus rapide",
@@ -75,7 +75,7 @@ const XP = {
     t3: ["Express", (h, p) => `Actuellement indisponible – de nouveau disponible à partir de janvier 2027`],
   },
   it: {
-    na: "Al momento non disponibile – riprova più tardi.", naS: "Non disponibile", naH: "La rimozione in giornata si può ordinare fino alle 20:00 (ora di Vienna) – di nuovo disponibile da mezzanotte.",
+    na: "Al momento non disponibile – riprova più tardi.", naS: "Non disponibile", naH: "Al momento non disponibile – riprova più tardi.",
     label: "Velocità", h: "Quanto in fretta?", sub: "Lo standard basta nella maggior parte dei casi. Se è urgente, le tue recensioni passano in testa alla coda.",
     stdT: "Standard", stdD: "Di solito rimosse in {DO}", stdP: "Incluso", stdS: "senza supplemento",
     xT: "Express", xD: (h) => `Massima priorità – obiettivo: rimossa entro ${h} ore`, xS: "per recensione · annullato se non ci riusciamo", xBadge: "La più veloce",
@@ -93,7 +93,7 @@ const XP = {
     t3: ["Express", (h, p) => `Al momento non disponibile – di nuovo disponibile da gennaio 2027`],
   },
   nl: {
-    na: "Op dit moment niet beschikbaar – kom later nog eens terug.", naS: "Niet beschikbaar", naH: "Verwijdering op dezelfde dag kunt u bestellen tot 20:00 uur (Weense tijd) – vanaf middernacht weer beschikbaar.",
+    na: "Op dit moment niet beschikbaar – kom later nog eens terug.", naS: "Niet beschikbaar", naH: "Op dit moment niet beschikbaar – kom later nog eens terug.",
     label: "Snelheid", h: "Hoe snel moet het?", sub: "Standaard volstaat in de meeste gevallen. Is het dringend, dan gaan uw reviews vooraan in de rij.",
     stdT: "Standaard", stdD: "Meestal binnen {DO} verwijderd", stdP: "Inbegrepen", stdS: "geen meerprijs",
     xT: "Express", xD: (h) => `Hoogste prioriteit – doel: verwijderd binnen ${h} uur`, xS: "per review · vervalt als het ons niet lukt", xBadge: "Snelst",
@@ -111,7 +111,7 @@ const XP = {
     t3: ["Express", (h, p) => `Momenteel niet beschikbaar – weer beschikbaar vanaf januari 2027`],
   },
   pt: {
-    na: "De momento indisponível – volte a verificar mais tarde.", naS: "Indisponível", naH: "A eliminação no mesmo dia pode ser encomendada até às 20:00 (hora de Viena) – disponível novamente a partir da meia-noite.",
+    na: "De momento indisponível – volte a verificar mais tarde.", naS: "Indisponível", naH: "De momento indisponível – volte a verificar mais tarde.",
     label: "Rapidez", h: "Com que rapidez?", sub: "O padrão chega na maioria dos casos. Se for urgente, as suas avaliações passam para a frente da fila.",
     stdT: "Padrão", stdD: "Normalmente removidas em {DO}", stdP: "Incluído", stdS: "sem custo extra",
     xT: "Expresso", xD: (h) => `Prioridade máxima – objetivo: removida em ${h} horas`, xS: "por avaliação · anulado se não conseguirmos", xBadge: "Mais rápido",
@@ -129,7 +129,7 @@ const XP = {
     t3: ["Expresso", (h, p) => `De momento indisponível – disponível novamente a partir de janeiro de 2027`],
   },
   ja: {
-    na: "現在ご利用いただけません。時間をおいて再度ご確認ください。", naS: "利用不可", naH: "当日削除は20:00（ウィーン時間）までご注文いただけます。0:00から再度ご利用いただけます。",
+    na: "現在ご利用いただけません。時間をおいて再度ご確認ください。", naS: "利用不可", naH: "現在ご利用いただけません。時間をおいて再度ご確認ください。",
     label: "スピード", h: "どのくらい急ぎますか？", sub: "ほとんどの場合は標準で十分です。お急ぎの場合は、口コミを最優先で対応します。",
     stdT: "標準", stdD: "通常{DO}で削除", stdP: "込み", stdS: "追加料金なし",
     xT: "エクスプレス", xD: (h) => `最優先対応 – 目標：${h}時間以内に削除`, xS: "口コミ1件あたり・達成できなければ不要", xBadge: "最速",
@@ -147,7 +147,7 @@ const XP = {
     t3: ["エクスプレス", (h, p) => `現在受付停止中 – 2027年1月から再び受付`],
   },
   sv: {
-    na: "Inte tillgängligt just nu – titta in igen senare.", naS: "Ej tillgängligt", naH: "Borttagning samma dag kan beställas fram till kl. 20:00 (Wientid) – tillgängligt igen från midnatt.",
+    na: "Inte tillgängligt just nu – titta in igen senare.", naS: "Ej tillgängligt", naH: "Inte tillgängligt just nu – titta in igen senare.",
     label: "Tempo", h: "Hur snabbt ska det gå?", sub: "Standard räcker i de flesta fall. Är det bråttom hamnar dina omdömen först i kön.",
     stdT: "Standard", stdD: "Tas oftast bort inom {DO}", stdP: "Ingår", stdS: "utan extra kostnad",
     xT: "Express", xD: (h) => `Högsta prioritet – mål: borttaget inom ${h} timmar`, xS: "per omdöme · stryks om vi inte hinner", xBadge: "Snabbast",
@@ -165,7 +165,7 @@ const XP = {
     t3: ["Express", (h, p) => `Inte tillgängligt just nu – tillgängligt igen från januari 2027`],
   },
   da: {
-    na: "Ikke tilgængelig lige nu – kig forbi igen senere.", naS: "Ikke tilgængelig", naH: "Fjernelse samme dag kan bestilles indtil kl. 20:00 (wienertid) – tilgængelig igen fra midnat.",
+    na: "Ikke tilgængelig lige nu – kig forbi igen senere.", naS: "Ikke tilgængelig", naH: "Ikke tilgængelig lige nu – kig forbi igen senere.",
     label: "Tempo", h: "Hvor hurtigt skal det gå?", sub: "Standard er nok i de fleste tilfælde. Haster det, kommer dine anmeldelser forrest i køen.",
     stdT: "Standard", stdD: "Fjernes oftest inden for {DO}", stdP: "Inkluderet", stdS: "uden merpris",
     xT: "Ekspres", xD: (h) => `Højeste prioritet – mål: fjernet inden for ${h} timer`, xS: "pr. anmeldelse · bortfalder, hvis vi ikke når det", xBadge: "Hurtigst",
@@ -183,7 +183,7 @@ const XP = {
     t3: ["Ekspres", (h, p) => `Ikke tilgængelig lige nu – tilgængelig igen fra januar 2027`],
   },
   no: {
-    na: "Ikke tilgjengelig akkurat nå – se innom igjen senere.", naS: "Ikke tilgjengelig", naH: "Fjerning samme dag kan bestilles frem til kl. 20:00 (Wien-tid) – tilgjengelig igjen fra midnatt.",
+    na: "Ikke tilgjengelig akkurat nå – se innom igjen senere.", naS: "Ikke tilgjengelig", naH: "Ikke tilgjengelig akkurat nå – se innom igjen senere.",
     label: "Tempo", h: "Hvor raskt skal det gå?", sub: "Standard holder i de fleste tilfeller. Haster det, kommer omtalene dine først i køen.",
     stdT: "Standard", stdD: "Fjernes oftest innen {DO}", stdP: "Inkludert", stdS: "uten tillegg",
     xT: "Ekspress", xD: (h) => `Høyeste prioritet – mål: fjernet innen ${h} timer`, xS: "per omtale · faller bort hvis vi ikke rekker det", xBadge: "Raskest",

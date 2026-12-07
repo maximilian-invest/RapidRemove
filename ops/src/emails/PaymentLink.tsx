@@ -12,7 +12,7 @@ export interface PaymentLinkProps {
   total: string;
   /** Text rechts neben "Schutz?/Protection?" – z. B. "Enthält monatlichen Schutz + Überwachung" */
   protectionLabel?: string;
-  /** Text rechts neben "Express?" – nur gesetzt, wenn Express gebucht wurde, z. B. "Löschung am selben Tag · +149 €" */
+  /** Text rechts neben "Express?" – nur gesetzt, wenn Express gebucht wurde, z. B. "Express (6–12 h) · +149 €" */
   expressLabel?: string;
   /** Link für "(Upgrade?)" – optional */
   upgradeUrl?: string;

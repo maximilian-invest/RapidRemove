@@ -183,10 +183,10 @@ function vieParts(ms) {
 }
 const vieOffset = (ms) => { const p = vieParts(ms); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000; };
 const vieToUtc = (y, m, d, h = 0, mi = 0) => { const g = Date.UTC(y, m - 1, d, h, mi); let t = g - vieOffset(g); return g - vieOffset(t); };
-/* Express-Zeitfenster (07.12.2026, Maximilian): Express (Profil + Bewertungen) nur bis 20:00 Wiener Zeit bestellbar (ab 0:00 wieder) – „Löschung am selben Tag“.
+/* Express-Zeitfenster (07.12.2026, Maximilian): Express (Profil + Bewertungen) Zeitfenster (Wiener Zeit) – derzeit 0–24, also rund um die Uhr; Versprechen 6–12 h.
    Synchron mit ops/src/reviewsPricing.ts. Außerhalb: Website/Dashboard zeigen Express nicht an, der Server ignoriert den Wunsch. */
 export const EXPRESS_OPEN_FROM = 0;
-export const EXPRESS_OPEN_TO = 20;
+export const EXPRESS_OPEN_TO = 24; // 07.12.2026 13:40: Express (6–12 h) wieder rund um die Uhr – Zeitfenster ruht
 export function expressHoursOpen(ms = Date.now()) { const h = vieParts(ms).h; return h >= EXPRESS_OPEN_FROM && h < EXPRESS_OPEN_TO; }
 /** Wochenend-Regel (Start Fr ab 12:00 bis So 24:00, Wiener Zeit)? */
 export const expressWeekend = (startMs = Date.now()) => { const p = vieParts(startMs); return p.wd === 6 || p.wd === 0 || (p.wd === 5 && p.h >= 12); };
