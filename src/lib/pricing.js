@@ -183,6 +183,11 @@ function vieParts(ms) {
 }
 const vieOffset = (ms) => { const p = vieParts(ms); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000; };
 const vieToUtc = (y, m, d, h = 0, mi = 0) => { const g = Date.UTC(y, m - 1, d, h, mi); let t = g - vieOffset(g); return g - vieOffset(t); };
+/* Express-Zeitfenster (07.12.2026, Maximilian): Express (Profil + Bewertungen) nur von 05:00 bis 20:00 Wiener Zeit bestellbar.
+   Synchron mit ops/src/reviewsPricing.ts. Außerhalb: Website/Dashboard zeigen Express nicht an, der Server ignoriert den Wunsch. */
+export const EXPRESS_OPEN_FROM = 5;
+export const EXPRESS_OPEN_TO = 20;
+export function expressHoursOpen(ms = Date.now()) { const h = vieParts(ms).h; return h >= EXPRESS_OPEN_FROM && h < EXPRESS_OPEN_TO; }
 /** Wochenend-Regel (Start Fr ab 12:00 bis So 24:00, Wiener Zeit)? */
 export const expressWeekend = (startMs = Date.now()) => { const p = vieParts(startMs); return p.wd === 6 || p.wd === 0 || (p.wd === 5 && p.h >= 12); };
 /** Zusage an den Kunden (ms): 30 Std. bzw. Dienstag 24:00 Wiener Zeit. */

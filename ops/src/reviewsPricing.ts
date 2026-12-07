@@ -126,6 +126,11 @@ function vieToUtc(y: number, m: number, d: number, h = 0, mi = 0): number {
   return t;
 }
 /** Wochenend-Regel aktiv? (Start Fr ab 12:00 bis So 24:00, Wiener Zeit) */
+/* Express-Zeitfenster (07.12.2026, Maximilian): Express (Profil + Bewertungen) nur von 05:00 bis 20:00 Wiener Zeit bestellbar.
+   Synchron mit src/lib/pricing.js. Außerhalb ignorieren /order, Nachbestellungen und der Chat einen Express-Wunsch. */
+export const EXPRESS_OPEN_FROM = 5;
+export const EXPRESS_OPEN_TO = 20;
+export function expressHoursOpen(ms: number = Date.now()): boolean { const h = vieParts(ms).h; return h >= EXPRESS_OPEN_FROM && h < EXPRESS_OPEN_TO; }
 export function expressWeekend(startMs: number): boolean {
   const p = vieParts(startMs);
   return p.wd === 6 || p.wd === 0 || (p.wd === 5 && p.h >= 12);

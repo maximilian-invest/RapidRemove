@@ -15,7 +15,7 @@ import { blockedOf } from "./orderStart";
 import { reasonsGateAdd } from "./reasons";
 import { fetchPlaceReviews, serpKey } from "./reviewsFetch";
 import { expressOn } from "./expressSwitch";
-import { quoteReviews, reviewMethod, cpOf, chatPctOf, payPctOf, listPriceV2, isPausedReview, REVIEWS_OTHER_PAUSED, PRICE_V2_OTHER, bfActive, bfPrice, BF_PCT } from "./reviewsPricing";
+import { expressHoursOpen, quoteReviews, reviewMethod, cpOf, chatPctOf, payPctOf, listPriceV2, isPausedReview, REVIEWS_OTHER_PAUSED, PRICE_V2_OTHER, bfActive, bfPrice, BF_PCT } from "./reviewsPricing";
 import { TEMPLATES } from "./emails/index";
 import { sendMail } from "./mailer";
 import { notifyTeam } from "./notify";
@@ -70,7 +70,7 @@ export async function addReviewsToOrder(orderId: string, input: AddItem[], opts:
   const country = String(o.country || raw.profileCountry || "").toUpperCase();
 
   // 1) säubern
-  const xAllowed = !!opts.express && await expressOn().catch(() => true); // Admin-Schalter Express
+  const xAllowed = !!opts.express && expressHoursOpen() && await expressOn().catch(() => true); // Admin-Schalter Express + Zeitfenster 05:00–20:00 Wien
   const clean: AddItem[] = [];
   for (const x of input.slice(0, 30)) {
     const url = httpUrl(x.url), name = clip(x.name, 80), text = clip(x.text, 400);

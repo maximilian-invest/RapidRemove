@@ -6,7 +6,7 @@ import useSwipeClose from "@/components/dashboard/useSwipeClose";
 import { useLang } from "@/lib/lang-context";
 import { money, profileFor, bfProfileStr, ppPaused, reviewQuote, reviewMethod, addrCountry, vatNote, REVIEW_OLD_DAYS, REVIEW_OLD_SURCHARGE, REVIEW_NOTEXT_PRICE, listPriceV2, isPausedReview, reviewPauseText, reviewPauseErr, PRICE_V2_FRESH, PRICE_V2_OTHER, freshPriceFor, fromPrice, profilePricesStr, EXPRESS_FEE, EXPRESS_HOURS, expressWeekend, expressDueMs } from "@/lib/pricing";
 import { xpCopy, fmtXDue, fmtXDueShort } from "@/lib/express-copy";
-import { useExpressOn, useDurations } from "@/lib/express-status";
+import { useExpressOn, useExpressHours, useDurations } from "@/lib/express-status";
 import { maxDays } from "@/lib/durations";
 /* Balkenlänge „Typische Dauer": im Verhältnis zur längsten Standard-Dauer (mind. 18 %). */
 const durBarW = (t, d) => Math.max(18, Math.round((maxDays(t) / Math.max(maxDays(d.fresh), maxDays(d.other))) * 100)) + "%";
@@ -1939,6 +1939,9 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
   const xAvail = useExpressOn() !== false;
   const dur = useDurations(); // Löschdauer Standard je Preisstufe (Admin → Express & Löschdauer)
   React.useEffect(() => { if (!xAvail && rvx) setRvx(false); }, [xAvail]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Express-Zeitfenster (07.12.2026): Profil-Express nur 05:00–20:00 Wiener Zeit – außerhalb ausgegraut und abgewählt.
+  const xHours = useExpressHours();
+  React.useEffect(() => { if (!xHours && express) setExpress(false); }, [xHours]); // eslint-disable-line react-hooks/exhaustive-deps
   // Schutz-Frage Ja/Nein (live seit 09.11.2026): erst Ja/Nein, bei Ja Abo-Karte (Jahresabo vorausgewählt), bei Nein direkt zur Kasse.
   const [askOn] = React.useState(() => { readSchutzfrageParam(); try { return sessionStorage.getItem("rr_schutzfrage") !== "0"; } catch (e) { return true; } });
   const [protection, setProtection] = React.useState(R ? (R.protection === "monitor" ? "monthly" : (R.protection ?? null)) : (askOn ? null : "yearly")); // null | monthly | yearly | lifetime — mit Schutz-Frage nichts vorausgewählt, sonst Jahresabo (Entscheidung 06.11.2026; monitor nur Bestand)
@@ -2579,7 +2582,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
         reviewUrls: reviewList.map((it) => it.url).filter(Boolean),
         reviewCount,
       } : {}),
-      express: !revFlow && !!express, expressAmount: !revFlow && express ? num(p.express) : 0,
+      express: !revFlow && !!express && xHours, expressAmount: !revFlow && express && xHours ? num(p.express) : 0,
       chatSid: (() => { try { return sessionStorage.getItem("rr_site_chat_sid") || ""; } catch (e) { return ""; } })(), // Website-Chat ↔ Bestellung
       offerId: offerOk ? offerCtx.id : undefined, // schriftliches Angebot → Preisbindung + „angenommen"
       profile: reviewMode ? (contact.company || rv.service) : (selected ? selected.name : ""), orderId, lang,
@@ -3041,8 +3044,8 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
           <div className="sum-opt">
             <span className="so-l"><Icon.zap size={16} /> {wm.expressTile}</span>
             <span className="so-r">
-              <span className="so-price">+{money(lang, p.express)}</span>
-              <button type="button" className={"switch sm" + (express ? " on" : "")} aria-label={wm.expressTile} onClick={() => setExpress(!express)}></button>
+              {xHours ? <span className="so-price">+{money(lang, p.express)}</span> : <span className="so-price">{xpCopy(lang).naH}</span>}
+              {xHours ? <button type="button" className={"switch sm" + (express ? " on" : "")} aria-label={wm.expressTile} onClick={() => setExpress(!express)}></button> : null}
             </span>
           </div>
         </div>
@@ -3964,7 +3967,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
                   {rq.pct ? <div className="ln dc"><span>{pk.discLbl} −{rq.pct} %</span><b>−{fmtMoney(cur, rq.discount)}</b></div> : null}
                   {rq.bf ? <div className="ln dc"><span>Black Friday −{rq.bf} %</span><b>−{fmtMoney(cur, rq.discount)}</b></div> : null}
                   {hasX && !xAvail ? (
-                    <div className="ln xo na"><span><LZap className="bpx-z" />{xp.row}<small>{xp.na}</small></span><b className="na">{xp.naS}</b></div>
+                    <div className="ln xo na"><span><LZap className="bpx-z" />{xp.row}<small>{xHours ? xp.na : xp.naH}</small></span><b className="na">{xp.naS}</b></div>
                   ) : hasX ? (
                     <div className={"ln xo" + (rvx ? " on" : "")}>
                       <span><LZap className="bpx-z" />{xp.row}<small>{(() => { const xd0 = expressWeekend() ? fmtXDue(expressDueMs(), t.code) : ""; const sub = xd0 ? xp.rowSubBy(money(cur, EXPRESS_FEE), xd0) : xp.rowSub(money(cur, EXPRESS_FEE), EXPRESS_HOURS); const pt = sub.split(" · "); return rvx ? `${rq.n250} × ${money(cur, EXPRESS_FEE)} · ${pt.length > 1 ? pt.slice(1).join(" · ") : sub}` : sub; })()}</small></span>
@@ -3973,10 +3976,14 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
                   ) : null}
                 </React.Fragment>) : (<React.Fragment>
                   <div className="ln"><span>{svcLabel}<small>{vatNote(lang)} · {bp.payOnSuccess}</small></span><b>{fmtMoney(lang, servicePriceNum)}</b></div>
+                  {xHours ? (
                   <div className={"ln xo" + (express ? " on" : "")}>
                     <span>{wm.expressTile}<small>{bp.expressSub}</small></span>
                     <button type="button" className={"bpr-sw" + (express ? " on" : "")} role="switch" aria-checked={express} aria-label={wm.expressTile} onClick={() => setExpress(!express)}><b>+{money(lang, p.express)}</b><i /></button>
                   </div>
+                  ) : (
+                  <div className="ln xo na"><span>{wm.expressTile}<small>{xp.naH}</small></span><b className="na">{xp.naS}</b></div>
+                  )}
                   {protection ? <div className="ln"><span>{protNm[protection]}<small>{vatNote(lang)} · {bp.fromDel}</small></span><b>{fmtProt(protection)}</b></div> : null}
                 </React.Fragment>)}
               </div>

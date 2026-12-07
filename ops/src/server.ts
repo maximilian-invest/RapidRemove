@@ -26,7 +26,7 @@ import { runExpressSetup } from "./expressSetup";
 import { runReviewsSetup, ensureReviewsLink, ensureReviewsAmountLink, upgradeReviewLinks, linkUpgrade, enableInvoicesAllLinks, invoiceUpgrade } from "./reviewsSetup";
 import { registerCustNewOrder } from "./custNewOrder";
 import { registerExpressSwitch, expressOn } from "./expressSwitch";
-import { quoteReviews, fmtReviewMoney, chatPctOf, payPctOf, PAY_DISC_PCT, reviewMethod, cpOf, listPriceV2, lpOf, isPausedReview, REVIEWS_OTHER_PAUSED, PRICE_V2_OTHER, EXPRESS_FEE, EXPRESS_CUSTOMER_H, profilePriceFor, PROFILE_EXPRESS_FEE, PROFILE_BASE, PROFILE_LIST_PRICES, PROFILE_KNOWN_PRICES, PROTECTION_PRICES, protectionInterval, bfActive, bfPrice, ppPaused, BF_PCT, type PricedItem } from "./reviewsPricing";
+import { expressHoursOpen, quoteReviews, fmtReviewMoney, chatPctOf, payPctOf, PAY_DISC_PCT, reviewMethod, cpOf, listPriceV2, lpOf, isPausedReview, REVIEWS_OTHER_PAUSED, PRICE_V2_OTHER, EXPRESS_FEE, EXPRESS_CUSTOMER_H, profilePriceFor, PROFILE_EXPRESS_FEE, PROFILE_BASE, PROFILE_LIST_PRICES, PROFILE_KNOWN_PRICES, PROTECTION_PRICES, protectionInterval, bfActive, bfPrice, ppPaused, BF_PCT, type PricedItem } from "./reviewsPricing";
 import { CHAT_INTERNAL } from "./chat/chat";
 import { BULK_INTERNAL, registerCustBulk } from "./custBulk";
 import { registerGbpConnect } from "./gbpConnect";
@@ -627,7 +627,7 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
     const bfOn = bfActive();
     if (bfOn && bfPrice(list) < amt) amt = bfPrice(list);
     if (!offerHit) delete (b as Record<string, unknown>).offerId;
-    const wantX = service === "remove" && (b.express === true || b.express === "true");
+    const wantX = service === "remove" && (b.express === true || b.express === "true") && expressHoursOpen(); // Express nur 05:00–20:00 Wien (07.12.2026)
     const xAmt = wantX ? PROFILE_EXPRESS_FEE : 0;
     // Schutz: Preis legt der Server fest (29,90 / 299 / 990; „monitor" nur noch von alten Browser-Ständen → 69,90 wie gewählt).
     const prot = ["monthly", "yearly", "lifetime", "monitor"].includes(String(b.protection || "")) && service === "remove" ? String(b.protection) : "";
@@ -655,7 +655,7 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
     (b as Record<string, unknown>).prepay = prepay;
   }
   if (isReviews && !bulk) {
-    const wantX = b.reviewExpress === true && await expressOn().catch(() => true); // Admin-Schalter: Express aus → Wunsch ignorieren
+    const wantX = b.reviewExpress === true && expressHoursOpen() && await expressOn().catch(() => true); // Admin-Schalter aus oder außerhalb 05:00–20:00 Wien → Wunsch ignorieren
     let nx = 0;
     for (const it of reviewItems) {
       if (cpOf(it)) continue;
