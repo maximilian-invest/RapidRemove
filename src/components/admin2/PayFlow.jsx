@@ -9,7 +9,7 @@ import React from "react";
 import { ArrowLeft, Bell, Send, Gavel, CircleCheck, CheckCircle2, CalendarClock, Mail, ChevronRight, Clock, Check, Eye, Loader, Receipt, CreditCard, PauseCircle, PlayCircle, RefreshCw } from "lucide-react";
 import { fetchEvents, fetchEmailPreview, setPayDue, setOrderStatus, nextMailsApi, dunPauseApi, reviewsChargeRetryApi } from "@/lib/admin-api";
 import { PROFILE_STAGES, REVIEW_STAGES } from "./Mahnung";
-import { revState } from "./model";
+import { revState, payPrefOf } from "./model";
 
 const stageOf = (t) => { const m = String(t || "").match(/Stufe\s*(\d)/i); return m ? Number(m[1]) : null; };
 const dShort = (iso) => { const d = new Date(iso); return d.toLocaleDateString("de-AT", { weekday: "short", day: "2-digit", month: "2-digit", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
@@ -187,7 +187,7 @@ export function PayActions({ o, ctx, r, pm, group = [], altHref }) {
       {cta}
       {group.length ? (
         <button type="button" className={"paylk" + (armed === "all" ? " cf" : "")} disabled={busy} onClick={() => paid([o, ...group])}>
-          {armed === "all" ? <CheckCircle2 /> : <CircleCheck />}{armed === "all" ? `Tippen zum Bestätigen: alle ${group.length + 1} bezahlt` : `Sammelzahlung erhalten? (alle ${group.length + 1})`}
+          {armed === "all" ? <CheckCircle2 /> : <CircleCheck />}{armed === "all" ? `Geld wirklich am Konto? Nochmal tippen: alle ${group.length + 1} bezahlt` : `Sammelzahlung erhalten? (alle ${group.length + 1})`}
         </button>
       ) : null}
       {!isRev ? (
@@ -201,7 +201,7 @@ export function PayActions({ o, ctx, r, pm, group = [], altHref }) {
         </button>
       ) : null}
       <button type="button" className={"paylk" + (armed === "one" ? " cf" : "")} disabled={busy} onClick={() => paid([o])}>
-        {busy && armed === "one" ? <Loader className="spin" /> : armed === "one" ? <CheckCircle2 /> : <CircleCheck />}{armed === "one" ? "Tippen zum Bestätigen: bezahlt" : "Zahlung bereits erhalten?"}
+        {busy && armed === "one" ? <Loader className="spin" /> : armed === "one" ? <CheckCircle2 /> : <CircleCheck />}{armed === "one" ? `Geld wirklich am Konto? Nochmal tippen${payPrefOf(o) ? " · Bestätigung an den Kunden in 10 Min." : ""}` : "Zahlung bereits erhalten?"}
       </button>
     </div>
   );

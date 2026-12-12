@@ -17,7 +17,7 @@ import { usePayMails, PayActions, PayRows, MailRow } from "./PayFlow";
 const SCOPE_TILES = { open: ["new", "work", "nopm", "pay", "inkasso"], closed: ["deleted", "cancel"] };
 import { ActivityRow } from "./Activity";
 import { flatRows, SORTS, scannable, useReviewScan, ScanCard, FlatRow, OrderReviews, GoneList } from "./OpenReviews";
-import { custImpersonate, verifyDoc, verifySet, reasonsSet, payGateTransfer, reviewShotUrl, coverageCheckApi, prepayPaidApi, prepayDoneApi } from "@/lib/admin-api";
+import { correctOrderPayment, custImpersonate, verifyDoc, verifySet, reasonsSet, payGateTransfer, reviewShotUrl, coverageCheckApi, prepayPaidApi, prepayDoneApi } from "@/lib/admin-api";
 const TILE_ICON = { new: Sparkles, work: Loader, nopm: CalendarClock, pay: CreditCard, inkasso: Gavel, deleted: CheckCircle2, cancel: XCircle };
 
 export function Avatar({ o, big }) {
@@ -302,6 +302,7 @@ export function OrderDetail({ ctx, id }) {
         </div>
       ) : null}
       {payOpen(o, now, ptasks) ? <PayBlock o={o} ctx={ctx} r={r} group={same} altHref={altHref} /> : null}
+      {o.pay === "paid" && o.status !== "storniert" ? <CorrectPayBtn o={o} ctx={ctx} /> : null}
       <div className="info">
         <button type="button" className="ir" onClick={() => openSheet({ kind: "staff", forId: o.id })}>
           {s ? <img src={s.src} alt="" /> : <span className="ico"><UserPlus /></span>}
@@ -549,6 +550,32 @@ function PayBlock({ o, ctx, r, group, altHref }) {
 function PayInfoRows({ o, ctx }) {
   const pm = usePayMails(o);
   return <PayRows o={o} ctx={ctx} pm={pm} />;
+}
+
+/** „Zahlung korrigieren (nicht erhalten)" (12.12.2026, RR-267813): versehentlich auf bezahlt gesetzt → zurück auf offen.
+ *  Innerhalb der ersten 10 Min. geht die Zahlungsbestätigung (Wise/PayPal) dann gar nicht raus. 2× tippen. */
+function CorrectPayBtn({ o, ctx }) {
+  const [armed, setArmed] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => { if (!armed) return undefined; const t = setTimeout(() => setArmed(false), 4000); return () => clearTimeout(t); }, [armed]);
+  const go = async () => {
+    if (!armed) { setArmed(true); return; }
+    setBusy(true);
+    try {
+      const r = await correctOrderPayment({ orderId: o.id });
+      ctx.patchOrder(o.id, { pay: "pending" });
+      ctx.toast(r.stopped ? "Zahlung wieder offen · Bestätigungs-Mail gestoppt (nicht gesendet)" : r.confirmSent ? "Zahlung wieder offen · Achtung: Bestätigung war schon raus – Kunde informieren" : "Zahlung wieder offen");
+      if (ctx.refresh) ctx.refresh(true);
+    } catch (e) { ctx.toast("Fehler: " + e.message); }
+    setBusy(false); setArmed(false);
+  };
+  return (
+    <div className="ctas pact" style={{ margin: "-4px 0 14px" }}>
+      <button type="button" className={"paylk" + (armed ? " cf" : "")} disabled={busy} onClick={go}>
+        {busy ? <Loader className="spin" /> : <RefreshCw />}{armed ? "Sicher? Nochmal tippen – Zahlung ist NICHT eingegangen" : "Zahlung korrigieren (nicht erhalten)"}
+      </button>
+    </div>
+  );
 }
 
 export function Nav({ back, right, isDesk }) {

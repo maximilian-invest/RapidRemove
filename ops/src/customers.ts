@@ -467,7 +467,8 @@ export async function markOrderReviewsPaidManual(orderId: string): Promise<void>
   if (!raw || !Array.isArray(raw.reviewItems)) return;
   const list: CustPayment[] = Array.isArray(raw.reviewsPayments) ? (raw.reviewsPayments as CustPayment[]) : [];
   const keys = new Set<string>();
-  for (const p of list) if (p.kind === "invoice" && !p.paid) { p.paid = new Date().toISOString(); (p.keys || []).forEach((k) => keys.add(k)); }
+  const inv: string[] = []; // Rechnungen, die DIESER Klick auf bezahlt setzt (für „Zahlung korrigieren")
+  for (const p of list) if (p.kind === "invoice" && !p.paid) { p.paid = new Date().toISOString(); inv.push(p.id); (p.keys || []).forEach((k) => keys.add(k)); }
   const rem: Item[] = Array.isArray(raw.reviewsRemovedAll) ? (raw.reviewsRemovedAll as Item[]) : [];
   rem.forEach((it) => keys.add(keyOf(it)));
   // Auch vom Partner gelöschte, aber noch nicht abgerechnete Bewertungen: Admin sagt „bezahlt" →
@@ -476,9 +477,29 @@ export async function markOrderReviewsPaidManual(orderId: string): Promise<void>
     const pr = await pool.query(`SELECT item_key FROM partner_tasks WHERE order_id=$1 AND status='removed' AND item_key IS NOT NULL`, [orderId]).catch(() => ({ rows: [] as { item_key: string }[] }));
     pr.rows.forEach((x) => keys.add(x.item_key));
   }
+  const before = new Set<string>(Array.isArray(raw.reviewsPaidKeys) ? (raw.reviewsPaidKeys as string[]) : []);
   await setOrderRawField(orderId, "reviewsPayments", list);
   await addPaidKeys(orderId, [...keys]);
+  // Merken, was genau dieser Klick bezahlt gesetzt hat → „Zahlung korrigieren (nicht erhalten)" nimmt genau das zurück (12.12.2026, RR-267813).
+  await setOrderRawField(orderId, "manualPaid", { at: new Date().toISOString(), keys: [...keys].filter((k) => !before.has(k)), inv });
   await evaluatePayHold(orderId).catch(() => null); // Zwischenzahlung erledigt → Partner macht weiter
+}
+
+/** „Zahlung korrigieren (nicht erhalten)": nimmt die zuletzt MANUELL als bezahlt gesetzten Bewertungen/Rechnungen zurück
+ *  (Kunden-Dashboard zeigt sie wieder als offen). Liefert die Zahl der zurückgesetzten Bewertungen. */
+export async function undoManualReviewsPaid(orderId: string): Promise<number> {
+  const raw = await rawOf(orderId);
+  const mp = raw?.manualPaid as { keys?: string[]; inv?: string[] } | null | undefined;
+  if (!raw || !mp) return 0;
+  const drop = new Set(mp.keys || []), inv = new Set(mp.inv || []);
+  const prev: string[] = Array.isArray(raw.reviewsPaidKeys) ? (raw.reviewsPaidKeys as string[]) : [];
+  await setOrderRawField(orderId, "reviewsPaidKeys", prev.filter((k) => !drop.has(k)));
+  if (inv.size && Array.isArray(raw.reviewsPayments)) {
+    const list = (raw.reviewsPayments as CustPayment[]).map((p) => (inv.has(p.id) ? { ...p, paid: undefined } : p));
+    await setOrderRawField(orderId, "reviewsPayments", list);
+  }
+  await setOrderRawField(orderId, "manualPaid", null);
+  return drop.size;
 }
 
 /* ---- Status je Bewertung (für das Dashboard) ---- */

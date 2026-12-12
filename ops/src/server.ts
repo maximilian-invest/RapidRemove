@@ -48,7 +48,7 @@ import { initPartnerAuth, registerPartnerAuth, seedPartnerAccount } from "./part
 import { initPartnerPush, startPartnerReminders } from "./partnerNotify";
 import { initPasskeys, registerPasskeyRoutes } from "./passkeys";
 import { PORTAL_URL } from "./dashUrl";
-import { billedReviewRefs, createAutologin, autopayHooks, revertUnapprovedSoftware, customerSessionInfo, initCustomerTables, registerCustomerRoutes, registerCustomerAdminRoutes, ensureCustomerAccount, setCustomerPasswordAdmin, customerPwInfo, addOrderPayment, DASH_URL, takeDueNotifications, requeueNotify, markPayRequested, payRequestGuard, pollReviewPayments, payHoldSweep, dashLink, newPayId, withRef, keyOf, markOrderReviewsPaidManual, loadCustomerOrders } from "./customers";
+import { billedReviewRefs, createAutologin, autopayHooks, revertUnapprovedSoftware, customerSessionInfo, initCustomerTables, registerCustomerRoutes, registerCustomerAdminRoutes, ensureCustomerAccount, setCustomerPasswordAdmin, customerPwInfo, addOrderPayment, DASH_URL, takeDueNotifications, requeueNotify, markPayRequested, payRequestGuard, pollReviewPayments, payHoldSweep, dashLink, newPayId, withRef, keyOf, markOrderReviewsPaidManual, undoManualReviewsPaid, loadCustomerOrders } from "./customers";
 import { registerCustChat, registerSiteChat, linkSiteChat } from "./chat/chat";
 import { wiseAccounts, wiseBankFor } from "./wiseAccounts";
 import { isTestEmail } from "./testAccounts";
@@ -2771,27 +2771,44 @@ app.post("/admin/email", async (req, reply) => {
   return { ok: true, ...mail };
 });
 
-// Sammel-Zahlungsbestätigung: 25 s warten, alle in der Zeit bezahlt markierten Aufträge des Kunden (gleiche Methode) bündeln.
-const paidQueue = new Map<string, { ids: Set<string>; t: ReturnType<typeof setTimeout> }>();
+// Zahlungsbestätigung Wise/PayPal (Einzelbewertungen) – seit 12.12.2026 (RR-267813: „bezahlt" versehentlich gesetzt, Kunde bekam sofort
+// „Payment received"): Mail geht erst PAID_CONFIRM_DELAY_MIN (Standard 10) Minuten nach „bezahlt" raus. In der Zeit kann man im Admin
+// „Zahlung korrigieren (nicht erhalten)" tippen → keine Mail. Fälligkeit steht im Auftrag (raw.paidConfirm) → übersteht Neustarts/Deploys.
+// Mehrere Aufträge desselben Kunden (gleiche Methode), die fällig sind → EINE Sammelbestätigung.
+const PAID_CONFIRM_DELAY_MS = Math.max(1, Number(process.env.PAID_CONFIRM_DELAY_MIN) || 10) * 60_000;
 function queuePaidConfirm(id: string) {
   if (!pool) return;
   void (async () => {
     const r = await pool!.query(`SELECT email, raw->>'payPref' AS pp FROM orders WHERE id=$1 AND service='reviews'`, [id]);
     const o = r.rows[0];
     if (!o || !o.email || !["wise", "paypal"].includes(String(o.pp))) return;
-    const key = String(o.email).toLowerCase() + "|" + o.pp;
-    const q = paidQueue.get(key);
-    if (q) { q.ids.add(id); clearTimeout(q.t); q.t = setTimeout(() => void flushPaidConfirm(key), 25000); return; }
-    paidQueue.set(key, { ids: new Set([id]), t: setTimeout(() => void flushPaidConfirm(key), 25000) });
+    const done = await pool!.query(`SELECT 1 FROM events WHERE order_id=$1 AND title LIKE 'Zahlungsbestätigung (%' LIMIT 1`, [id]);
+    if (done.rowCount) return; // je Auftrag nur 1×
+    const due = new Date(Date.now() + PAID_CONFIRM_DELAY_MS).toISOString();
+    await setOrderRawField(id, "paidConfirm", { due });
+    await insertEvent({ orderId: id, email: o.email, type: "note", title: `Zahlungsbestätigung eingeplant (${Math.round(PAID_CONFIRM_DELAY_MS / 60_000)} Min.)`, detail: `Geht ${new Date(due).toLocaleTimeString("de-AT", { timeZone: "Europe/Vienna", hour: "2-digit", minute: "2-digit" })} an den Kunden · bis dahin „Zahlung korrigieren (nicht erhalten)" = keine Mail`, auto: true }).catch(() => {});
   })().catch((e) => app.log.error({ err: e }, "Zahlungsbestätigung: Vormerken fehlgeschlagen"));
 }
-async function flushPaidConfirm(key: string) {
-  const q = paidQueue.get(key);
-  paidQueue.delete(key);
-  if (!q || !pool) return;
+async function paidConfirmTick() {
+  if (!pool) return;
+  const r = await pool.query(`SELECT id, email, pay, raw->>'payPref' AS pp FROM orders WHERE service='reviews' AND raw->'paidConfirm'->>'due' IS NOT NULL AND raw->'paidConfirm'->>'due' <= $1 AND raw->'paidConfirm'->>'sent' IS NULL`, [new Date().toISOString()]);
+  const groups = new Map<string, string[]>();
+  for (const o of r.rows as { id: string; email: string | null; pay: string | null; pp: string | null }[]) {
+    if (o.pay !== "paid" || !o.email) { await setOrderRawField(o.id, "paidConfirm", null); continue; } // inzwischen korrigiert → keine Mail
+    const key = o.email.toLowerCase() + "|" + o.pp;
+    groups.set(key, [...(groups.get(key) || []), o.id]);
+  }
+  for (const ids of groups.values()) {
+    const at = new Date().toISOString();
+    for (const id of ids) await setOrderRawField(id, "paidConfirm", { sent: at }); // zuerst markieren → nie doppelt
+    await sendPaidConfirm(ids);
+  }
+}
+async function sendPaidConfirm(idsIn: string[]) {
+  if (!pool) return;
   try {
     const ids: string[] = [];
-    for (const id of q.ids) {
+    for (const id of idsIn) {
       const done = await pool.query(`SELECT 1 FROM events WHERE order_id=$1 AND title LIKE 'Zahlungsbestätigung (%' LIMIT 1`, [id]);
       const still = await pool.query(`SELECT 1 FROM orders WHERE id=$1 AND pay='paid'`, [id]).catch(() => ({ rowCount: 1 }));
       if (!done.rowCount && still.rowCount) ids.push(id);
@@ -2807,7 +2824,7 @@ async function flushPaidConfirm(key: string) {
     const html = await render(React.createElement(ZahlungErhaltenReviews, props));
     const subject = zahlungErhaltenSubject(props);
     await sendMail({ to: o.email, subject, html, replyTo: process.env.MAIL_REPLY_TO });
-    for (const id of ids) await insertEvent({ orderId: id, email: o.email, type: "mail", title: `Zahlungsbestätigung (${via}) gesendet`, detail: `automatisch nach „bezahlt"${ids.length > 1 ? ` · Sammelbestätigung für ${ids.join(", ")}` : ""} · an ${o.email}`, html, subject, auto: true });
+    for (const id of ids) await insertEvent({ orderId: id, email: o.email, type: "mail", title: `Zahlungsbestätigung (${via}) gesendet`, detail: `automatisch ${Math.round(PAID_CONFIRM_DELAY_MS / 60_000)} Min. nach „bezahlt"${ids.length > 1 ? ` · Sammelbestätigung für ${ids.join(", ")}` : ""} · an ${o.email}`, html, subject, auto: true });
   } catch (e) { app.log.error({ err: e }, "Zahlungsbestätigung Wise/PayPal fehlgeschlagen"); }
 }
 
@@ -2949,10 +2966,15 @@ app.post("/admin/order-correct-pay", async (req, reply) => {
   const id = clip(b.orderId, 40);
   if (!id) return reply.code(400).send({ ok: false, error: "orderId erforderlich" });
   if (!dbReady()) return reply.code(503).send({ ok: false, error: "keine DB verbunden" });
+  const pc = pool ? ((await pool.query(`SELECT raw->'paidConfirm' AS pc FROM orders WHERE id=$1`, [id]).catch(() => ({ rows: [] as any[] }))).rows[0]?.pc as { due?: string; sent?: string } | null | undefined) : null;
   const ok = await correctOrderPayment(id);
   if (!ok) return reply.code(404).send({ ok: false, error: "Bestellung nicht gefunden" });
-  await insertEvent({ orderId: id, type: "pay", title: "Zahlung als unbezahlt markiert (Korrektur)", detail: "Fälschlich erfasste Zahlung zurückgesetzt · automatische Zuordnung für diesen Auftrag deaktiviert" });
-  return { ok: true };
+  const stopped = !!(pc && pc.due && !pc.sent);
+  if (pc) await setOrderRawField(id, "paidConfirm", null);
+  const nRev = await undoManualReviewsPaid(id).catch(() => 0); // Bewertungen im Kunden-Dashboard wieder offen
+  const confSent = pool ? !!(await pool.query(`SELECT 1 FROM events WHERE order_id=$1 AND title LIKE 'Zahlungsbestätigung (%) gesendet' LIMIT 1`, [id]).catch(() => ({ rowCount: 0 }))).rowCount : false;
+  await insertEvent({ orderId: id, type: "pay", title: "Zahlung als unbezahlt markiert (Korrektur)", detail: `Fälschlich erfasste Zahlung zurückgesetzt · automatische Zuordnung für diesen Auftrag deaktiviert${nRev ? ` · ${nRev} Bewertung(en) im Dashboard wieder offen` : ""}${stopped ? " · Zahlungsbestätigung gestoppt (nicht gesendet)" : ""}` });
+  return { ok: true, stopped, confirmSent: confSent && !stopped, reviews: nRev };
 });
 
 // Admin: Zahlung MANUELL als eingegangen erfassen (z. B. PayPal/Überweisung außerhalb
@@ -3087,6 +3109,7 @@ async function start() {
     setInterval(() => void payDunTick().catch((e) => app.log.error({ err: e }, "Auto-Mahnungen fehlgeschlagen")), 15 * 60_000);
     // Zahlungsziel (Profil-Aufträge) abgelaufen → Mail sofort (Prüfung alle 2 Min.).
     setInterval(() => void payDueTick().catch((e) => app.log.error({ err: e }, "Zahlungsziel-Prüfung fehlgeschlagen")), 2 * 60_000);
+    setInterval(() => void paidConfirmTick().catch((e) => app.log.error({ err: e }, "Zahlungsbestätigung (verzögert) fehlgeschlagen")), 60_000);
     // Dashboard-Zahlungen (Rechnung / Software-Vorauszahlung) direkt bei Stripe abgleichen – falls der Webhook nichts zuordnet.
     const payPoll = () => void pollReviewPayments((o, m) => app.log.info(o as object, m)).catch((e) => app.log.error({ err: e }, "Stripe-Abgleich Dashboard-Zahlungen fehlgeschlagen"));
     setTimeout(payPoll, 30_000); setInterval(payPoll, 2 * 60_000);
