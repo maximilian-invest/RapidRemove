@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Column, Hr, Row, Section, Text } from "@react-email/components";
 import { EmailShell, P, CtaButton, NoteBox, brand } from "./components";
-import { VIA, fmtPct } from "./LoeschbestaetigungReviews";
+import { VIA, fmtPct, ppCurLine } from "./LoeschbestaetigungReviews";
 import { PAID } from "./Prepay";
 
 export interface PaymentLinkProps {
@@ -346,6 +346,7 @@ export default function PaymentLink({ lang = "de", total, protectionLabel, expre
             <Section style={{ textAlign: "center", margin: "10px 0 14px" }}>
               <CtaButton variant="pay" href={ppUrl} full>{v.ppBtn}</CtaButton>
             </Section>
+            {ppCurLine(lang, ppUrl) ? <P><strong style={{ color: "#b45309" }}>{ppCurLine(lang, ppUrl)}</strong></P> : null}
             <P><strong>{v.pp2}</strong></P>
             <P muted>{v.conf}</P>
           </>

@@ -5,7 +5,7 @@
 import * as React from "react";
 import { Section } from "@react-email/components";
 import { EmailShell, P, NoteBox, CtaButton, brand } from "./components";
-import { VIA, fmtPct } from "./LoeschbestaetigungReviews";
+import { VIA, fmtPct, ppCurLine } from "./LoeschbestaetigungReviews";
 
 type Lang = "de" | "en" | "es" | "fr" | "it" | "nl" | "pt" | "ja" | "sv" | "da" | "no";
 
@@ -65,6 +65,7 @@ export function PrepayBox({ lang, p }: { lang: string; p: PrepayInfo }) {
           <Section style={{ textAlign: "center", margin: "6px 0 12px" }}>
             <CtaButton variant="pay" href={p.ppUrl} full>{v.ppBtn || "PayPal"}</CtaButton>
           </Section>
+          {ppCurLine(lang, p.ppUrl) ? <P><strong style={{ color: "#b45309" }}>{ppCurLine(lang, p.ppUrl)}</strong></P> : null}
           <P><strong>{v.pp2}</strong></P>
         </>
       ) : null}
