@@ -17,7 +17,7 @@ import { customerSessionInfo, loadCustomerOrders } from "./customers";
 import { notifyTeam } from "./notify";
 import { withBrowserPage } from "./linkProbe";
 import { resolveTier } from "./priceTier";
-import { profilePriceFor, PROFILE_EXPRESS_FEE, PROTECTION_PRICES, freshPriceFor } from "./reviewsPricing";
+import { isBigProfile, profilePriceFor, PROFILE_EXPRESS_FEE, PROTECTION_PRICES, freshPriceFor } from "./reviewsPricing";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type J = Record<string, any>;
@@ -795,7 +795,7 @@ function buildMeasures(c: Ctx, score: number, selfTodos: J[]): J {
     const rec = closed ? "remove" : dep || noWeb ? "reset" : "remove";
     profile = {
       key: "profile", title: "Google-Profil löschen", rec, cur,
-      variants: [{ id: "reset", label: "Löschen + neu anlegen", price: profilePriceFor("reset", cur, prem) }, { id: "remove", label: "Nur löschen", price: profilePriceFor("remove", cur, prem) }].filter((v) => !closed || v.id === "remove"),
+      variants: [{ id: "reset", label: "Löschen + neu anlegen", price: profilePriceFor("reset", cur, prem && !isBigProfile(n), isBigProfile(n)) }, { id: "remove", label: "Nur löschen", price: profilePriceFor("remove", cur, prem && !isBigProfile(n), isBigProfile(n)) }].filter((v) => !closed || v.id === "remove"),
       express: PROFILE_EXPRESS_FEE,
       sub: closed ? "Als dauerhaft geschlossen angezeigt" : `${String(r).replace(".", ",")} ★ bei ${n} Bewertungen`,
       alert: recent30 ? `${recent30} neue kritische in 30 Tagen` : (c.reviews.neg || 0) >= 3 ? `${c.reviews.neg} der ${c.reviews.total} neuesten kritisch` : "",

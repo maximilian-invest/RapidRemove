@@ -31,14 +31,14 @@ export async function fetchPayDiscount() {
    (Bestandskunden zahlen weiter 199). Server entscheidet; ohne Antwort bleibt der Standardpreis (null). */
 const fpCache = new Map();
 /** { fresh: Preis je Bewertung, pp: Profil-Löschung zum Premium-Preis } – oder null ohne Antwort. */
-export async function fetchPriceQuote({ placeId = "", placeType = "", placeTypes = [], country = "", email = "", link = "" } = {}) {
+export async function fetchPriceQuote({ placeId = "", placeType = "", placeTypes = [], country = "", email = "", link = "", reviews = null } = {}) {
   if (!OPS) return null;
   const em = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || "").trim()) ? String(email).trim().toLowerCase() : "";
-  const key = [placeId, placeType, country, em, link].join("|");
+  const key = [placeId, placeType, country, em, link, reviews == null ? "" : reviews].join("|");
   if (fpCache.has(key)) return fpCache.get(key);
   const pr = fetch(OPS + "/price-quote", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ placeId, placeType, placeTypes: Array.isArray(placeTypes) ? placeTypes.slice(0, 12) : [], country, email: em, link: String(link || "").slice(0, 500) }) })
-    .then((r) => r.json()).then((j) => (j && j.ok && Number(j.fresh) > 0 ? { fresh: Number(j.fresh), pp: j.pp === true } : null)).catch(() => null);
+    body: JSON.stringify({ placeId, placeType, placeTypes: Array.isArray(placeTypes) ? placeTypes.slice(0, 12) : [], country, email: em, link: String(link || "").slice(0, 500), ...(reviews == null ? {} : { reviews: Number(reviews) || 0 }) }) })
+    .then((r) => r.json()).then((j) => (j && j.ok && Number(j.fresh) > 0 ? { fresh: Number(j.fresh), pp: j.pp === true, big: j.big === true, rc: Number.isFinite(Number(j.rc)) && j.rc != null ? Number(j.rc) : null } : null)).catch(() => null);
   fpCache.set(key, pr);
   const v = await pr;
   if (v == null) fpCache.delete(key);

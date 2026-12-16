@@ -693,7 +693,7 @@ export function registerSiteChat(app: FastifyInstance, adminOk: (t: unknown) => 
       if (!place && !company) return reply.code(400).send({ ok: false, error: "profile" });
       // Preis nach Branche (06.11.2026): Premium-Branche (Neukunde) +25 %. /order rechnet denselben Preis serverseitig nach.
       const t = await resolveTier({ email, placeId: place?.placeId || "", country: "" }).catch(() => null);
-      const base = profilePriceFor(service, usd ? "usd" : "eur", !!t && t.prem && !t.legacy);
+      const base = profilePriceFor(service, usd ? "usd" : "eur", !!t && t.prem && !t.legacy && !t.big, !!t && t.big); // Großprofil (> 500 Bewertungen): Festpreis
       const amount = Math.round(base * (100 - pct)) / 100;
       Object.assign(payload, {
         profile: place?.name || company, company: company || place?.name || "", addr: place?.address || "", mapsUri: place?.mapsUrl || (isUrl(link) ? link : ""), placeId: place?.placeId || "",

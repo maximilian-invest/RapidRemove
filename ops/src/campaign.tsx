@@ -191,8 +191,9 @@ export function registerCampaign(app: FastifyInstance, adminOk: (t: unknown) => 
         if (!profile) throw new Error("profile");
         const tier = await resolveTier({ email, placeId, category: it.category, country }).catch(() => null);
         const cur = country === "US" ? "usd" : "eur";
-        const prem = !!tier && tier.prem && !tier.legacy;
-        const list = profilePriceFor("remove", cur, prem);
+        const big = !!tier && tier.big; // Großprofil (> 500 Bewertungen): Festpreis
+        const prem = !big && !!tier && tier.prem && !tier.legacy;
+        const list = profilePriceFor("remove", cur, prem, big);
         const price = Math.round(list * (100 - pct) / 100);
         const n = await pool.query(`SELECT nextval('offer_seq') AS n`);
         const id = "RR-A-" + n.rows[0].n;

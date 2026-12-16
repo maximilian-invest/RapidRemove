@@ -15,6 +15,7 @@ import { requestOffer } from "@/lib/order";
 import { offerUi, readOfferCtx, setOfferCtx } from "@/lib/offer-copy";
 import { submitOrder, submitCheck, reviewsPickerEnabled, fetchProfileReviews, findReviewByLink, fetchPayDiscount, fetchFreshPrice, fetchPriceQuote } from "@/lib/order";
 import { industryOf, isPremiumIndustry } from "@/lib/industry";
+import { isBigProfile, profileBigStr } from "@/lib/pricing";
 import { readAttribution, readLastTouch, attributionPayload } from "@/lib/attribution";
 import { saveWizardSnapshot, clearResumeProfile } from "@/lib/resume";
 import { TrustpilotLive, PressBand } from "@/components/Proof";
@@ -1900,6 +1901,22 @@ export function WizardTop({ homeHref, label, onExit }) {
   );
 }
 
+/* Großprofil (16.12.2026): > 500 Bewertungen → Festpreis, kein Express, keine Vorauszahlung. h(n) = Kurzlabel, p = Erklärung. */
+const BIG_COPY = {
+  de: { h: (n) => `Großprofil · ${n} Bewertungen`, p: "Profile mit über 500 Bewertungen sind bei Google deutlich aufwändiger zu löschen. Dafür gilt ein eigener Festpreis – bezahlt wird wie immer erst nach der Löschung. Express ist bei Großprofilen nicht möglich." },
+  en: { h: (n) => `Large profile · ${n} reviews`, p: "Profiles with more than 500 reviews are much harder to delete at Google, so a separate fixed price applies – as always, you only pay after the deletion. Express isn't available for large profiles." },
+  es: { h: (n) => `Perfil grande · ${n} reseñas`, p: "Los perfiles con más de 500 reseñas son mucho más difíciles de eliminar en Google, por eso se aplica un precio fijo propio; como siempre, solo pagas después de la eliminación. El exprés no está disponible para perfiles grandes." },
+  fr: { h: (n) => `Grande fiche · ${n} avis`, p: "Les fiches de plus de 500 avis sont bien plus difficiles à supprimer chez Google : un prix fixe spécifique s'applique – comme toujours, vous ne payez qu'après la suppression. L'express n'est pas disponible pour les grandes fiches." },
+  it: { h: (n) => `Profilo grande · ${n} recensioni`, p: "I profili con più di 500 recensioni sono molto più difficili da rimuovere su Google, per questo vale un prezzo fisso dedicato; come sempre paghi solo dopo la rimozione. L'Express non è disponibile per i profili grandi." },
+  nl: { h: (n) => `Groot profiel · ${n} reviews`, p: "Profielen met meer dan 500 reviews zijn bij Google veel lastiger te verwijderen. Daarom geldt een aparte vaste prijs – zoals altijd betaalt u pas na de verwijdering. Express is niet mogelijk voor grote profielen." },
+  pt: { h: (n) => `Perfil grande · ${n} avaliações`, p: "Perfis com mais de 500 avaliações são muito mais difíceis de eliminar no Google, por isso aplica-se um preço fixo próprio – como sempre, só paga depois da eliminação. O expresso não está disponível para perfis grandes." },
+  ja: { h: (n) => `大規模プロフィール・クチコミ${n}件`, p: "クチコミが500件を超えるプロフィールはGoogleでの削除が非常に難しいため、専用の固定料金となります。お支払いはこれまでどおり削除完了後です。大規模プロフィールではエクスプレスはご利用いただけません。" },
+  sv: { h: (n) => `Stor profil · ${n} omdömen`, p: "Profiler med fler än 500 omdömen är betydligt svårare att ta bort hos Google, därför gäller ett eget fast pris – som alltid betalar du först efter borttagningen. Express är inte möjligt för stora profiler." },
+  da: { h: (n) => `Stor profil · ${n} anmeldelser`, p: "Profiler med over 500 anmeldelser er markant sværere at fjerne hos Google, derfor gælder en særskilt fast pris – som altid betaler du først efter fjernelsen. Ekspres er ikke muligt for store profiler." },
+  no: { h: (n) => `Stor profil · ${n} omtaler`, p: "Profiler med over 500 omtaler er mye vanskeligere å fjerne hos Google, derfor gjelder en egen fastpris – som alltid betaler du først etter fjerningen. Ekspress er ikke mulig for store profiler." },
+};
+const bigCopy = (lc) => BIG_COPY[lc] || BIG_COPY.en;
+
 function Wizard({ initialName, initialProfile, initialResume, leadSource, initialReviews, onExit, onOrm, onDeindex, onSelectProfile }) {
   const { t, lang } = useLang();
   const w = t.wizard;
@@ -2162,16 +2179,26 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
   const selPid = (selected && selected.placeId) || "", selPtype = (selected && selected.ptype) || "";
   const profPremGuess = !!(selected && (selected.ptype || (Array.isArray(selected.types) && selected.types.length)) && isPremiumIndustry(industryOf(selected.ptype, selected.types)));
   const [profPremSrv, setProfPremSrv] = React.useState(null);
+  // Großprofil (16.12.2026): > 500 Bewertungen → Festpreis. Sofort aus der Places-Suche, dann bestätigt der Server (Google-Anzahl).
+  const selRc = selected && Number.isFinite(Number(selected.reviews)) ? Number(selected.reviews) : null;
+  const [profBigSrv, setProfBigSrv] = React.useState(null);
+  const [profRcSrv, setProfRcSrv] = React.useState(null);
   const emP = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(contact.email || "").trim()) ? String(contact.email).trim().toLowerCase() : "";
   React.useEffect(() => {
-    setProfPremSrv(null);
+    setProfPremSrv(null); setProfBigSrv(null); setProfRcSrv(null);
     if (!selPid && !selPtype) return undefined;
     let live = true;
-    const tm = setTimeout(() => { fetchPriceQuote({ placeId: selPid, placeType: selPtype, placeTypes: (selected && selected.types) || [], email: emP }).then((q) => { if (live && q) setProfPremSrv(q.pp); }); }, emP ? 400 : 0);
+    const tm = setTimeout(() => { fetchPriceQuote({ placeId: selPid, placeType: selPtype, placeTypes: (selected && selected.types) || [], email: emP, reviews: selRc }).then((q) => { if (live && q) { setProfPremSrv(q.pp); setProfBigSrv(q.big); setProfRcSrv(q.rc); } }); }, emP ? 400 : 0);
     return () => { live = false; clearTimeout(tm); };
   }, [selPid, selPtype, emP]); // eslint-disable-line react-hooks/exhaustive-deps
   const profPrem = profPremSrv == null ? profPremGuess : profPremSrv;
-  p = profPrem ? { ...p0, ...profilePricesStr(lang, true) } : bfProfileStr(p0);
+  const profBig = profBigSrv == null ? isBigProfile(selRc) : profBigSrv;
+  const profRc = profRcSrv != null ? profRcSrv : selRc;
+  const bg = bigCopy(lang);
+  p = profBig ? { ...p0, ...profileBigStr(lang) } : profPrem ? { ...p0, ...profilePricesStr(lang, true) } : bfProfileStr(p0);
+  // Express gibt es bei Großprofilen nicht (dazu das Zeitfenster, derzeit rund um die Uhr).
+  const xOk = xHours && !profBig;
+  React.useEffect(() => { if (profBig && express) setExpress(false); }, [profBig]); // eslint-disable-line react-hooks/exhaustive-deps
   // Land des Google-Profils (Adresse) → Verfahren je Bewertung (alte US-Bewertungen mit Text = Software).
   const revPlace = pickPlace || selected || null;
   const revCountry = (revPlace && revPlace.cc) || addrCountry((revPlace && revPlace.addr) || "");
@@ -2535,7 +2562,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
     // Land des Google-Profils (nicht die Website-Sprache); unbekannt → deutschsprachig gilt als DACH.
     const bizCc = revPlace ? String(revPlace.cc || addrCountry(revPlace.addr || "") || "").toUpperCase() : "";
     const dach = bizCc ? ["DE", "AT", "CH"].includes(bizCc) : lang === "de";
-    if (!dach && !ppPaused() && (revFlow ? payDisc.reviews : payDisc.profiles)) { setPayAsk(true); return; } // Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
+    if (!dach && !ppPaused() && !(!revFlow && profBig) && (revFlow ? payDisc.reviews : payDisc.profiles)) { setPayAsk(true); return; } // Großprofil: keine PayPal/Wise-Vorauszahlung // Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
     doSubmit("");
   };
   const validateCheckout = () => {
@@ -2582,7 +2609,8 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
         reviewUrls: reviewList.map((it) => it.url).filter(Boolean),
         reviewCount,
       } : {}),
-      express: !revFlow && !!express && xHours, expressAmount: !revFlow && express && xHours ? num(p.express) : 0,
+      express: !revFlow && !!express && xOk, expressAmount: !revFlow && express && xOk ? num(p.express) : 0,
+      ...(!revFlow && profRc != null ? { reviewsTotal: profRc } : {}),
       chatSid: (() => { try { return sessionStorage.getItem("rr_site_chat_sid") || ""; } catch (e) { return ""; } })(), // Website-Chat ↔ Bestellung
       offerId: offerOk ? offerCtx.id : undefined, // schriftliches Angebot → Preisbindung + „angenommen"
       profile: reviewMode ? (contact.company || rv.service) : (selected ? selected.name : ""), orderId, lang,
@@ -3044,8 +3072,8 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
           <div className="sum-opt">
             <span className="so-l"><Icon.zap size={16} /> {wm.expressTile}</span>
             <span className="so-r">
-              {xHours ? <span className="so-price">+{money(lang, p.express)}</span> : <span className="so-price">{xpCopy(lang).naH}</span>}
-              {xHours ? <button type="button" className={"switch sm" + (express ? " on" : "")} aria-label={wm.expressTile} onClick={() => setExpress(!express)}></button> : null}
+              {xOk ? <span className="so-price">+{money(lang, p.express)}</span> : <span className="so-price">{profBig ? xpCopy(lang).naS : xpCopy(lang).naH}</span>}
+              {xOk ? <button type="button" className={"switch sm" + (express ? " on" : "")} aria-label={wm.expressTile} onClick={() => setExpress(!express)}></button> : null}
             </span>
           </div>
         </div>
@@ -3975,8 +4003,8 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
                     </div>
                   ) : null}
                 </React.Fragment>) : (<React.Fragment>
-                  <div className="ln"><span>{svcLabel}<small>{vatNote(lang)} · {bp.payOnSuccess}</small></span><b>{fmtMoney(lang, servicePriceNum)}</b></div>
-                  {xHours ? (
+                  <div className="ln"><span>{svcLabel}<small>{profBig && profRc ? bg.h(profRc) + " · " : ""}{vatNote(lang)} · {bp.payOnSuccess}</small></span><b>{fmtMoney(lang, servicePriceNum)}</b></div>
+                  {profBig ? null : xOk ? (
                   <div className={"ln xo" + (express ? " on" : "")}>
                     <span>{wm.expressTile}<small>{bp.expressSub}</small></span>
                     <button type="button" className={"bpr-sw" + (express ? " on" : "")} role="switch" aria-checked={express} aria-label={wm.expressTile} onClick={() => setExpress(!express)}><b>+{money(lang, p.express)}</b><i /></button>
@@ -3988,6 +4016,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
                 </React.Fragment>)}
               </div>
               <div className="tot"><span>{bp.total} · {vatNote(lang)}</span><b>{fmtMoney(cur, oneTimeTotal)}</b></div>
+              {!revFlow && profBig ? <p className="bpr-fpn bpr-big"><LInfo /><span>{bg.p}</span></p> : null}
               {!revFlow ? <p className="bpr-fpn"><LInfo /><span>{bp.fpCo} <button type="button" onClick={() => setFpInfo(true)}>{bp.fpMore}</button></span></p> : null}
               <div className="now"><span><LCircleCheck />{bp.today}</span><b>{money(cur, w.s5.dueNow)}</b></div>
               <button type="button" className={"more" + (coHow ? " open" : "")} onClick={() => setCoHow(!coHow)} aria-expanded={coHow}><LInfo />{bp.how}<LChevron /></button>
@@ -4371,6 +4400,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
               {opt("reset", null, bp.svc2[0], bp.svc2[1], bp.svc2[2], money(lang, p.reset), wm.afterSuccess, null, 1, null, true)}
               {revOk ? opt("reviews", "/assets/bestell/bewertungen.webp", rv.tileT, rv.tileD, null, money(rl, p.review) + (pk.fromSuf || ""), rv.per, null, 2, (pk.fromPre || "").trim()) : null}
             </div>
+            {profBig ? <p className="bpr-fpn bpr-big bpr-fade"><LInfo /><span><b>{profRc ? bg.h(profRc) : ""}</b>{profRc ? " – " : ""}{bg.p}</span></p> : null}
             {selected && !offerCtx ? (() => {
               const oc = offerUi(t.code);
               if (ofState === "sent" && ofRes) {

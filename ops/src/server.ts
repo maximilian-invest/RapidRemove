@@ -613,11 +613,13 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
   // (bis 06.11. schickte der Wizard amount inkl. Express → Autopay hat Express doppelt gerechnet).
   let profTier: Tier | null = null;
   if (!isReviews && !isPress && (service === "remove" || service === "reset") && !internal) {
-    profTier = await resolveTier({ email, placeId: b.placeId, placeType: b.placeType, placeTypes: b.placeTypes, category: b.category, country: ruleCountry })
+    profTier = await resolveTier({ email, placeId: b.placeId, placeType: b.placeType, placeTypes: b.placeTypes, category: b.category, country: ruleCountry, reviews: b.reviewsTotal })
       .catch((e) => { app.log.error({ err: e }, "Preisstufe (Profil) fehlgeschlagen – Standardpreis"); return null; });
     const pCur = clip(b.country, 6) === "US" ? "usd" : "eur";
-    const prem = !!profTier && profTier.prem && !profTier.legacy;
-    const list = profilePriceFor(service, pCur, prem);
+    // Großprofil (16.12.2026): > 500 Bewertungen → Festpreis 1.990/2.490 € bzw. $2.190/$2.690 für alle, kein Express, keine Vorauszahlung.
+    const big = !!profTier && profTier.big;
+    const prem = !big && !!profTier && profTier.prem && !profTier.legacy;
+    const list = profilePriceFor(service, pCur, prem, big);
     const cPct = req.headers["x-rr-chat"] === CHAT_INTERNAL ? Math.max(0, Math.min(10, Math.round(Number(b.chatPct) || 0))) : 0; // Chat-Rabatt nur über den internen Chat-Aufruf
     let amt = cPct ? Math.round(list * (100 - cPct)) / 100 : list;
     // Schriftliches Angebot (09.11.2026): Preis 14 Tage festgehalten – nie teurer als der aktuelle Listenpreis.
@@ -627,7 +629,7 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
     const bfOn = bfActive();
     if (bfOn && bfPrice(list) < amt) amt = bfPrice(list);
     if (!offerHit) delete (b as Record<string, unknown>).offerId;
-    const wantX = service === "remove" && (b.express === true || b.express === "true") && expressHoursOpen(); // Express nur 00:00–20:00 Wien (07.12.2026)
+    const wantX = !big && service === "remove" && (b.express === true || b.express === "true") && expressHoursOpen(); // kein Express bei Großprofilen; Zeitfenster derzeit rund um die Uhr
     const xAmt = wantX ? PROFILE_EXPRESS_FEE : 0;
     // Schutz: Preis legt der Server fest (29,90 / 299 / 990; „monitor" nur noch von alten Browser-Ständen → 69,90 wie gewählt).
     const prot = ["monthly", "yearly", "lifetime", "monitor"].includes(String(b.protection || "")) && service === "remove" ? String(b.protection) : "";
@@ -636,15 +638,17 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
     Object.assign(b as Record<string, unknown>, {
       amount: amt, express: wantX, expressAmount: xAmt,
       saleTotal: Math.round((amt + xAmt + (prot === "lifetime" ? Number(b.protAmount) || 0 : 0)) * 100) / 100,
-      profilePrice: { list, prem, legacy: !!profTier?.legacy, cur: pCur, ind: profTier?.ind || "", chatPct: cPct || undefined, bf: bfOn ? BF_PCT : undefined, at: new Date().toISOString() },
+      profilePrice: { list, prem, big: big || undefined, rc: profTier?.rc ?? undefined, legacy: !!profTier?.legacy, cur: pCur, ind: profTier?.ind || "", chatPct: cPct || undefined, bf: bfOn ? BF_PCT : undefined, at: new Date().toISOString() },
     });
   }
   // Vorauszahlung (25.11.2026, Maximilian): Profil-Löschung/Neustart mit PayPal/Wise → Kunde zahlt VOR dem Start (−12,5 %).
   // Auftrag steht auf „Pending", geht NICHT zum Partner, bis der Admin „Zahlung erhalten → Auftrag starten" drückt.
   // Klappt die Löschung nicht → volle Rückerstattung (Wording in Mail/Dashboard/Website). Schutz-Monatsabo: 12 Monate zum Preis von 10
   // (wie das bisherige PayPal-Angebot), Jahresabo 299, Lebenslang 990 (rabattiert wie die Löschung).
+  // Großprofil: PayPal/Wise-Vorauszahlung (und deren Rabatt) gibt es nicht → Wunsch verwerfen, Auftrag läuft normal (Karte, Abbuchung nach Löschung).
+  if (ppPref && profTier && profTier.big) { delete (b as Record<string, unknown>).payPct; delete (b as Record<string, unknown>).payPref; }
   let prepay: { status: "pending"; method: "paypal" | "wise"; amount: number; regular: number; cur: string; pct: number; at: string } | null = null;
-  if (ppPref && isProfileOrder && ["remove", "reset", "express"].includes(service)) {
+  if (ppPref && isProfileOrder && ["remove", "reset", "express"].includes(service) && !(profTier && profTier.big)) { // Großprofil: keine Vorauszahlung
     const r2 = (v: number) => Math.round(v * 100) / 100;
     const amt = Number(b.amount) || 0, x = b.express === true || b.express === "true" ? Number(b.expressAmount) || 0 : 0;
     const prot = String(b.protection || ""), pa = Number(b.protAmount) || 0;

@@ -30,7 +30,7 @@ const PP_NOTE = {
   no: ["Forhåndsbetaling: vi starter så snart betalingen har kommet inn. Lykkes ikke slettingen, får du hele beløpet tilbake.", "Forhåndsbetaling: vi starter så snart betalingen har kommet inn. For hver anmeldelse som ikke fjernes, får du beløpet tilbake."],
 };
 
-export function priceOf({ service, country, pct = 0, reviews = [], payPref = "none", unit = PRICE_V2_FRESH, prem = false }) {
+export function priceOf({ service, country, pct = 0, reviews = [], payPref = "none", unit = PRICE_V2_FRESH, prem = false, big = false }) {
   const usd = country === "US";
   const pp = payPref === "wise" || payPref === "paypal";
   if (service === "reviews") {
@@ -46,7 +46,7 @@ export function priceOf({ service, country, pct = 0, reviews = [], payPref = "no
     total -= payD;
     return { usd, sub, d, dKind: d === 0 ? "" : cp >= vp ? "chat" : "vol", payD, total, unit, nSw, n250, nPaused };
   }
-  const base = profilePriceFor(service, usd ? "usd" : "eur", prem); // Premium-Branche (06.11.2026): Server bestätigt über /price-quote
+  const base = profilePriceFor(service, usd ? "usd" : "eur", prem && !big, big); // Großprofil (> 500 Bewertungen, 16.12.2026): Festpreis · Premium-Branche (06.11.2026): Server bestätigt über /price-quote
   if (bfActive()) return { usd, sub: base, d: BF_PCT, dKind: "bf", payD: 0, total: bfPrice(base) }; // Black Friday −25 %
   const cp = pp ? 0 : pct;
   let total = Math.round(base * (100 - cp)) / 100;
@@ -108,7 +108,8 @@ export function Checkout({ co, lang, sid, onClose, onDone }) {
   React.useEffect(() => { fetchPayDiscount().then(setDisc).catch(() => {}); }, []);
   const discOff = !(isRev ? disc.reviews : disc.profiles);
   const dach = discOff || ["DE", "AT", "CH"].includes(f.country) || ["DE", "AT", "CH"].includes(co.placeCountry || ""); // dach = keine PayPal/Wise-Auswahl
-  const payPref = dach || ppPaused() ? "none" : f.payPref; // Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
+  const [big, setBig] = React.useState(false); // Großprofil (> 500 Bewertungen): Festpreis, keine PayPal/Wise-Vorauszahlung
+  const payPref = dach || ppPaused() || (big && !isRev) ? "none" : f.payPref; // Großprofil: keine Vorauszahlung · Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
   // Preis nach Land × Branche: der Server nennt den Frisch-Preis für dieses Profil (+ E-Mail: Bestandskunden 199).
   const [unit, setUnit] = React.useState(PRICE_V2_FRESH);
   const emOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) ? f.email.trim().toLowerCase() : "";
@@ -123,12 +124,12 @@ export function Checkout({ co, lang, sid, onClose, onDone }) {
   const linkOk = !isRev && /^https?:\/\/\S+$/i.test(f.profileLink.trim()) ? f.profileLink.trim() : "";
   React.useEffect(() => {
     if (isRev) return undefined;
-    if (!linkOk) { setPrem(false); return undefined; }
+    if (!linkOk) { setPrem(false); setBig(false); return undefined; }
     let live = true;
-    const t = setTimeout(() => { fetchPriceQuote({ link: linkOk, email: emOk }).then((q) => { if (live) setPrem(!!(q && q.pp)); }); }, 600);
+    const t = setTimeout(() => { fetchPriceQuote({ link: linkOk, email: emOk }).then((q) => { if (live) { setPrem(!!(q && q.pp)); setBig(!!(q && q.big)); } }); }, 600);
     return () => { live = false; clearTimeout(t); };
   }, [isRev, linkOk, emOk]);
-  const p = priceOf({ service: co.service, country: (isRev && co.placeCountry) || f.country, pct: co.pct, reviews: revs.map((r) => ({ ...r, sw: swOf(r) })), payPref, unit, prem });
+  const p = priceOf({ service: co.service, country: (isRev && co.placeCountry) || f.country, pct: co.pct, reviews: revs.map((r) => ({ ...r, sw: swOf(r) })), payPref, unit, prem, big });
   const legal = (k) => pagePath(k, lang);
   const submit = async () => {
     const b = {};
@@ -212,7 +213,7 @@ export function Checkout({ co, lang, sid, onClose, onDone }) {
         {F("name", c.name, { autoComplete: "name" })}
         {F("email", c.email, { type: "email", autoComplete: "email", inputMode: "email" })}
         {F("phone", c.phone, { type: "tel", autoComplete: "tel" })}
-        {dach || ppPaused() ? null : (<>
+        {dach || ppPaused() || (big && !isRev) ? null : (<>
         <span className="co-l">{c.pay}</span>
         <div className="co-pay">
           {[["none", c.card], ["paypal", "PayPal −" + (lang === "en" || lang === "ja" ? "12.5" : "12,5") + " %"], ["wise", "Wise −" + (lang === "en" || lang === "ja" ? "12.5" : "12,5") + " %"]].map(([k, l]) => <button key={k} type="button" className={f.payPref === k ? "on" : ""} onClick={() => set("payPref")(k)}>{l}</button>)}

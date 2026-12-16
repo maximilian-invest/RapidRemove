@@ -10,14 +10,14 @@
 import type { FastifyInstance } from "fastify";
 import { pool, dbReady } from "./db";
 import { industryOf, industryFromDisplay, isPremiumIndustry, INDUSTRY_LABEL, type IndustryKey } from "./industry";
-import { freshPriceFor, PRICE_V2_FRESH } from "./reviewsPricing";
+import { freshPriceFor, PRICE_V2_FRESH, isBigProfile } from "./reviewsPricing";
 import { isTestEmail } from "./testAccounts";
 import { resolveReviewLink } from "./monitor";
 
 const gkey = () => (process.env.GOOGLE_MAPS_API_KEY || "").trim();
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
-export type PlaceKind = { ptype: string; types: string[]; cc: string };
+export type PlaceKind = { ptype: string; types: string[]; cc: string; rc: number };
 const kindCache = new Map<string, { at: number; v: PlaceKind | null }>();
 
 /** Google-Kategorie + Land eines Profils (Place-Details, nur 3 Felder). Cache 24 Std., Timeout 3,5 s, Fehler → null. */
@@ -29,13 +29,13 @@ export async function placeKind(placeId: string): Promise<PlaceKind | null> {
   let v: PlaceKind | null = null;
   try {
     const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(id)}`, {
-      headers: { "X-Goog-Api-Key": gkey(), "X-Goog-FieldMask": "primaryType,types,addressComponents" },
+      headers: { "X-Goog-Api-Key": gkey(), "X-Goog-FieldMask": "primaryType,types,addressComponents,userRatingCount" },
       signal: AbortSignal.timeout(3500),
     });
     if (res.ok) {
-      const p = (await res.json().catch(() => ({}))) as { primaryType?: string; types?: string[]; addressComponents?: { types?: string[]; shortText?: string }[] };
+      const p = (await res.json().catch(() => ({}))) as { primaryType?: string; types?: string[]; addressComponents?: { types?: string[]; shortText?: string }[]; userRatingCount?: number };
       const cc = (Array.isArray(p.addressComponents) ? p.addressComponents : []).find((x) => (x.types || []).includes("country"))?.shortText || "";
-      v = { ptype: String(p.primaryType || ""), types: Array.isArray(p.types) ? p.types.slice(0, 12).map(String) : [], cc: String(cc).toUpperCase() };
+      v = { ptype: String(p.primaryType || ""), types: Array.isArray(p.types) ? p.types.slice(0, 12).map(String) : [], cc: String(cc).toUpperCase(), rc: Math.max(0, Math.round(Number(p.userRatingCount) || 0)) };
     }
   } catch { v = null; }
   if (kindCache.size > 5000) kindCache.clear();
@@ -55,30 +55,33 @@ export async function isExistingCustomer(email: string): Promise<boolean> {
   } catch { return false; }
 }
 
-export type IndustryInfo = { ind: IndustryKey; ptype: string; types: string[]; cc: string; src: "google" | "client" | "display" | "none" };
+export type IndustryInfo = { ind: IndustryKey; ptype: string; types: string[]; cc: string; rc: number | null; src: "google" | "client" | "display" | "none" };
 
 /** Branche einer Bestellung: Google (placeId) → sonst vom Browser mitgeschickter Code → sonst übersetzter Name. */
 export async function industryInfo(o: { placeId?: unknown; placeType?: unknown; placeTypes?: unknown; category?: unknown; country?: unknown }): Promise<IndustryInfo> {
   const k = o.placeId ? await placeKind(String(o.placeId)) : null;
-  if (k && (k.ptype || k.types.length)) return { ind: industryOf(k.ptype, k.types), ptype: k.ptype, types: k.types, cc: k.cc, src: "google" };
+  if (k && (k.ptype || k.types.length)) return { ind: industryOf(k.ptype, k.types), ptype: k.ptype, types: k.types, cc: k.cc, rc: k.rc, src: "google" };
   const pt = clip(o.placeType, 60).toLowerCase().replace(/[^a-z_]/g, "");
   const pts = (Array.isArray(o.placeTypes) ? o.placeTypes : []).slice(0, 12).map((t) => clip(t, 60).toLowerCase().replace(/[^a-z_]/g, "")).filter(Boolean);
   const cc = (k && k.cc) || "";
-  if (pt || pts.length) return { ind: industryOf(pt, pts), ptype: pt, types: pts, cc, src: "client" };
+  if (pt || pts.length) return { ind: industryOf(pt, pts), ptype: pt, types: pts, cc, rc: k ? k.rc : null, src: "client" };
   const d = industryFromDisplay(clip(o.category, 120));
-  return { ind: d, ptype: "", types: [], cc, src: d === "unknown" ? "none" : "display" };
+  return { ind: d, ptype: "", types: [], cc, rc: k ? k.rc : null, src: d === "unknown" ? "none" : "display" };
 }
 
-export type Tier = { fresh: number; prem: boolean; ind: IndustryKey; ptype: string; cc: string; legacy: boolean; src: string };
+export type Tier = { fresh: number; prem: boolean; ind: IndustryKey; ptype: string; cc: string; legacy: boolean; src: string; rc: number | null; big: boolean };
 
 /** Frisch-Preis je Bewertung für diese Bestellung. country = Land des Profils laut Bestellung (Fallback, wenn Google nichts liefert). */
-export async function resolveTier(o: { email?: unknown; placeId?: unknown; placeType?: unknown; placeTypes?: unknown; category?: unknown; country?: unknown }): Promise<Tier> {
+export async function resolveTier(o: { email?: unknown; placeId?: unknown; placeType?: unknown; placeTypes?: unknown; category?: unknown; country?: unknown; reviews?: unknown }): Promise<Tier> {
   const [legacy, info] = await Promise.all([isExistingCustomer(String(o.email || "")), industryInfo(o)]);
   const cc = info.cc || (/^[A-Z]{2}$/.test(String(o.country || "").toUpperCase()) ? String(o.country).toUpperCase() : "");
   // Premium nur nach Google-/Browser-Code – nicht nach dem übersetzten Namen (zu ungenau für einen Preis).
   const prem = info.src !== "display" && isPremiumIndustry(info.ind);
   const fresh = legacy ? PRICE_V2_FRESH : freshPriceFor(cc, prem);
-  return { fresh, prem, ind: info.ind, ptype: info.ptype, cc, legacy, src: info.src };
+  // Großprofil (16.12.2026): Anzahl von Google; nur wenn Google nichts liefert, die Zahl aus dem Browser (Places-Suche im Bestellprozess).
+  const rcClient = Number(o.reviews);
+  const rc = info.rc != null ? info.rc : Number.isFinite(rcClient) && rcClient >= 0 ? Math.round(rcClient) : null;
+  return { fresh, prem, ind: info.ind, ptype: info.ptype, cc, legacy, src: info.src, rc, big: isBigProfile(rc) };
 }
 
 const hits = new Map<string, number[]>();
@@ -101,9 +104,9 @@ export function registerPriceTier(app: FastifyInstance, adminToken: string) {
     let placeId = clip(b.placeId, 200);
     const link = clip(b.link, 500);
     if (!placeId && /^https?:\/\/\S+$/i.test(link)) placeId = await resolveReviewLink(link).then((r) => r.place?.placeId || "").catch(() => "");
-    const t = await resolveTier({ email: b.email, placeId, placeType: b.placeType, placeTypes: b.placeTypes, country: b.country });
+    const t = await resolveTier({ email: b.email, placeId, placeType: b.placeType, placeTypes: b.placeTypes, country: b.country, reviews: b.reviews });
     // pp = Profil-Löschung zum Premium-Preis (Premium-Branche, Neukunde) – der Browser rechnet daraus 559/619/1.059/1.189.
-    return { ok: true, fresh: t.fresh, cc: t.cc, pp: t.prem && !t.legacy };
+    return { ok: true, fresh: t.fresh, cc: t.cc, pp: t.prem && !t.legacy && !t.big, big: t.big, rc: t.rc };
   });
 
   const auth = (b: Record<string, unknown>) => !!adminToken && String(b.token || "") === adminToken;

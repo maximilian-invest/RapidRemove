@@ -125,10 +125,19 @@ export const bfProfileStr = (p) => (bfActive() && p ? { ...p, deletion: String(b
 /* Profil-Löschung nach Branche (06.11.2026) – synchron mit ops/src/reviewsPricing.ts: Premium-Branche +25 % auf 9 gerundet
    (450 → 559 €, $495 → $619, 850 → 1.059 €, $950 → $1.189). Kein Länderaufschlag. Bestandskunden: alter Preis. */
 export const PROFILE_BASE = { remove: { eur: 450, usd: 495 }, reset: { eur: 850, usd: 950 } };
-export function profilePriceFor(service, cur, premium) {
-  const b = PROFILE_BASE[service === "reset" ? "reset" : "remove"][cur === "usd" ? "usd" : "eur"];
+/* Großprofil (16.12.2026): mehr als 500 Bewertungen → eigener Festpreis (auch Bestandskunden, kein Branchenaufschlag), kein Express,
+   keine PayPal/Wise-Vorauszahlung. Synchron mit ops/src/reviewsPricing.ts. */
+export const BIG_PROFILE_MIN = 501;
+export const PROFILE_BIG = { remove: { eur: 1990, usd: 2190 }, reset: { eur: 2490, usd: 2690 } };
+export const isBigProfile = (reviews) => Number(reviews) >= BIG_PROFILE_MIN;
+export function profilePriceFor(service, cur, premium, big = false) {
+  const svc = service === "reset" ? "reset" : "remove", c = cur === "usd" ? "usd" : "eur";
+  if (big) return PROFILE_BIG[svc][c];
+  const b = PROFILE_BASE[svc][c];
   return premium ? round9((b * (100 + PREMIUM_PCT)) / 100) : b;
 }
+/** Großprofil-Preise als Strings (deletion/reset) – ohne Black-Friday-Abschlag. */
+export const profileBigStr = (lang) => { const cur = lang === "en" || lang === "ja" ? "usd" : "eur"; return { deletion: String(PROFILE_BIG.remove[cur]), reset: String(PROFILE_BIG.reset[cur]) }; };
 /** Preis-Strings wie PRICES (deletion/reset) für die Anzeige: "559" bzw. "1059" – Tausender-Punkt macht money() nicht, wie bisher "850". */
 export const profilePricesStr = (lang, premium) => { const cur = lang === "en" || lang === "ja" ? "usd" : "eur"; return bfProfileStr({ deletion: String(profilePriceFor("remove", cur, premium)), reset: String(profilePriceFor("reset", cur, premium)) }); };
 /** Schutz-Preise je Art (netto, gleicher Zahlenwert in € und $) – synchron mit ops/src/reviewsPricing.ts (PROTECTION_PRICES). */

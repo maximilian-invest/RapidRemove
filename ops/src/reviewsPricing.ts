@@ -62,8 +62,16 @@ export const PROFILE_EXPRESS_FEE = 149;
  *  Netto, gleicher Zahlenwert in € und $. Laufende Abos behalten ihren alten Preis (Stripe-Preis je Abo). */
 export const PROTECTION_PRICES: Record<string, number> = { monthly: 29.9, yearly: 299, lifetime: 990, monitor: 69.9 };
 export const protectionInterval = (prot: string): "month" | "year" | "once" => (prot === "yearly" ? "year" : prot === "lifetime" ? "once" : "month");
-export function profilePriceFor(service: string, cur: string, premium: boolean): number {
-  const b = PROFILE_BASE[(service === "reset" ? "reset" : "remove") as ProfileService][cur === "usd" ? "usd" : "eur"];
+/** Großprofil (16.12.2026, Maximilian): Profile mit MEHR als 500 Bewertungen sind bei Google oft sehr schwer zu löschen → eigener
+ *  Festpreis für alle (auch Bestandskunden, kein Branchenaufschlag), kein Express, keine PayPal/Wise-Vorauszahlung. Bis 500: alles wie bisher.
+ *  Anzahl kommt vom Server (Google Places userRatingCount). Synchron mit src/lib/pricing.js. */
+export const BIG_PROFILE_MIN = 501;
+export const PROFILE_BIG: Record<ProfileService, { eur: number; usd: number }> = { remove: { eur: 1990, usd: 2190 }, reset: { eur: 2490, usd: 2690 } };
+export const isBigProfile = (reviews: unknown): boolean => Number(reviews) >= BIG_PROFILE_MIN;
+export function profilePriceFor(service: string, cur: string, premium: boolean, big = false): number {
+  const svc = (service === "reset" ? "reset" : "remove") as ProfileService, c = cur === "usd" ? "usd" : "eur";
+  if (big) return PROFILE_BIG[svc][c];
+  const b = PROFILE_BASE[svc][c];
   return premium ? round9((b * (100 + PREMIUM_PCT)) / 100) : b;
 }
 /* ---- Black Friday (28.11.2026, Maximilian): −25 % auf alles Einmalige bis So. 29.11.2026 23:59 Wiener Zeit ----
@@ -76,8 +84,8 @@ export const PP_PAUSE_END_MS = Date.parse("2026-11-30T19:00:00Z"); // Mo. 30.11.
 export const bfActive = (now = Date.now()): boolean => now <= BF_END_MS;
 export const ppPaused = (now = Date.now()): boolean => now <= PP_PAUSE_END_MS;
 export const bfPrice = (v: number): number => Math.round((Number(v) || 0) * (100 - BF_PCT) / 100);
-/** Alle Listenpreise der Profil-Leistungen (Standard + Premium, € und $). */
-export const PROFILE_LIST_PRICES: readonly number[] = [...new Set((["remove", "reset"] as const).flatMap((s) => (["eur", "usd"] as const).flatMap((c) => [profilePriceFor(s, c, false), profilePriceFor(s, c, true)])))];
+/** Alle Listenpreise der Profil-Leistungen (Standard + Premium + Großprofil, € und $). */
+export const PROFILE_LIST_PRICES: readonly number[] = [...new Set((["remove", "reset"] as const).flatMap((s) => (["eur", "usd"] as const).flatMap((c) => [profilePriceFor(s, c, false), profilePriceFor(s, c, true), profilePriceFor(s, c, false, true)])))];
 /** Black-Friday-Preise der Profil-Leistungen (Listenpreis −25 %, gerundet) – bleiben dauerhaft „bekannt“, damit Zahlungslinks/Erkennung
  *  auch für spätere Mahnungen dieser Aufträge funktionieren. */
 export const PROFILE_PROMO_PRICES: readonly number[] = PROFILE_LIST_PRICES.map(bfPrice);

@@ -433,8 +433,9 @@ export function registerOffers(app: FastifyInstance, adminOk: (t: unknown) => bo
     // Preis wie in /order: Server entscheidet (Branche/Neukunde), Währung nach Profil-Land.
     const tier = await resolveTier({ email, placeId, placeType: b.placeType, placeTypes: b.placeTypes, category: b.category, country }).catch(() => null);
     const cur = country === "US" ? "usd" : "eur";
-    const prem = !!tier && tier.prem && !tier.legacy;
-    const amount = profilePriceFor(service, cur, prem);
+    const big = !!tier && tier.big; // Großprofil (> 500 Bewertungen) – Festpreis
+    const prem = !big && !!tier && tier.prem && !tier.legacy;
+    const amount = profilePriceFor(service, cur, prem, big);
     const sum = await fetchRatingSummary(placeId, lang);
     const r = await pool.query(`SELECT nextval('offer_seq') AS n`);
     const id = "RR-A-" + r.rows[0].n;
