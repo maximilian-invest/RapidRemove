@@ -15,6 +15,20 @@ const fmt = (v, usd) => { const n = Math.round(v * 100) / 100; const s = Number.
 /** Preisrechnung wie am Server (Profil: Festpreis; Bewertungen – 199 bis 4 Wochen mit Text; ältere/ohne Text seit 05.11.2026 pausiert, zählen nicht),
  *  Mengen- oder Chat-Rabatt, der höhere; PayPal/Wise −10 % statt Chat-Rabatt). */
 /** unit = Frisch-Preis je Bewertung für dieses Profil/diesen Kunden (Land × Branche, vom Server via /price-quote), Standard 199. */
+/* Großprofil (> 500 Bewertungen, 16.12.2026): PayPal/Wise mit Rabatt, aber keine Vorauszahlung. */
+const PP_NOTE_BIG = {
+  de: "Keine Vorauszahlung: Wir starten sofort, bezahlt wird per PayPal bzw. Wise erst nach der Löschung.",
+  en: "No advance payment: we start right away and you pay via PayPal or Wise only after the removal.",
+  es: "Sin pago por adelantado: empezamos de inmediato y paga con PayPal o Wise solo después de la eliminación.",
+  fr: "Aucun paiement anticipé : nous commençons tout de suite et vous payez par PayPal ou Wise seulement après la suppression.",
+  it: "Nessun pagamento anticipato: iniziamo subito e paghi con PayPal o Wise solo dopo la rimozione.",
+  nl: "Geen vooruitbetaling: we starten meteen en u betaalt pas na de verwijdering via PayPal of Wise.",
+  pt: "Sem pagamento antecipado: começamos de imediato e paga por PayPal ou Wise só depois da remoção.",
+  ja: "前払いは不要です。すぐに作業を開始し、お支払いは削除完了後にPayPalまたはWiseでお願いします。",
+  sv: "Ingen förskottsbetalning: vi börjar direkt och du betalar med PayPal eller Wise först efter borttagningen.",
+  da: "Ingen forudbetaling: vi går i gang med det samme, og du betaler med PayPal eller Wise først efter fjernelsen.",
+  no: "Ingen forhåndsbetaling: vi starter med en gang, og du betaler med PayPal eller Wise først etter fjerningen.",
+};
 /* PayPal/Wise = Vorauszahlung (25.11.2026): Hinweis unter der Auswahl. [Profil, Bewertungen] */
 const PP_NOTE = {
   de: ["Vorauszahlung: Wir starten, sobald Ihre Zahlung da ist. Klappt die Löschung nicht, bekommen Sie den vollen Betrag zurück.", "Vorauszahlung: Wir starten, sobald Ihre Zahlung da ist. Für jede nicht gelöschte Bewertung bekommen Sie den Betrag zurück."],
@@ -108,8 +122,8 @@ export function Checkout({ co, lang, sid, onClose, onDone }) {
   React.useEffect(() => { fetchPayDiscount().then(setDisc).catch(() => {}); }, []);
   const discOff = !(isRev ? disc.reviews : disc.profiles);
   const dach = discOff || ["DE", "AT", "CH"].includes(f.country) || ["DE", "AT", "CH"].includes(co.placeCountry || ""); // dach = keine PayPal/Wise-Auswahl
-  const [big, setBig] = React.useState(false); // Großprofil (> 500 Bewertungen): Festpreis, keine PayPal/Wise-Vorauszahlung
-  const payPref = dach || ppPaused() || (big && !isRev) ? "none" : f.payPref; // Großprofil: keine Vorauszahlung · Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
+  const [big, setBig] = React.useState(false); // Großprofil (> 500 Bewertungen): Festpreis, PayPal/Wise ohne Vorauszahlung
+  const payPref = dach || ppPaused() ? "none" : f.payPref; // Großprofil: PayPal/Wise mit Rabatt erlaubt, Server legt keine Vorauszahlung an · Black Friday: PayPal/Wise bis Mo. 30.11. 20:00 aus
   // Preis nach Land × Branche: der Server nennt den Frisch-Preis für dieses Profil (+ E-Mail: Bestandskunden 199).
   const [unit, setUnit] = React.useState(PRICE_V2_FRESH);
   const emOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) ? f.email.trim().toLowerCase() : "";
@@ -213,12 +227,12 @@ export function Checkout({ co, lang, sid, onClose, onDone }) {
         {F("name", c.name, { autoComplete: "name" })}
         {F("email", c.email, { type: "email", autoComplete: "email", inputMode: "email" })}
         {F("phone", c.phone, { type: "tel", autoComplete: "tel" })}
-        {dach || ppPaused() || (big && !isRev) ? null : (<>
+        {dach || ppPaused() ? null : (<>
         <span className="co-l">{c.pay}</span>
         <div className="co-pay">
           {[["none", c.card], ["paypal", "PayPal −" + (lang === "en" || lang === "ja" ? "12.5" : "12,5") + " %"], ["wise", "Wise −" + (lang === "en" || lang === "ja" ? "12.5" : "12,5") + " %"]].map(([k, l]) => <button key={k} type="button" className={f.payPref === k ? "on" : ""} onClick={() => set("payPref")(k)}>{l}</button>)}
         </div>
-        {f.payPref === "paypal" || f.payPref === "wise" ? <p className="co-ppn" style={{ fontSize: 12, lineHeight: 1.45, margin: "6px 0 2px", opacity: 0.8 }}>{(PP_NOTE[lang] || PP_NOTE.en)[isRev ? 1 : 0]}</p> : null}
+        {f.payPref === "paypal" || f.payPref === "wise" ? <p className="co-ppn" style={{ fontSize: 12, lineHeight: 1.45, margin: "6px 0 2px", opacity: 0.8 }}>{big && !isRev ? (PP_NOTE_BIG[lang] || PP_NOTE_BIG.en) : (PP_NOTE[lang] || PP_NOTE.en)[isRev ? 1 : 0]}</p> : null}
         </>)}
         <label className={"co-agb" + (bad.agb ? " bad" : "")}>
           <input type="checkbox" checked={f.agb} onChange={set("agb")} />

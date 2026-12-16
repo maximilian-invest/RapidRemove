@@ -645,10 +645,9 @@ app.post("/order", { bodyLimit: 20 * 1024 * 1024 }, async (req, reply) => { // g
   // Auftrag steht auf „Pending", geht NICHT zum Partner, bis der Admin „Zahlung erhalten → Auftrag starten" drückt.
   // Klappt die Löschung nicht → volle Rückerstattung (Wording in Mail/Dashboard/Website). Schutz-Monatsabo: 12 Monate zum Preis von 10
   // (wie das bisherige PayPal-Angebot), Jahresabo 299, Lebenslang 990 (rabattiert wie die Löschung).
-  // Großprofil: PayPal/Wise-Vorauszahlung (und deren Rabatt) gibt es nicht → Wunsch verwerfen, Auftrag läuft normal (Karte, Abbuchung nach Löschung).
-  if (ppPref && profTier && profTier.big) { delete (b as Record<string, unknown>).payPct; delete (b as Record<string, unknown>).payPref; }
+  // Großprofil: PayPal/Wise mit Rabatt bleibt, aber KEINE Vorauszahlung → Auftrag startet sofort, Zahlung per PayPal/Wise nach der Löschung (wie Altaufträge).
   let prepay: { status: "pending"; method: "paypal" | "wise"; amount: number; regular: number; cur: string; pct: number; at: string } | null = null;
-  if (ppPref && isProfileOrder && ["remove", "reset", "express"].includes(service) && !(profTier && profTier.big)) { // Großprofil: keine Vorauszahlung
+  if (ppPref && isProfileOrder && ["remove", "reset", "express"].includes(service) && !(profTier && profTier.big)) { // Großprofil: keine Vorauszahlung (PayPal/Wise-Rabatt bleibt, Zahlung nach der Löschung)
     const r2 = (v: number) => Math.round(v * 100) / 100;
     const amt = Number(b.amount) || 0, x = b.express === true || b.express === "true" ? Number(b.expressAmount) || 0 : 0;
     const prot = String(b.protection || ""), pa = Number(b.protAmount) || 0;
