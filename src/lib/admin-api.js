@@ -1,6 +1,6 @@
 /* Admin-Dashboard ↔ ops-Backend: Login-Prüfung + echter E-Mail-Versand.
  * Die ops-URL kommt aus NEXT_PUBLIC_OPS_URL (gleiches Backend wie der Wizard). */
-import { deriveSource } from "@/lib/attribution";
+import { deriveSource, sourceOfRecord } from "@/lib/attribution";
 const OPS = (process.env.NEXT_PUBLIC_OPS_URL || "").replace(/\/+$/, "");
 
 let TOKEN = "";
@@ -153,7 +153,9 @@ function mapOrder(r) {
     paylinkSent: (Number(r.paylink_count) || 0) > 0,
     // Herkunft: `source` ist der Last-Touch (raw.attribution) – die Quelle, die zählt.
     // `sourceFirst` ist der unveränderliche First-Touch, als zweite Perspektive.
-    source: deriveSource(r.raw || {}), // { kind, label } – Google Ads/Meta Ads/Affiliate/Direkt …
+    // Dynamisch abgeleitet (auch Altdaten: ChatGPT/KI aus utm_source/referrer); interne Wege (Admin, Dashboard, Chat) eigene Kanäle.
+    source: sourceOfRecord({ attribution: r.raw && r.raw.attribution, utm_source: r.utm_source, utm_medium: r.utm_medium, referrer: r.referrer, source: r.source, affiliate: r.raw && (r.raw.affiliate || r.raw.fprRef) }) || deriveSource(r.raw || {}), // { kind, label }
+    selfSource: r.self_reported_source || "", // Danke-Seite „Wie haben Sie von uns erfahren?" (Ergänzung, überschreibt nichts)
     sourceFirst: (r.raw && r.raw.attributionFirst) ? deriveSource({ attribution: r.raw.attributionFirst }) : null,
     utmContent: (r.raw && (r.raw.utmContent || (r.raw.attribution && r.raw.attribution.utm_content))) || "",
   };
@@ -170,6 +172,8 @@ function mapCheck(r) {
     sourceFirst: r.source_first || null, utmSource: r.utm_source || "", utmCampaign: r.utm_campaign || "",
     utmContent: r.utm_content || "", utmMedium: r.utm_medium || "", clickId: r.click_id || "",
     refHost: r.referrer || "", landing: r.landing || "",
+    // Abgeleitete Quelle mit konkretem Label („ChatGPT" statt „UTM") – gleiche Logik wie Bestellungen/Quellen-Tab.
+    ...(() => { const d = sourceOfRecord({ attribution: r.attribution, utm_source: r.utm_source, utm_medium: r.utm_medium, referrer: r.referrer, click_id: r.click_id, source: r.source }); return { srcKind: d ? d.kind : null, srcLabel: d ? d.label : "" }; })(),
     // Google-Profil-Bezug (nur bei neueren Prüfungen vorhanden): Maps-Link, Place-ID, Adresse.
     placeId: r.place_id || "", mapsUri: r.maps_uri || "", addr: r.addr || "", lang: r.lang || "de", country: r.country || "DE",
     enrichedAt: r.enriched_at || null, // Auto-E-Mail-Recherche bereits gelaufen (auch ohne Fund)
@@ -717,6 +721,8 @@ export const partnersList = () => adminPost("/admin/partners");
 export const gbpInfo = () => adminPost("/admin/gbp/info");
 export const gbpToggle = (on) => adminPost("/admin/gbp/toggle", { on: !!on });
 export const gbpAuthUrl = () => (OPS ? OPS + "/admin/gbp/auth?token=" + encodeURIComponent(TOKEN) : "");
+/** Quellen-Übersicht (Admin → Quellen): days 7 | 30 | 90 | 0 (= Gesamt); liefert Last- und First-Touch. */
+export const sourcesReportApi = (days = 30) => adminPost("/admin/sources", { days });
 /** Branchen-Auswertung (Übersicht): days = 0 → alle Aufträge, sonst die letzten n Tage. */
 export const industryStatsApi = (days = 0) => adminPost("/admin/industry-stats", { days });
 /** Geplante automatische Mails eines Auftrags (Mail-Verlauf „Als Nächstes"). */

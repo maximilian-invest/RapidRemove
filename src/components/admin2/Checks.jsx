@@ -9,7 +9,8 @@ import { dedupeChecks, SRC_LABEL, SOCIAL_KINDS, srcLabelOf, CHECK_DROP, checkSte
 import { saveCheckEmail, enrichCheckEmails, markCheckEnriched, sendTemplate, fetchOffers, resendOffer } from "@/lib/admin-api";
 import { fetchProfileById } from "@/lib/places";
 
-const SRCS = [["google_ads", "Google Ads"], ["ms_ads", "Microsoft Ads"], ["social", "Social Media"], ["affiliate", "Affiliate"], ["utm", "UTM"], ["organic", "Organisch"], ["referral", "Verweis"], ["direct", "Direkt"], ["none", "Unbekannt"]];
+const SRCS = [["ai_all", "KI gesamt"], ["chatgpt", "ChatGPT"], ["chatgpt_ads", "ChatGPT Ads"], ["ai", "Andere KI"], ["google_ads", "Google Ads"], ["ms_ads", "Microsoft Ads"], ["social", "Social Media"], ["affiliate", "Affiliate"], ["utm", "UTM (Sonstige)"], ["organic", "Organisch"], ["referral", "Verweis"], ["direct", "Direkt"], ["none", "Unbekannt"]];
+const AI_KINDS = ["chatgpt", "chatgpt_ads", "ai"];
 const isRevCheck = (c, orders) => c.recommend === "reviews" || (c.orderId && (orders.find((o) => o.id === c.orderId) || {}).service === "reviews");
 /** Datum + Uhrzeit kompakt: „06.10. · 14:02" (heute: „Heute · 14:02"). */
 const fmtDT = (iso) => {
@@ -142,7 +143,8 @@ export function ChecksScreen({ ctx }) {
     return () => { alive = false; };
   }, [checks.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const srcOk = (c, k) => (k === "all" ? true : k === "social" ? SOCIAL_KINDS.includes(c.source) : k === "none" ? !c.source : c.source === k);
+  // Filter auf die ABGELEITETE Quelle (srcKind aus mapCheck) – dieselbe Logik wie im Quellen-Tab.
+  const srcOk = (c, k) => { const sk = c.srcKind || null; return k === "all" ? true : k === "social" ? SOCIAL_KINDS.includes(sk) : k === "ai_all" ? AI_KINDS.includes(sk) : k === "none" ? !sk : sk === k; };
   const base = checks.filter((c) => srcOk(c, chk.src)).filter((c) => chk.type === "all" || (chk.type === "reviews" ? c.isRev : !c.isRev));
   const CF = { open: (c) => !conv(c), hired: conv, all: () => true };
   const ql = chk.q.trim().toLowerCase();
@@ -185,7 +187,7 @@ export function ChecksScreen({ ctx }) {
             <button key={c.id} type="button" className="ord ckr" style={{ "--pi": Math.min(j, 10) }} onClick={() => openSheet({ kind: "chk", id: c.id, c: offerByCheck[c.id] ? { ...c, offer: offerByCheck[c.id] } : c })}>
               <span className="t"><span className="l1"><b>{c.profile || c.name || "—"}{c.dupes > 1 ? <i className="x2">{c.dupes}×</i> : null}</b></span>
                 <span className="l2">{c.test ? <span className="ktag ktest">Test</span> : null}<span className={"ktag" + (c.isRev ? "" : " kp")}>{c.isRev ? <Star /> : <Store />}{c.isRev ? "Bewertungen" : "Profil"}</span>
-                  <span className="cdt">{fmtDT(c.createdAt)}</span><span className="rt">{c.rating && c.rating !== "—" ? c.rating + " ★" : "– ★"}</span>&nbsp;{num(c.reviews)} · {st}{c.source ? " · " + srcLabelOf(c) : ""}{c.exitReason ? <> · <b style={{ color: "#b45309", fontWeight: 600 }}>{EXIT_LABEL[c.exitReason] || c.exitReason}</b></> : null}{offerByCheck[c.id] ? <> · <b style={{ color: offerByCheck[c.id].status === "accepted" ? "#047857" : "#a34f00", fontWeight: 600 }}>Angebot {offerByCheck[c.id].status === "accepted" ? "angenommen" : offerHot(offerByCheck[c.id]) ? "· heiß" : "gesendet"}</b></> : null}</span></span>
+                  <span className="cdt">{fmtDT(c.createdAt)}</span><span className="rt">{c.rating && c.rating !== "—" ? c.rating + " ★" : "– ★"}</span>&nbsp;{num(c.reviews)} · {st}{srcLabelOf(c) ? <> · <span style={AI_KINDS.includes(c.srcKind) ? { color: "#0f7a5c", fontWeight: 600 } : undefined}>{srcLabelOf(c)}</span></> : null}{c.exitReason ? <> · <b style={{ color: "#b45309", fontWeight: 600 }}>{EXIT_LABEL[c.exitReason] || c.exitReason}</b></> : null}{offerByCheck[c.id] ? <> · <b style={{ color: offerByCheck[c.id].status === "accepted" ? "#047857" : "#a34f00", fontWeight: 600 }}>Angebot {offerByCheck[c.id].status === "accepted" ? "angenommen" : offerHot(offerByCheck[c.id]) ? "· heiß" : "gesendet"}</b></> : null}</span></span>
               {conv(c) ? <span className="ab ok"><Check /></span> : <span className={"ab" + (em ? " on" : "")}>{em ? <Send /> : <MailPlus />}</span>}
             </button>
           );

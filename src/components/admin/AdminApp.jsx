@@ -456,6 +456,8 @@ export function dedupeChecks(list) {
       orderId: conv ? conv.orderId : base.orderId,
       step: maxStep > 0 ? maxStep : (base.step != null ? base.step : null),
       source: g.map((c) => c.source).find(Boolean) || base.source || null,
+      // Abgeleitete Quelle: erste Prüfung der Gruppe mit echtem Signal (nicht „Direkt"), sonst irgendeine.
+      ...(() => { const sb = g.find((c) => c.srcKind && c.srcKind !== "direct") || g.find((c) => c.srcKind) || base; return { srcKind: sb.srcKind || null, srcLabel: sb.srcLabel || "" }; })(),
       // Herkunfts-Zusatz aus der ganzen Gruppe: der Motivschlüssel steckt oft nur
       // an einer der zusammengefassten Prüfungen.
       sourceFirst: g.map((c) => c.sourceFirst).find(Boolean) || base.sourceFirst || null,
@@ -766,13 +768,14 @@ function Dashboard({ orders, checks: rawChecks, openOrder, openCheck, onOpenChec
 }
 
 /* Lesbare Bezeichnung je Herkunfts-Kürzel (Last-Touch aus lib/attribution.js). */
-export const SRC_LABEL = { google_ads: "Google Ads", ms_ads: "Microsoft Ads", meta_ads: "Meta Ads", tiktok_ads: "TikTok Ads", affiliate: "Affiliate", organic: "Organisch", referral: "Verweis", utm: "UTM", direct: "Direkt" };
+export const SRC_LABEL = { google_ads: "Google Ads", ms_ads: "Microsoft Ads", meta_ads: "Meta Ads", tiktok_ads: "TikTok Ads", affiliate: "Affiliate", chatgpt: "ChatGPT", chatgpt_ads: "ChatGPT Ads", ai: "Andere KI", organic: "Organisch", referral: "Verweis", utm: "UTM", direct: "Direkt" };
 /* „Social Media" fasst die bezahlten sozialen Kanäle zusammen. Meta trennt
    Facebook und Instagram nicht — beide kommen als meta_ads an; welche Platzierung
    es war, steht nur im Ads Manager unter „Aufschlüsselung → Platzierung". */
 export const SOCIAL_KINDS = ["meta_ads", "tiktok_ads"];
 /* Herkunft, die dem Betrachter etwas sagt: bei Verweisen den Host dazu. */
 export const srcLabelOf = (c) => {
+  if (c && c.srcLabel) return c.srcLabel; // abgeleitet (mapCheck): „ChatGPT", „Perplexity", „Newsletter / email" …
   if (!c || !c.source) return "";
   if (c.source === "referral" && c.refHost) return "Verweis: " + c.refHost;
   return SRC_LABEL[c.source] || c.source;

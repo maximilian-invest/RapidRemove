@@ -4,7 +4,7 @@ import React from "react";
 import {
   RefreshCw, Euro, TrendingUp, TrendingDown, ChevronRight, FlaskConical, Plus, ExternalLink, Mail, Image as ImageIcon, Maximize2, Store,
   ArrowLeft, Search, Handshake, Settings, Users, LogOut, Zap, Copy, StarOff, Check, Activity as ActIcon, BarChart3, MessageCircle, Banknote, Timer,
-  KeyRound, Link as LinkIcon,
+  KeyRound, Link as LinkIcon, Compass,
 } from "lucide-react";
 import { IMG, ageMin, fmtAge, orderMoney, money, ST, bucketsOf, mainBucket, SERVICE_L } from "./model";
 import { Avatar, KTag } from "./OrdersScreens";
@@ -13,6 +13,7 @@ import { GlobalActivityScreen } from "./Activity";
 import { monitorShotUrl, testPurgeApi, expressStatus, expressSet, durationsSet, industryStatsApi, gbpInfo, gbpToggle, gbpAuthUrl } from "@/lib/admin-api";
 import { normDur, normTier, fmtTier, fillDur, durKey, DUR_DEFAULT, DUR_MAX } from "@/lib/durations";
 import PartnerStatsScreen from "./PartnerStats";
+import SourcesScreen from "./Sources";
 import SiteChatsScreen from "./SiteChats";
 import PayoutsScreen from "./Payouts";
 import { PartnersScreen, RoutesBlock } from "./Partners";
@@ -228,11 +229,13 @@ export function Account({ ctx }) {
   if (moreSub === "pstats") return <PartnerStatsScreen ctx={ctx} />;
   if (moreSub === "payouts") return <PayoutsScreen ctx={ctx} />;
   if (moreSub === "checked") return <ChecksScreen ctx={ctx} />;
+  if (moreSub === "sources") return <SourcesScreen ctx={ctx} />;
   if (moreSub === "activity") return <GlobalActivityScreen ctx={ctx} />;
   if (moreSub === "chats") return <SiteChatsScreen ctx={ctx} />;
   if (moreSub === "pricing") return <PricingScreen ctx={ctx} />;
   const tiles = [
     [Search, "Geprüfte Profile", () => setMoreSub("checked")],
+    [Compass, "Quellen", () => setMoreSub("sources")],
     [Handshake, "Partner", () => setMoreSub("partner")],
     [Banknote, "Kunden & Preise", () => setMoreSub("pricing")],
     [ActIcon, "Aktivitäten", () => setMoreSub("activity")],

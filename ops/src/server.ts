@@ -64,6 +64,7 @@ import DashInvite, { dashInviteSubject } from "./emails/DashInvite";
 import { startUpsellWorker, scheduleProtectionUpsell } from "./upsell";
 import { serpKey, fetchPlaceReviews, findPlaceReview, serpUsage } from "./reviewsFetch";
 import { initPartnerStats, registerPartnerStats } from "./partnerStats";
+import { registerSourcesReport } from "./sourcesReport";
 import { registerMonitor, startMonitorScheduler, monitorKeys, resolveReviewLink } from "./monitor";
 import { registerCustTrack } from "./custTrack";
 import { registerPriceTier, resolveTier, industryInfo, type Tier } from "./priceTier";
@@ -74,7 +75,7 @@ import { registerRepScore } from "./repScore";
 import { shotKey, queueOrderShots, retakeShots, listShots, getShot, shotsRunning, backfillReviewShots, backfillActive } from "./reviewShots";
 import { reconcilePaymentsOnce, startPaymentReconciler } from "./reconcile";
 import { sendEvent as capiSend, capiEnabled, sendPurchaseForOrder } from "./integrations/metaCapi";
-import { claimCapiSend, releaseCapiSend, pool } from "./db";
+import { claimCapiSend, releaseCapiSend, pool, setOrderSelfSource, SELF_SOURCES } from "./db";
 import { getDunPause, setDunPause, clearDunPause } from "./dunPause";
 import { sendOrderWebhook } from "./orderWebhook";
 
@@ -230,6 +231,7 @@ registerCustNewOrder(app); registerCustBulk(app); registerGbpConnect(app, ADMIN_
   sendInvite: async (email, name, lang) => { await sendMail({ to: email, subject: dashInviteSubject(lang), html: await render(React.createElement(DashInvite, { lang, name, url: await dashLink(email, lang) })), replyTo: process.env.MAIL_REPLY_TO }); },
 }); registerOrderAddRoutes(app, ADMIN_TOKEN); registerPriceEditRoute(app, ADMIN_TOKEN); // Preise eines Auftrags nachträglich anpassen // Nachbestellung: Bewertungen zu bestehendem Auftrag (Admin + Kunde im Dashboard)
 registerPartnerStats(app, (b) => !!ADMIN_TOKEN && String(b.token || "") === ADMIN_TOKEN);
+registerSourcesReport(app, (b) => !!ADMIN_TOKEN && String(b.token || "") === ADMIN_TOKEN); // Admin → Quellen (Kanäle, Conversion, KI-Anteil)
 registerPriceTier(app, ADMIN_TOKEN); // Preis nach Land × Branche (/price-quote) + Branchen-Auswertung (/admin/industry-*)
 registerOrderPayLinkRoute(app, ADMIN_TOKEN); // Admin: Zahlungslink eines Profil-Auftrags ändern (Upgrade)
 registerReviewDateCheck(app, ADMIN_TOKEN); // Datums-Prüfung nach der Bestellung: bearbeitete Bewertungen, ursprünglich zu alt → automatisch storniert
@@ -1138,6 +1140,18 @@ app.post("/order-form", async (req, reply) => {
     app.log.error({ err: e }, "Fragebogen speichern fehlgeschlagen");
     return reply.code(502).send({ ok: false, error: "Speichern fehlgeschlagen" });
   }
+});
+
+// Danke-Seite: „Wie haben Sie von uns erfahren?" (optional, 1 Klick). Öffentlich, gedrosselt; feste Werte,
+// nur 24 h nach der Bestellung. Ergänzt das technische Tracking, überschreibt nichts.
+app.post("/order-source", async (req, reply) => {
+  if (!allowCheck(req.ip)) return reply.code(429).send({ ok: false, error: "rate limited" });
+  const b = (req.body || {}) as Record<string, unknown>;
+  const id = clip(b.orderId, 40), src = clip(b.src, 20);
+  if (!id || !(SELF_SOURCES as readonly string[]).includes(src)) return reply.code(400).send({ ok: false, error: "bad input" });
+  if (!dbReady()) return { ok: true, saved: false };
+  try { return { ok: true, saved: await setOrderSelfSource(id, src) }; }
+  catch (e) { app.log.error({ err: e }, "order-source fehlgeschlagen"); return reply.code(502).send({ ok: false }); }
 });
 
 // Minimal-Infos für die öffentliche Fragebogen-Seite (Firmenname + ob schon ausgefüllt). Gedrosselt.

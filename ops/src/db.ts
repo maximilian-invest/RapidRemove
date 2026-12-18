@@ -144,6 +144,9 @@ export async function initDb(): Promise<void> {
       ADD COLUMN IF NOT EXISTS client_ip text, ADD COLUMN IF NOT EXISTS client_ua text,
       ADD COLUMN IF NOT EXISTS capi_checkout_at timestamptz, ADD COLUMN IF NOT EXISTS capi_purchase_at timestamptz
   `);
+  // Selbst angegebene Herkunft (Danke-Seite „Wie haben Sie von uns erfahren?", 18.12.2026).
+  // Ergänzt das technische Tracking (source/utm_*), überschreibt es nie – v. a. für KI-App-Nutzer, die als „Direkt" ankommen.
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS self_reported_source text, ADD COLUMN IF NOT EXISTS self_reported_at timestamptz`);
   // Verarbeitete Stripe-Zahlungen: jede Rechnung wird höchstens EINMAL einer Bestellung
   // gutgeschrieben (Schutz gegen wiederholte/fälschliche Auto-Zuordnung beim 10-Min-Abgleich).
   // Auto-Mahnungen pro Kunde pausiert (dunPause.ts) – hier angelegt, weil listOrders sie mitliest.
@@ -799,6 +802,18 @@ export async function listOrders(limit = 200): Promise<Record<string, unknown>[]
     [limit],
   );
   return r.rows;
+}
+
+/** Selbst angegebene Herkunft setzen (Danke-Seite). Nur innerhalb von 24 h nach der Bestellung änderbar. */
+export const SELF_SOURCES = ["google", "ai", "referral", "social", "other"] as const;
+export async function setOrderSelfSource(id: string, src: string): Promise<boolean> {
+  if (!pool || !id || !(SELF_SOURCES as readonly string[]).includes(src)) return false;
+  bumpChange();
+  const r = await pool.query(
+    `UPDATE orders SET self_reported_source=$2, self_reported_at=now() WHERE id=$1 AND created_at > now() - interval '24 hours'`,
+    [id, src],
+  );
+  return (r.rowCount ?? 0) > 0;
 }
 
 export async function listChecks(limit = 200): Promise<Record<string, unknown>[]> {

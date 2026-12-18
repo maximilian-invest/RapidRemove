@@ -81,6 +81,18 @@ export async function submitCheck(payload) {
   return res.json().catch(() => ({ ok: true }));
 }
 
+/** Danke-Seite: selbst angegebene Herkunft (google | ai | referral | social | other). No-op ohne URL. */
+export async function submitOrderSource(orderId, src) {
+  if (!OPS || !orderId || !src) return { ok: false, skipped: true };
+  const res = await fetch(OPS + "/order-source", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId, src }),
+  });
+  if (!res.ok) throw new Error("order-source " + res.status);
+  return res.json().catch(() => ({ ok: true }));
+}
+
 /** Speichert die Fragebogen-Antworten (5 Ja/Nein) zu einer Bestellung. No-op ohne URL. */
 export async function submitOrderForm(orderId, form) {
   if (!OPS || !orderId) return { ok: false, skipped: true };

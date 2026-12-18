@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import Consent from "@/components/Consent";
 import Attribution from "@/components/Attribution";
 import MetaPixel from "@/components/MetaPixel";
+import OpenAIPixel from "@/components/OpenAIPixel";
 import "@/styles/colors_and_type.css";
 import "@/styles/app.css";
 import "@/styles/wizard.css";
@@ -101,6 +102,10 @@ export default function RootShell({ lang = "de", children }) {
             useSearchParams hängt (das erzwingt die Grenze sonst zur Build-Zeit). */}
         <Suspense fallback={null}>
           <MetaPixel />
+        </Suspense>
+        {/* OpenAI-Pixel (ChatGPT Ads) — gleiche Regeln wie das Meta-Pixel (consent-gated). */}
+        <Suspense fallback={null}>
+          <OpenAIPixel />
         </Suspense>
       </body>
     </html>

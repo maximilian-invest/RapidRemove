@@ -13,7 +13,7 @@ const durBarW = (t, d) => Math.max(18, Math.round((maxDays(t) / Math.max(maxDays
 import { searchProfiles, placesEnabled, manualCandidate } from "@/lib/places";
 import { requestOffer } from "@/lib/order";
 import { offerUi, readOfferCtx, setOfferCtx } from "@/lib/offer-copy";
-import { submitOrder, submitCheck, reviewsPickerEnabled, fetchProfileReviews, findReviewByLink, fetchPayDiscount, fetchFreshPrice, fetchPriceQuote } from "@/lib/order";
+import { submitOrder, submitCheck, submitOrderSource, reviewsPickerEnabled, fetchProfileReviews, findReviewByLink, fetchPayDiscount, fetchFreshPrice, fetchPriceQuote } from "@/lib/order";
 import { industryOf, isPremiumIndustry } from "@/lib/industry";
 import { isBigProfile, profileBigStr } from "@/lib/pricing";
 import { readAttribution, readLastTouch, attributionPayload } from "@/lib/attribution";
@@ -24,6 +24,7 @@ import { mountIngestionAnim } from "@/lib/ingestion-anim";
 import { pagePath } from "@/lib/page-routes";
 import { localePath } from "@/lib/locales-meta";
 import { track, trackContact, newEventId, readFbp, fbcFrom, hasMarketingConsent } from "@/lib/metaPixel";
+import { oaiLead, oaiOrder } from "@/lib/openaiPixel";
 import { reviewsBlocked, reviewsAllowedFor } from "@/lib/reviews-product";
 import { bpCopy } from "@/lib/bestell-copy";
 import { ArrowRight as LArrowRight, ArrowUpRight as LArrowUpRight, Star as LStar, Building2 as LBuilding, Search as LSearch, MapPin as LMapPin, Check as LCheck, CircleCheck as LCircleCheck, Link as LLink, Layers as LLayers, ArrowLeft as LArrowLeft, RefreshCw as LRefresh, ShieldCheck as LShieldCheck, Info as LInfo, TriangleAlert as LAlert, RotateCcw as LRotate, Smartphone as LPhone, Database as LDb, Plus as LPlus, Pencil as LPencil, Sparkles as LSparkles, X as LX, Lock as LLock, MessageCircle as LMsg, Phone as LTel, MessagesSquare as LChat, Mail as LMail, ChevronDown as LChevron, Eye as LEye, Globe as LGlobe, Clock as LClock, Trash2 as LTrash, FileText as LFile, Zap as LZap } from "lucide-react";
@@ -780,6 +781,22 @@ const WZ_REASON = {
   sv: { thx: "Tack!", q: "Varför ska profilen bort?", opt: "valfritt", o: { closed: "Företaget stängt", bad_reviews: "Orättvisa omdömen", wrong: "Fel/dubbel profil", moved: "Flytt/ny ägare", other: "Annat" } },
   da: { thx: "Tak!", q: "Hvorfor skal profilen væk?", opt: "valgfrit", o: { closed: "Virksomhed lukket", bad_reviews: "Urimelige anmeldelser", wrong: "Forkert/dobbelt profil", moved: "Flytning/ny ejer", other: "Andet" } },
   no: { thx: "Takk!", q: "Hvorfor skal profilen bort?", opt: "valgfritt", o: { closed: "Bedriften er stengt", bad_reviews: "Urettferdige omtaler", wrong: "Feil/dobbel profil", moved: "Flytting/ny eier", other: "Annet" } },
+};
+
+/* Danke-Seite: „Wie haben Sie von uns erfahren?" (optional, 1 Klick, 18.12.2026). Ergänzt das technische
+   Tracking – v. a. für KI-App-Nutzer (ChatGPT-App schickt keinen Referrer → sonst „Direkt"). Werte fix, s. ops SELF_SOURCES. */
+const WZ_HEARD = {
+  de: { q: "Wie haben Sie von uns erfahren?", opt: "optional", thx: "Danke!", o: { google: "Google", ai: "ChatGPT / KI", referral: "Empfehlung", social: "Social Media", other: "Sonstiges" } },
+  en: { q: "How did you hear about us?", opt: "optional", thx: "Thanks!", o: { google: "Google", ai: "ChatGPT / AI", referral: "Recommendation", social: "Social media", other: "Other" } },
+  es: { q: "¿Cómo nos conociste?", opt: "opcional", thx: "¡Gracias!", o: { google: "Google", ai: "ChatGPT / IA", referral: "Recomendación", social: "Redes sociales", other: "Otro" } },
+  fr: { q: "Comment nous avez-vous connus ?", opt: "facultatif", thx: "Merci !", o: { google: "Google", ai: "ChatGPT / IA", referral: "Recommandation", social: "Réseaux sociaux", other: "Autre" } },
+  it: { q: "Come ci hai conosciuto?", opt: "facoltativo", thx: "Grazie!", o: { google: "Google", ai: "ChatGPT / IA", referral: "Passaparola", social: "Social media", other: "Altro" } },
+  nl: { q: "Hoe heeft u ons gevonden?", opt: "optioneel", thx: "Bedankt!", o: { google: "Google", ai: "ChatGPT / AI", referral: "Aanbeveling", social: "Social media", other: "Anders" } },
+  pt: { q: "Como nos conheceu?", opt: "opcional", thx: "Obrigado!", o: { google: "Google", ai: "ChatGPT / IA", referral: "Recomendação", social: "Redes sociais", other: "Outro" } },
+  ja: { q: "当社を何で知りましたか？", opt: "任意", thx: "ありがとうございます！", o: { google: "Google", ai: "ChatGPT / AI", referral: "紹介", social: "SNS", other: "その他" } },
+  sv: { q: "Hur hittade du oss?", opt: "valfritt", thx: "Tack!", o: { google: "Google", ai: "ChatGPT / AI", referral: "Rekommendation", social: "Sociala medier", other: "Annat" } },
+  da: { q: "Hvordan hørte du om os?", opt: "valgfrit", thx: "Tak!", o: { google: "Google", ai: "ChatGPT / AI", referral: "Anbefaling", social: "Sociale medier", other: "Andet" } },
+  no: { q: "Hvordan fant du oss?", opt: "valgfritt", thx: "Takk!", o: { google: "Google", ai: "ChatGPT / AI", referral: "Anbefaling", social: "Sosiale medier", other: "Annet" } },
 };
 
 /* ---- plausible profile candidates from a typed business name (demo fallback only) ---- */
@@ -1924,6 +1941,8 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
   const wm = WZ_MISC[t.code] || WZ_MISC.en;
   const wr = WZ_REASON[t.code] || WZ_REASON.en;
   const [reason, setReason] = React.useState("");
+  const wh = WZ_HEARD[t.code] || WZ_HEARD.en;
+  const [heard, setHeard] = React.useState("");
   // Geist (neues Design: Übersicht + Fortschrittsbalken) einmalig nachladen.
   React.useEffect(() => {
     if (!document.querySelector(`link[href="${BP_FONT}"]`)) {
@@ -2252,6 +2271,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
   const trackLead = (src) => {
     if (!src) return;
     track("Lead", { content_name: "gratis_check", content_category: src }, leadEventId);
+    oaiLead(leadEventId); // OpenAI-Pixel (ChatGPT Ads), dieselbe Ereignis-ID
   };
 
   const startSearch = (n, src) => {
@@ -2645,6 +2665,7 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
     // Conversion ans dataLayer (Google Tag Manager): Bestellung abgeschlossen.
     // „order" mit E-Mail + Telefon in der Datenschicht.
     gtmPush("order", { email: contact.email, phone: contact.phone, transaction_id: orderId, value: oneTimeTotal, currency: country === "US" ? "USD" : "EUR" });
+    oaiOrder(orderId, oneTimeTotal, country === "US" ? "USD" : "EUR"); // OpenAI-Pixel (ChatGPT Ads): Bestellung, ohne Personendaten
     setTimeout(async () => {
       // Dieselbe Bewertung wurde schon beauftragt → keine neue Bestellung, Hinweis statt Danke-Seite.
       const r = await Promise.race([sent, new Promise((ok) => setTimeout(() => ok(null), 6000))]);
@@ -3870,6 +3891,16 @@ function Wizard({ initialName, initialProfile, initialResume, leadSource, initia
                 </div>
               ) : null}
               <div className="bpr-next"><b>{w.s6.nextTitle}</b><p>{w.s6.nextBody}</p></div>
+              <div className="bpr-reason bpr-heard" role="group" aria-label={wh.q}>
+                <div className="q">{wh.q} <span>({wh.opt})</span></div>
+                <div className="chs">
+                  {Object.keys(wh.o).map((k) => (
+                    <button type="button" key={k} className={heard === k ? "on" : ""} aria-pressed={heard === k}
+                      onClick={() => { setHeard(k); submitOrderSource(orderId, k).catch(() => {}); }}>{wh.o[k]}</button>
+                  ))}
+                </div>
+                {heard ? <div className="thx">✓ {wh.thx}</div> : null}
+              </div>
               {!reviewMode && (onOrm || onDeindex) ? (
                 <div className="bpr-xs">
                   <b>{conv.doneCrossH}</b><p>{conv.doneCrossSub}</p>
