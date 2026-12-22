@@ -25,7 +25,7 @@ const article = {
     author: "Matthias Lang",
     authorRole: "Google-Experte",
     date: "2026-06-04",
-    updated: "2026-12-04",
+    updated: "2026-12-22",
     keywords: [
       "firma bei google löschen",
       "google firma löschen",
@@ -48,7 +48,7 @@ const article = {
   readingMin: 12,
   dek: "„Firma bei Google löschen“ klingt nach einem Klick – einen Löschen-Button gibt es aber nicht. Hier sehen Sie Googles offizielle Schritte, was danach mit Eintrag und Bewertungen passiert, warum das Löschen des Google-Kontos den Firmeneintrag nicht entfernt – und wie Sie den Eintrag vollständig löschen lassen.",
   blocks: [
-    { t: "tip", title: "Kurzantwort", text: "Google bietet **keinen Button, mit dem Sie Ihre Firma löschen**. Als Inhaber können Sie nur Ihren eigenen Zugriff entfernen („Profilinhalt und Administratoren entfernen“) oder die Firma als **„dauerhaft geschlossen“** markieren. In beiden Fällen **bleiben der Eintrag und alle Bewertungen** in der Google-Suche und in Google Maps sichtbar. Auch wer sein **Google-Konto oder Unternehmenskonto löscht, löscht den Firmeneintrag nicht** – er wird nur herrenlos. Die vollständige Entfernung des Eintrags samt aller Bewertungen übernimmt RapidRemove **im Auftrag des Inhabers, über die von Google vorgesehenen Verfahren** – bezahlt wird erst nach erfolgreicher Entfernung." },
+    { t: "tip", title: "Kurzantwort", text: "Google bietet **keinen Button, mit dem Sie Ihre Firma löschen**. Als Inhaber können Sie nur Ihren eigenen Zugriff entfernen („Profilinhalt und Administratoren entfernen“) oder die Firma als **„dauerhaft geschlossen“** markieren. In beiden Fällen **bleiben der Eintrag und alle Bewertungen** in der Google-Suche und in Google Maps sichtbar. Auch ein Löschvorschlag an Google hilft meist nicht: Aus unserer Erfahrung lehnt Google **rund 95 % solcher Anträge ab**, wenn vorher nicht bestimmte, im Einzelfall festzulegende Maßnahmen getroffen werden. Auch wer sein **Google-Konto oder Unternehmenskonto löscht, löscht den Firmeneintrag nicht** – er wird nur herrenlos. Die vollständige Entfernung des Eintrags samt aller Bewertungen übernimmt RapidRemove **im Auftrag des Inhabers, über die von Google vorgesehenen Verfahren** – bezahlt wird erst nach erfolgreicher Entfernung." },
     { t: "note", title: "Hinweis", text: "Dieser Beitrag ist ein praktischer Überblick und keine Rechtsberatung." },
 
     { t: "h2", id: "offizielle-schritte", text: "Firma bei Google löschen – die offiziellen Schritte", toc: "Offizielle Schritte" },
@@ -103,7 +103,7 @@ const article = {
       "Den passenden Grund angeben, z. B. dauerhaft geschlossen, existiert nicht, umgezogen, Duplikat oder Spam.",
       "Absenden – Google prüft den Vorschlag und **entscheidet allein**.",
     ] },
-    { t: "p", text: "Bei echten, ehemals bestehenden Firmen wird ein solcher Vorschlag oft nur in „Dauerhaft geschlossen“ umgewandelt; Eintrag und Bewertungen bleiben. Gehört die alte Firma **Ihnen**, beantragen Sie besser zuerst die Inhaberschaft und entscheiden dann, was mit dem Eintrag passiert. Ist es ein Duplikat Ihrer eigenen Firma, sollten Sie es zusammenführen lassen, statt vorschnell zu löschen. Mehr zu fremden, falschen und doppelten Einträgen: [Google-Maps-Eintrag löschen](/magazin/google-maps-eintrag-loeschen)." },
+    { t: "p", text: "Bei echten, ehemals bestehenden Firmen wird ein solcher Vorschlag oft nur in „Dauerhaft geschlossen“ umgewandelt; Eintrag und Bewertungen bleiben. Aus unserer Erfahrung mit Löschaufträgen lehnt Google rund 95 % dieser Anträge ab, solange nicht vorher bestimmte Maßnahmen getroffen wurden – welche, hängt vom Einzelfall ab. Gehört die alte Firma **Ihnen**, beantragen Sie besser zuerst die Inhaberschaft und entscheiden dann, was mit dem Eintrag passiert. Ist es ein Duplikat Ihrer eigenen Firma, sollten Sie es zusammenführen lassen, statt vorschnell zu löschen. Mehr zu fremden, falschen und doppelten Einträgen: [Google-Maps-Eintrag löschen](/magazin/google-maps-eintrag-loeschen)." },
     { t: "warn", title: "Keine Einträge von Mitbewerbern", text: "Einträge fremder, bestehender Unternehmen entfernen wir nicht – auch nicht auf Wunsch. RapidRemove arbeitet ausschließlich im Auftrag des jeweiligen Inhabers." },
 
     { t: "h2", id: "sonderfaelle", text: "Firma geschlossen, verkauft, umgezogen, umbenannt oder Ruhestand – was tun?", toc: "Geschlossen, verkauft & Co." },
@@ -170,6 +170,7 @@ const article = {
     { t: "cta", title: "Bereit, Ihre Firma bei Google löschen zu lassen?", text: "Gratis-Check in wenigen Sekunden – Sie entscheiden danach in Ruhe.", btn: "Gratis-Check starten", href: "/?start=1", trust: ["Gratis-Check", "Keine Passwörter nötig", "Zahlung erst nach Erfolg"] },
   ],
   faq: [
+    { q: "Warum lehnt Google meinen Antrag auf Löschung des Firmeneintrags ab?", a: "Weil Google echte, bestehende oder ehemalige Firmen grundsätzlich als nützliche Information für Suchende behandelt. Aus der Erfahrung von RapidRemove lehnt Google rund 95 % der Löschanträge („Änderung vorschlagen“ → „Als geschlossen melden oder entfernen“, Supportanfragen) ab, wenn vorher nicht bestimmte Maßnahmen getroffen werden. Welche das sind, hängt vom Einzelfall ab – deshalb prüft RapidRemove jedes Profil vorab kostenlos." },
     { q: "Wie lösche ich meine Firma bei Google?", a: "Einen Löschen-Button gibt es nicht. Als Inhaber gehen Sie im Unternehmensprofil auf ⋮ Mehr → Einstellungen für das Unternehmensprofil → Unternehmensprofil entfernen → Profilinhalt und Administratoren entfernen → Weiter → Entfernen. Damit endet aber nur Ihr Zugriff – der Eintrag und alle Bewertungen bleiben in Suche und Maps sichtbar. Die vollständige Entfernung übernimmt RapidRemove im Auftrag des Inhabers über die von Google vorgesehenen Verfahren." },
     { q: "Kann ich mein Unternehmen bei Google selbst löschen?", a: "Nur eingeschränkt. Sie können Ihre Verwaltung entfernen oder die Firma als dauerhaft geschlossen markieren. Beides löscht den öffentlichen Eintrag nicht – Name, Adresse und Bewertungen bleiben sichtbar." },
     { q: "Wie lösche ich mein Google Unternehmenskonto bzw. Business-Konto?", a: "Ein eigenes Business-Konto gibt es nicht: Das Unternehmensprofil wird über ein normales Google-Konto verwaltet, das Sie in den Google-Kontoeinstellungen löschen können. Klären Sie vorher, was mit dem Firmeneintrag passieren soll – nach dem Löschen des Kontos haben Sie keinen Zugriff mehr darauf." },
