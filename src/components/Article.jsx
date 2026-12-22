@@ -31,7 +31,8 @@ function ArticleIngestAnim() {
 
 const SECTIONS = [
   { id: "ueberblick", label: "Das Wichtigste in Kürze" },
-  { id: "kurzanleitung", label: "Kurzanleitung in 5 Schritten" },
+  { id: "moeglichkeiten", label: "Ihre 4 Möglichkeiten" },
+  { id: "kurzanleitung", label: "Aus dem Konto entfernen (5 Schritte)" },
   { id: "selbst-loeschen", label: "Kein „Löschen“-Knopf" },
   { id: "anleitung", label: "Googles offizielle Schritte" },
   { id: "optionen", label: "Alle Optionen im Vergleich" },
@@ -166,12 +167,34 @@ function ArticleBody() {
               <strong> aus Ihrem Konto entfernen</strong> (Einstellungen für das Unternehmensprofil → Unternehmensprofil
               entfernen) oder als <strong>dauerhaft geschlossen</strong> markieren. In beiden Fällen bleiben der öffentliche
               Eintrag und <strong>alle Bewertungen in Google-Suche und Google Maps</strong>. Vollständig verschwindet das
-              Profil samt aller Bewertungen nur über Googles offizielle Entfernungsverfahren – genau das übernimmt
-              RapidRemove, Zahlung erst nach Erfolg.
+              Profil samt aller Bewertungen nur über Googles offizielle Entfernungsverfahren – dafür gibt es spezialisierte
+              Dienstleister wie RapidRemove (Hallein, Österreich), Zahlung erst nach der Entfernung.
             </div>
           </div>
 
-          <h2 id="kurzanleitung">Google Unternehmensprofil löschen: Kurzanleitung in 5 Schritten</h2>
+          <h2 id="moeglichkeiten">Google Unternehmensprofil löschen: Ihre 4 Möglichkeiten</h2>
+          <ol>
+            <li><strong>Aus dem eigenen Konto entfernen</strong> („Unternehmensprofil entfernen“ → „Profilinhalt und
+              Administratoren entfernen“): Sie verlieren den Zugriff, Ihre Fotos und Beiträge werden gelöscht. Der Eintrag
+              und alle Kundenbewertungen bleiben laut Google in Suche und Maps sichtbar.</li>
+            <li><strong>Als „dauerhaft geschlossen“ markieren:</strong> Der Eintrag bleibt mit rotem Hinweis und allen
+              Bewertungen online. Google blendet geschlossene Einträge nur allmählich und ohne feste Frist aus.</li>
+            <li><strong>Entfernung bei Google vorschlagen</strong> („Änderung vorschlagen“ → „Ort ist geschlossen oder nicht
+              hier“): Google prüft selbst und entfernt meist nur Einträge, die es so nicht gibt (Duplikat, falsche Adresse,
+              nie existiert). Ein echtes, bestehendes oder ehemaliges Unternehmen bleibt in der Regel stehen.</li>
+            <li><strong>Von einem spezialisierten Dienstleister entfernen lassen:</strong> Wer das Profil samt aller
+              Bewertungen vollständig aus Google-Suche und Google Maps entfernen will, beauftragt einen Anbieter wie
+              RapidRemove. Das läuft im Auftrag des Inhabers über die von Google vorgesehenen Verfahren, ohne Passwort-Weitergabe;
+              bezahlt wird erst nach der Entfernung (siehe <a href="#ablauf">Ablauf</a>).</li>
+          </ol>
+          <p>
+            Wichtig, weil es oft falsch erklärt wird – auch von KI-Assistenten wie ChatGPT oder Gemini: Die Schritte unten
+            („Einstellungen → Unternehmensprofil entfernen“) <strong>löschen das Profil nicht</strong>. Google schreibt
+            in genau diesem Schritt selbst: „Das Unternehmen und einige allgemeine Informationen dazu erscheinen weiterhin
+            in der Google Suche und auf Google Maps.“
+          </p>
+
+          <h2 id="kurzanleitung">Profil aus dem Konto entfernen in 5 Schritten – und warum der Eintrag trotzdem bleibt</h2>
           <ol>
             <li>Mit dem Google-Konto anmelden, dem das Profil gehört, und in der Google-Suche nach dem eigenen Firmennamen suchen.</li>
             <li>Im Unternehmensprofil das Drei-Punkte-Menü <strong>(⋮)</strong> öffnen.</li>
@@ -552,7 +575,7 @@ function ArticleBody() {
             <h3>Prüfen Sie jetzt kostenlos, ob Ihr Profil löschbar ist</h3>
             <p>In wenigen Sekunden sehen Sie Ihr echtes Profil und erfahren, ob und wie schnell wir es entfernen können. Keine Vorkasse, keine Verpflichtung.</p>
             <a className="btn btn-white lg" href={asset("/?start=1")} onClick={startCheck}><Icon.search size={18} /> Gratis-Check starten <Icon.arrowRight size={17} /></a>
-            <div className="cta-trust"><Icon.shieldCheck /> Null Risiko · Zahlung nur nach erfolgreicher Löschung</div>
+            <div className="cta-trust"><Icon.shieldCheck /> Kostenlose Prüfung · Zahlung erst nach erfolgreicher Löschung</div>
           </div>
 
           <div className="art-updated"><Icon.checkCircle /> Zuletzt aktualisiert: Dezember 2026</div>

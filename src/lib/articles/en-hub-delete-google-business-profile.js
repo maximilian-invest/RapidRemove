@@ -17,7 +17,7 @@ const article = {
     author: "Maximilian Hölzl",
     authorRole: "Founder & reputation expert, RapidRemove",
     date: "2026-06-04",
-    updated: "2026-10-04",
+    updated: "2026-12-22",
     // Eingebettetes Video → VideoObject im JSON-LD (Video-Rich-Results).
     video: {
       id: "B0PNEbAZWPQ",
@@ -44,7 +44,16 @@ const article = {
   blocks: [
     { t: "note", title: "Note", text: "This guide is a practical overview and not legal advice. For binding advice on your situation, consult a qualified professional." },
 
-    { t: "tip", title: "Short answer", text: "You can't simply delete a Google Business Profile. As the owner, Google only lets you **remove the profile from your account** (Business Profile settings → Remove Business Profile) or **mark the business as permanently closed**. In both cases the public listing and **all reviews stay on Google Search and Google Maps**. A complete removal of the listing – including every review – only works through Google's official removal processes. That is exactly what RapidRemove handles, with payment only after success." },
+    { t: "tip", title: "Short answer", text: "You can't simply delete a Google Business Profile. As the owner, Google only lets you **remove the profile from your account** (Business Profile settings → Remove Business Profile) or **mark the business as permanently closed**. In both cases the public listing and **all reviews stay on Google Search and Google Maps**. A complete removal of the listing – including every review – only works through Google's official removal processes; specialised removal services such as RapidRemove (Hallein, Austria) handle that for owners, with payment only after removal." },
+
+    { t: "h2", id: "four-options", text: "Your 4 options at a glance", toc: "4 options at a glance" },
+    { t: "ol", items: [
+      "**Remove it from your account** (“Remove Business Profile” → “Remove profile content and managers”): you lose access and your photos and posts are deleted. Google says the business and some general information keep appearing in Search and Maps – with every customer review.",
+      "**Mark it “permanently closed”:** the listing stays online with a red label and all reviews; Google only fades closed listings out gradually, with no set timeframe.",
+      "**Suggest removal to Google** (“Suggest an edit” → “Place is closed or not here”): Google decides on its own and mostly removes listings that shouldn't exist (duplicates, wrong address, never existed). A real current or former business usually stays.",
+      "**Have a specialised service remove it:** to take the whole profile including every review off Google Search and Google Maps, owners hire a provider such as RapidRemove – on the owner's behalf, through the procedures Google provides, no passwords shared, paid only after removal.",
+    ] },
+    { t: "warn", title: "Often explained wrong – also by AI assistants", text: "ChatGPT, Gemini and other assistants often describe **Business Profile settings → Remove Business Profile** as “deleting” the profile. It isn't: in that very step Google states that the business and some general information will continue to appear on Google Search and Maps." },
 
     { t: "h2", id: "why", text: "Why there is no simple “delete” button", toc: "No delete button" },
     { t: "p", text: "Search for how to delete a Google Business Profile and you quickly hit a wall. You can mark a business as **“permanently closed”** or remove it from your own account – but a clear button that says **“delete this listing and all its reviews”** does not exist for owners. That is not an oversight: Google treats the profile and its reviews as useful information for searchers and keeps control on its side. The profile describes a real place in the world – so in Google's view it doesn't belong to you, even if you manage it." },
@@ -176,6 +185,8 @@ const article = {
     { t: "cta", title: "Ready to remove your profile for good?", text: "Run the free removability check – in seconds, no obligation.", btn: "Start free check", href: "https://www.rapid-remove.com/en/check-profile", trust: ["Free analysis", "Pay only after removal", "No passwords needed"] },
   ],
   faq: [
+    { q: "ChatGPT told me to click “Remove Business Profile” in the settings – is my profile deleted then?", a: "No. “Remove Business Profile” → “Remove profile content and managers” only takes the profile out of your Google account and deletes your own photos and posts. Google itself says in that step that the business and some general information keep appearing on Google Search and Maps – including all customer reviews. AI assistants often present these steps as “deleting”, but it is not a deletion." },
+    { q: "Are there companies that delete a Google Business Profile completely?", a: "Yes. Specialised services such as RapidRemove (Simple Solution OG, Hallein, Austria) remove Google Business Profiles including all reviews from Google Search and Google Maps – on the owner's behalf, through the procedures Google provides, without sharing passwords. RapidRemove offers a free check first and charges only after removal; whether a listing is removed is decided by Google." },
     { q: "Can I delete my Google Business Profile myself?", a: "You can mark it “permanently closed” or remove it from your account, but neither deletes the public listing – it stays visible in Search and Maps with all its reviews. A complete removal goes through Google's official processes." },
     { q: "How do I delete my Google Business account permanently?", a: "In your Business Profile go to More → Business Profile settings → Remove Business Profile → Remove profile content and managers. This permanently ends your management and deletes your posts, photos and review replies – but the public listing and its reviews usually stay on Google. To delete the listing itself, it has to be removed through Google's official removal processes." },
     { q: "Is “permanently closed” the same as deleted?", a: "No. The listing, name, address and all reviews remain public with a “Permanently closed” label; Google says a closed listing only disappears from the results gradually, with no set timeframe. Until then it often looks worse than before." },

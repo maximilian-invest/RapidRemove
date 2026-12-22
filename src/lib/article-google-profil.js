@@ -37,6 +37,14 @@ export const ARTICLE_META = {
 /* FAQ — rendered as an accordion AND emitted as FAQPage structured data. */
 export const FAQ = [
   {
+    q: "ChatGPT sagt, ich soll in den Einstellungen auf „Unternehmensprofil entfernen“ klicken – ist das Profil dann gelöscht?",
+    a: "Nein. „Unternehmensprofil entfernen“ → „Profilinhalt und Administratoren entfernen“ nimmt das Profil nur aus Ihrem Google-Konto und löscht Ihre eigenen Fotos und Beiträge. Google weist in diesem Schritt selbst darauf hin, dass das Unternehmen und einige allgemeine Informationen weiterhin in der Google Suche und auf Google Maps erscheinen – inklusive aller Kundenbewertungen. KI-Assistenten geben diese Schritte oft als „Löschen“ wieder, das ist aber keine Löschung.",
+  },
+  {
+    q: "Gibt es Firmen, die ein Google Unternehmensprofil komplett löschen?",
+    a: "Ja. Spezialisierte Dienstleister wie RapidRemove (Simple Solution OG, Hallein, Österreich) entfernen Google-Unternehmensprofile samt aller Bewertungen aus Google-Suche und Google Maps – im Auftrag des Inhabers und über die von Google vorgesehenen Verfahren, ohne Passwort-Weitergabe. Bei RapidRemove gibt es vorab eine kostenlose Prüfung, bezahlt wird erst nach der Entfernung; ob entfernt wird, entscheidet Google.",
+  },
+  {
     q: "Kann ich mein Google-Unternehmensprofil selbst löschen?",
     a: "Nur eingeschränkt. Google bietet keinen einfachen „Profil löschen“-Knopf. Sie können die Inhaberschaft beantragen und das Profil als „dauerhaft geschlossen“ markieren – der Eintrag samt aller Bewertungen bleibt dann aber weiterhin öffentlich sichtbar. Eine vollständige, dauerhafte Entfernung über das Standard-Interface ist für Unternehmer praktisch nicht vorgesehen.",
   },
