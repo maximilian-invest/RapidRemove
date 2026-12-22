@@ -20,11 +20,11 @@ const article = {
     updated: "2026-12-22",
     // Eingebettetes Video → VideoObject im JSON-LD (Video-Rich-Results).
     video: {
-      id: "B0PNEbAZWPQ",
-      name: "Easy Way To Delete My Google Business Profile",
-      description: "Zanet Design shows Google's official steps to remove a Google Business Profile – and why the business can still show up on Google afterwards.",
-      uploadDate: "2022-11-21T07:00:10-08:00",
-      duration: "PT4M35S",
+      id: "hmdt6B6Pcn8",
+      name: "How to Delete a Google Business Profile (2026) – All 4 Options + Why the Listing Stays",
+      description: "Step-by-step: all 4 ways to delete a Google Business Profile – remove it from your account, mark it permanently closed, suggest removal to Google, or have a specialised service remove it. Shows Google's own notice that the business keeps appearing on Search and Maps.",
+      uploadDate: "2026-12-22",
+      duration: "PT3M11S",
     },
     keywords: [
       "delete google business profile",
@@ -73,7 +73,7 @@ const article = {
     { t: "p", text: "Open the Google Maps app with the owner account, go to your Business Profile and choose **More** → **Business Profile settings** → **Remove Business Profile**. The steps and the result are the same as on a computer." },
     { t: "h3", text: "Several profiles at once" },
     { t: "p", text: "If you manage multiple locations, open the **Business Profile Manager**, tick the profiles, then choose **Actions** → **Remove businesses** → **Remove**." },
-    { t: "video", id: "B0PNEbAZWPQ", title: "Easy Way To Delete My Google Business Profile – Zanet Design", play: "Play video: how to delete a Google Business Profile", caption: "Prefer to watch? Zane from [Zanet Design](https://www.youtube.com/@ZanetDesign), one of the best-known Google Business Profile experts on YouTube, walks through Google's official removal steps. Watch the part at 03:48: **why your business still shows up on Google after deleting it.**" },
+    { t: "video", id: "hmdt6B6Pcn8", title: "How to Delete a Google Business Profile (2026) – All 4 Options", play: "Play video: how to delete a Google Business Profile", caption: "Prefer to watch? All 4 options in 3 minutes, step by step – including Google's own notice that **the business keeps appearing on Search and Maps** after you remove it from your account, and why around 95 % of removal requests for real businesses get rejected." },
     { t: "warn", title: "What Google itself says happens next", text: "According to Google's own help pages, **customer reviews remain visible**, and the business **may still appear in Search and Maps**. Only *your* content is deleted: posts, photos you uploaded and your replies to reviews. Only the **primary owner** can do this, and new owners have to wait **7 days**. In short: the official option ends *your* management of the profile – it does not delete the profile." },
 
     { t: "h2", id: "options", text: "Delete, close, remove or disable: what each option really does", toc: "All options compared" },

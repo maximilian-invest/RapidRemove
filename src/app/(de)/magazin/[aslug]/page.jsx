@@ -77,6 +77,17 @@ function hubJsonLd() {
         duration: "PT1M18S",
         inLanguage: "de",
       },
+      {
+        "@type": "VideoObject",
+        name: "Google Unternehmensprofil löschen 2026 – alle 4 Wege (und warum der Eintrag bleibt)",
+        description: "Schritt-für-Schritt-Anleitung: Profil aus dem Konto entfernen, als dauerhaft geschlossen markieren, Entfernung bei Google vorschlagen oder vollständig entfernen lassen – mit Googles Hinweis, dass das Unternehmen weiterhin in Suche und Maps erscheint.",
+        thumbnailUrl: ["https://i.ytimg.com/vi/BHukw7pHU80/hqdefault.jpg", "https://i.ytimg.com/vi/BHukw7pHU80/maxresdefault.jpg"],
+        embedUrl: "https://www.youtube.com/embed/BHukw7pHU80",
+        url: "https://www.youtube.com/watch?v=BHukw7pHU80",
+        uploadDate: "2026-12-22",
+        duration: "PT3M36S",
+        inLanguage: "de",
+      },
       { "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     ],
   };

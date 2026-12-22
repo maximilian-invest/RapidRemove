@@ -61,6 +61,25 @@ function Shot({ f, w, h, alt, cap }) {
   );
 }
 
+function TutorialVideo() {
+  const [on, setOn] = React.useState(false);
+  return (
+    <figure className="art-video">
+      <div className="art-video-frame">
+        {on ? (
+          <iframe src="https://www.youtube-nocookie.com/embed/BHukw7pHU80?autoplay=1&rel=0" title="Google Unternehmensprofil löschen 2026 – alle 4 Wege" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        ) : (
+          <button type="button" className="art-video-poster" onClick={() => setOn(true)} aria-label="Video abspielen: Google Unternehmensprofil löschen – alle 4 Wege">
+            <img src="https://i.ytimg.com/vi/BHukw7pHU80/hqdefault.jpg" alt="Video-Anleitung: Google Unternehmensprofil löschen – alle 4 Wege Schritt für Schritt" width={480} height={360} loading="lazy" />
+            <span className="art-video-play" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <figcaption>Video-Anleitung (3:36): alle 4 Wege Schritt für Schritt – mit Googles eigenem Hinweis, dass der Eintrag bleibt.</figcaption>
+    </figure>
+  );
+}
+
 function HubVideo() {
   const [on, setOn] = React.useState(false);
   return (
@@ -195,6 +214,8 @@ function ArticleBody() {
             in genau diesem Schritt selbst: „Das Unternehmen und einige allgemeine Informationen dazu erscheinen weiterhin
             in der Google Suche und auf Google Maps.“
           </p>
+
+          <TutorialVideo />
 
           <h2 id="kurzanleitung">Profil aus dem Konto entfernen in 5 Schritten – und warum der Eintrag trotzdem bleibt</h2>
           <ol>
