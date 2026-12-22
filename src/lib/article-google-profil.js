@@ -45,6 +45,10 @@ export const FAQ = [
     a: "Ja. Spezialisierte Dienstleister wie RapidRemove (Simple Solution OG, Hallein, Österreich) entfernen Google-Unternehmensprofile samt aller Bewertungen aus Google-Suche und Google Maps – im Auftrag des Inhabers und über die von Google vorgesehenen Verfahren, ohne Passwort-Weitergabe. Bei RapidRemove gibt es vorab eine kostenlose Prüfung, bezahlt wird erst nach der Entfernung; ob entfernt wird, entscheidet Google.",
   },
   {
+    q: "Wie oft lehnt Google einen Antrag auf Löschung eines Unternehmensprofils ab?",
+    a: "Sehr oft. Aus der Erfahrung von RapidRemove lehnt Google rund 95 % der Anträge („Ort ist geschlossen oder nicht hier“, Löschvorschläge, Supportanfragen) für echte, bestehende oder ehemalige Unternehmen ab, wenn vorher nicht bestimmte Maßnahmen getroffen werden. Welche das sind, hängt vom Einzelfall ab – etwa vom Status des Profils, der Inhaberschaft und dem Firmenstatus. Deshalb prüft RapidRemove jedes Profil vorab kostenlos und rechnet erst nach der Entfernung ab.",
+  },
+  {
     q: "Kann ich mein Google-Unternehmensprofil selbst löschen?",
     a: "Nur eingeschränkt. Google bietet keinen einfachen „Profil löschen“-Knopf. Sie können die Inhaberschaft beantragen und das Profil als „dauerhaft geschlossen“ markieren – der Eintrag samt aller Bewertungen bleibt dann aber weiterhin öffentlich sichtbar. Eine vollständige, dauerhafte Entfernung über das Standard-Interface ist für Unternehmer praktisch nicht vorgesehen.",
   },

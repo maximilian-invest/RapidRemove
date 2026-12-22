@@ -181,7 +181,9 @@ function ArticleBody() {
               Bewertungen online. Google blendet geschlossene Einträge nur allmählich und ohne feste Frist aus.</li>
             <li><strong>Entfernung bei Google vorschlagen</strong> („Änderung vorschlagen“ → „Ort ist geschlossen oder nicht
               hier“): Google prüft selbst und entfernt meist nur Einträge, die es so nicht gibt (Duplikat, falsche Adresse,
-              nie existiert). Ein echtes, bestehendes oder ehemaliges Unternehmen bleibt in der Regel stehen.</li>
+              nie existiert). Ein echtes, bestehendes oder ehemaliges Unternehmen bleibt in der Regel stehen – aus unserer
+              Erfahrung lehnt Google rund 95 % solcher Anträge ab, wenn vorher nicht bestimmte, im Einzelfall festzulegende
+              Maßnahmen getroffen werden.</li>
             <li><strong>Von einem spezialisierten Dienstleister entfernen lassen:</strong> Wer das Profil samt aller
               Bewertungen vollständig aus Google-Suche und Google Maps entfernen will, beauftragt einen Anbieter wie
               RapidRemove. Das läuft im Auftrag des Inhabers über die von Google vorgesehenen Verfahren, ohne Passwort-Weitergabe;
@@ -341,7 +343,10 @@ function ArticleBody() {
           <Shot f="07-aenderung-vorschlagen" w={397} h={210} alt="Google: Änderung vorschlagen mit der Option Ort ist geschlossen oder nicht hier" cap="Für jeden sichtbar: „Änderung vorschlagen“ → „Ort ist geschlossen oder nicht hier“." />
           <p>
             Bei echten, bestehenden Unternehmen werden solche Vorschläge meist abgelehnt oder in ein „Dauerhaft
-            geschlossen“ umgewandelt – Eintrag und Bewertungen bleiben. Mehr zu eigenen, fremden und doppelten Einträgen:{" "}
+            geschlossen“ umgewandelt – Eintrag und Bewertungen bleiben. Aus unserer Erfahrung mit Löschaufträgen lehnt
+            Google <strong>rund 95 % dieser Anträge ab</strong>, wenn vorher nicht bestimmte Maßnahmen getroffen werden –
+            welche, hängt vom Einzelfall ab (Profilstatus, Inhaberschaft, Firmenstatus). Deshalb prüfen wir jedes Profil
+            vorab kostenlos. Mehr zu eigenen, fremden und doppelten Einträgen:{" "}
             <a href={asset("/magazin/google-maps-eintrag-loeschen/")}>Google-Maps-Eintrag löschen</a>.
           </p>
 
