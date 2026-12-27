@@ -136,6 +136,8 @@ function mapOrder(r) {
     payPct: (r.raw && Number(r.raw.payPct) > 0) ? Number(r.raw.payPct) : 0, // PayPal/Wise-Rabatt dieses Auftrags (0 = Altbestand 10 %)
     // Vorauszahlung PayPal/Wise (25.11.2026): pending = wartet auf Zahlung (Pending-Kachel), paid = bezahlt, Auftrag läuft
     prepay: (r.raw && r.raw.prepay && ["pending", "paid"].includes(r.raw.prepay.status)) ? r.raw.prepay : null,
+    // Abbuchung fehlgeschlagen (27.12.2026): offene Fehlschlag-Rechnung aus ops /admin/data (autopay.ts › payFailsByOrder)
+    payFail: r.payFail && typeof r.payFail === "object" ? r.payFail : null,
     paypal: (r.form && typeof r.form.paypal === "string" && r.form.paypal) ? r.form.paypal : ((r.raw && r.raw.payPref === "paypal") ? "ja" : ""),
     form: r.form || null,
     addr: (r.raw && r.raw.addr) || "", mapsUri: (r.raw && r.raw.mapsUri) || "", placeId: (r.raw && r.raw.placeId) || "", businessStatus: (r.raw && r.raw.businessStatus) || "", category: r.category || "",
