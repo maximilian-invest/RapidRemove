@@ -6,7 +6,7 @@ import {
   AlarmClock, UserPlus, Mail, Store, MessageSquareText, MessageCircle, Phone, StarOff, Ban, Receipt,
   CheckCircle2, XCircle, CreditCard, Loader, MapPin, X, RotateCcw, Undo2, Redo2, Plus, Star, LayoutDashboard, Percent, RefreshCw, Layers, ShieldCheck, CalendarClock, List as ListIcon, ClipboardList, Image as ImageIcon, Download, KeyRound, AlertTriangle,
 } from "lucide-react";
-import { ST, inTile, IMG, typeOf, ageMin, fmtAge, isLate, orderMoney, avatarOf, staffOf, SERVICE_L, payPrefOf, computeOffer, money, cur, revState, bucketsOf, mainBucket, isOpenB, aboOf, orderParts, pendingWhy } from "./model";
+import { ST, inTile, IMG, typeOf, ageMin, fmtAge, isLate, orderMoney, avatarOf, staffOf, SERVICE_L, payPrefOf, computeOffer, money, cur, revState, bucketsOf, mainBucket, isOpenB, aboOf, orderParts, pendingWhy, orderTotal } from "./model";
 import { SourceTag } from "./Source";
 /* Direktlink zum Google-Profil des Auftrags (Maps-Link, sonst Place-ID, sonst Suche nach Name + Adresse). */
 const profileHref = (o) => o.mapsUri
@@ -101,6 +101,14 @@ export function OrdersList({ ctx }) {
   const rowsByOrder = {}; for (const r of allRows) if (r.kind === "review") (rowsByOrder[r.o.id] = rowsByOrder[r.o.id] || []).push(r);
   const scanRows = allRows.filter((r) => scannable(r) && !(sc.res[r.k] && /^gone/.test(sc.res[r.k].result)));
   const [opened, setOpened] = React.useState({}); // Kunden-Ansicht: aufgeklappte Aufträge (Standard: zugeklappt)
+  // 27.12.2026 (Maximilian: „Bill Krause ist ein Kunde mit offenen Bewertungen, nicht 2 Zeilen"): Bewertungs-Aufträge desselben
+  // Kunden (gleiche E-Mail) als EINE Zeile. Profil-Aufträge bleiben einzeln.
+  const groups = []; const gIx = {};
+  for (const x of list) {
+    const em = x.o.service === "reviews" ? String(x.o.email || "").trim().toLowerCase() : "";
+    if (em && gIx[em] !== undefined) groups[gIx[em]].push(x);
+    else { if (em) gIx[em] = groups.length; groups.push([x]); }
+  }
   return (
     <>
       <div className="hd"><div><span>{hr < 11 ? "Guten Morgen" : hr < 18 ? "Hallo" : "Guten Abend"}</span><h1>Aufträge</h1></div>
@@ -149,7 +157,7 @@ export function OrdersList({ ctx }) {
         </>
       ) : (
       <div className="card ls">
-        {list.slice(0, limit).map(({ o, r, bs, b, m }, j) => {
+        {groups.slice(0, limit).map((g, j) => (g.length > 1 ? <CustGroupRow key={"g:" + g[0].o.id} g={g} j={j} f={f} ctx={ctx} selId={selId} openOrder={openOrder} isWork={isWork} rowsByOrder={rowsByOrder} opened={opened} setOpened={setOpened} sc={sc} now={now} /> : (({ o, r, bs, b, m }) => {
           // In „Zahlung offen"/„Inkasso" zählt, was jetzt fällig ist – nicht der ganze Bestellwert.
           const dueView = r && r.unpaidN && (f.tile === "pay" || f.tile === "inkasso");
           return (
@@ -164,12 +172,89 @@ export function OrdersList({ ctx }) {
           {isWork && rowsByOrder[o.id] ? <OrderReviews rows={rowsByOrder[o.id]} open={!!opened[o.id]} toggle={() => setOpened((c) => ({ ...c, [o.id]: !c[o.id] }))} sc={sc} now={now} Avatar={Avatar} RStars={RStars} openOrder={openOrder} toast={ctx.toast} /> : null}
           </React.Fragment>
           );
-        })}
-        {list.length > limit ? <button type="button" className="more-b" onClick={() => setLimit((x) => x + 100)}>Weitere {list.length - limit} anzeigen</button> : null}
+        })(g[0])))}
+        {groups.length > limit ? <button type="button" className="more-b" onClick={() => setLimit((x) => x + 100)}>Weitere {groups.length - limit} anzeigen</button> : null}
         {loaded && !list.length ? <div className="aempty"><b>Alles erledigt</b>Keine Aufträge hier.</div> : null}
         {!loaded ? <div className="aempty"><b>Lädt …</b></div> : null}
       </div>
       )}
+    </>
+  );
+}
+
+/* Mehrere Bewertungs-Aufträge eines Kunden als eine Zeile (27.12.2026). Klick öffnet den dringendsten Auftrag;
+   dort zeigt „Bewertungen ansehen" alle Bewertungen des Kunden über alle Aufträge. */
+const ST_ORDER = ["new", "work", "nopm", "pay", "inkasso", "deleted", "cancel"];
+function CustGroupRow({ g, j, f, ctx, selId, openOrder, isWork, rowsByOrder, opened, setOpened, sc, now }) {
+  const lead = g.reduce((a, x) => (x.m > a.m ? x : a), g[0]);
+  const o = lead.o; const c = cur(o);
+  const sum = g.reduce((t, x) => t + (Number(orderTotal(x.o)) || 0), 0);
+  const bsAll = ST_ORDER.filter((k) => g.some((x) => x.bs.includes(k)));
+  const rr = g.map((x) => x.r).filter(Boolean);
+  const removed = rr.reduce((t, r) => t + r.removed, 0), total = rr.reduce((t, r) => t + r.total, 0);
+  const unpaidN = rr.reduce((t, r) => t + (r.unpaidN || 0), 0), unpaidAmt = rr.reduce((t, r) => t + (r.unpaidAmt || 0), 0);
+  const nRev = g.reduce((t, x) => t + (x.o.reviewItems || []).length, 0);
+  const fail = g.find((x) => x.o.payFail);
+  const key = "g:" + String(o.email || "").toLowerCase();
+  const rows = isWork ? g.flatMap((x) => rowsByOrder[x.o.id] || []) : [];
+  return (
+    <React.Fragment>
+      <button type="button" className={"ord" + (g.some((x) => x.o.id === selId) ? " sel" : "")} style={{ "--pi": Math.min(j, 10) }} onClick={() => openOrder(o.id)}>
+        <Avatar o={o} />
+        <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b><span className="p">{unpaidN && (f.tile === "pay" || f.tile === "inkasso") ? <>{money(unpaidAmt, c)}<small className="pof"> offen</small></> : money(sum, c)}</span></span>
+          <span className="l2">{fail ? <span className="ktag kfail" title={payFailTitle(fail.o)}><AlertTriangle />Abbuchung fehlgeschlagen</span> : null}<KTag o={o} /><span className="ktag kgrp" title={g.map((x) => x.o.id).join(", ")}>{g.length} Aufträge</span>{bsAll.map((x) => <span key={x} className={"dt d-" + x} />)}{bsLabel(bsAll)} · <span className={isLate(lead.b, lead.m) ? "late" : ""}>{fmtAge(lead.m)}</span>
+            {total ? <> · <b className="rvp">{removed}/{total} gelöscht</b>{unpaidN ? <> · <b className="rvo">{money(unpaidAmt, c)} offen</b></> : null}</> : <> · {nRev} Bew.</>}</span>
+          {o.addr ? <span className="l3">{profLoc(o)}</span> : null}</span>
+      </button>
+      {isWork && rows.length ? <OrderReviews rows={rows} open={!!opened[key]} toggle={() => setOpened((m) => ({ ...m, [key]: !m[key] }))} sc={sc} now={now} Avatar={Avatar} RStars={RStars} openOrder={openOrder} toast={ctx.toast} /> : null}
+    </React.Fragment>
+  );
+}
+
+/* Alle Bewertungen eines Kunden über alle seine Bewertungs-Aufträge (27.12.2026): offen · gelöscht · ohne Löschung. */
+const CR_OPEN = ["new", "working", "software", "sw_accepted"];
+export function CustomerReviewsScreen({ ctx, id }) {
+  const { orders, back, ptasks, openSheet, isDesk } = ctx;
+  const o0 = orders.find((x) => x.id === id);
+  if (!o0) return <Nav back={back} isDesk={isDesk} />;
+  const em = String(o0.email || "").trim().toLowerCase();
+  const mine = orders.filter((x) => x.service === "reviews" && (x.id === o0.id || (em && String(x.email || "").trim().toLowerCase() === em)))
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  const rows = mine.flatMap((o) => {
+    const pt = (ptasks[o.id] || []).filter((t) => t.status !== "cancelled");
+    const by = Object.fromEntries(pt.map((t) => [t.itemKey, t]));
+    const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+    return (o.reviewItems || []).map((it, i) => {
+      const k = keyOf(it); const t = by[k];
+      const grp = o.status === "storniert" ? "other" : t ? (t.status === "removed" ? "done" : CR_OPEN.includes(t.status) ? "open" : "other") : acc && !acc.has(k) ? "other" : "open";
+      const st = o.status === "storniert" ? ["Auftrag storniert", "var(--g3)"] : t ? PS[t.status] || PS.new : acc && !acc.has(k) ? ["Abgelehnt (nicht angenommen)", "var(--g3)"] : ["Offen · nicht beim Partner", "var(--orange-800)"];
+      return { o, it, i, t, grp, st };
+    });
+  });
+  const G = [["open", "Offen"], ["done", "Gelöscht"], ["other", "Ohne Löschung / storniert"]];
+  const n = (g) => rows.filter((r) => r.grp === g).length;
+  return (
+    <>
+      <Nav back={back} isDesk={false} />
+      <div className="dh"><div><h1>Bewertungen</h1><p>{o0.name || o0.company || o0.email} · {mine.length} Auftr{mine.length === 1 ? "ag" : "äge"}</p>{o0.email ? <p className="ploc">{o0.email}</p> : null}</div></div>
+      <div className="rsum"><div><b>{n("open")}</b><span>Offen</span></div><div><b>{n("done")}</b><span>Gelöscht</span></div><div><b>{rows.length}</b><span>Bestellt</span></div></div>
+      {G.map(([g, l]) => (n(g) ? (
+        <React.Fragment key={g}>
+          <div className="sec3"><h2>{l} · {n(g)}</h2></div>
+          <div className="card ls">
+            {rows.filter((r) => r.grp === g).map((r) => (
+              <button key={r.o.id + ":" + r.i} type="button" className={"rvr" + (g === "other" ? " off" : "")} onClick={() => openSheet({ kind: "rv", forId: r.o.id, idx: r.i })}>
+                <span className="th">{g === "done" ? <CheckCircle2 /> : g === "other" ? <Ban /> : <MessageSquareText />}</span>
+                <span className="t"><b>{r.t ? r.t.code + " · " : ""}{r.it.name || "Bewertung"} <RStars n={rvStars(r.it, r.t)} /></b>
+                  <span style={{ color: r.st[1] }}>{r.st[0]}{r.t && r.t.removed && g === "done" ? " · " + new Date(r.t.removed).toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit" }) : ""}</span>
+                  <span style={{ color: "var(--g3)", fontSize: 12 }}>{r.o.id}{r.o.profile || r.o.company ? " · " + (r.o.profile || r.o.company) : ""}{Number(r.it.cp) > 0 ? " · " + money(Number(r.it.cp), cur(r.o)) : ""}</span></span>
+                <ChevronRight />
+              </button>
+            ))}
+          </div>
+        </React.Fragment>
+      ) : null))}
+      {!rows.length ? <div className="aempty"><b>Keine Bewertungen</b>Für diesen Kunden ist nichts gespeichert.</div> : null}
     </>
   );
 }
@@ -246,7 +331,8 @@ export function OrderDetail({ ctx, id }) {
             {refOpen ? <span className="due"><b>${refOpen}</b> Rückforderung an Partner offen</span> : null}
             {r.unpaidN ? <span className="due"><b>{money(r.unpaidAmt, cur(o))}</b> offen · {r.unpaidN} Bew.{r.unbilledN ? ` · ${r.unbilledN} noch nicht abgerechnet` : ""}</span> : null}
           </div>
-        ) : null}</div>
+        ) : null}
+        {isRev ? <button type="button" className="amrv" onClick={() => ctx.pushSub("creviews", o.id)}><StarOff />Bewertungen ansehen<span>{custRevCount(o, orders, ptasks)}</span><ChevronRight /></button> : null}</div>
       {o.payFail && o.status !== "storniert" ? <PayFailBanner o={o} ctx={ctx} /> : null}
       {o.prepay && o.status !== "storniert" ? <PrepayBanner o={o} /> : null}
       {payPrefOf(o) && !o.prepay && o.status !== "storniert" ? (
@@ -722,6 +808,18 @@ function CovCheckRow({ o, ctx }) {
 const PF_REASON = { funds: "Nicht genug Guthaben / Kreditrahmen", limit: "Kartenlimit erreicht", expired: "Karte abgelaufen", wrongdata: "Kartendaten stimmen nicht (evtl. neue Karte)", blocked: "Karte gesperrt", notallowed: "Bank lässt diese Zahlungsart mit der Karte nicht zu", security: "Aus Sicherheitsgründen abgelehnt", bank: "Bank ohne Begründung" };
 const pfAt = (iso) => (iso ? new Date(iso).toLocaleString("de-AT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
 const pfCode = (msg) => (String(msg || "").match(/\(([a-z_]+)\)\s*$/) || [])[1] || "";
+/** „3 offen · 2 gelöscht · 2 Aufträge" – alle Bewertungs-Aufträge des Kunden (gleiche E-Mail). */
+function custRevCount(o, orders, ptasks) {
+  const em = String(o.email || "").trim().toLowerCase();
+  const mine = orders.filter((x) => x.service === "reviews" && x.status !== "storniert" && (x.id === o.id || (em && String(x.email || "").trim().toLowerCase() === em)));
+  let open = 0, done = 0;
+  for (const x of mine) {
+    const by = Object.fromEntries(((ptasks || {})[x.id] || []).filter((t) => t.status !== "cancelled").map((t) => [t.itemKey, t]));
+    const acc = x.reviewsAccepted ? new Set(x.reviewsAccepted.map(keyOf)) : null;
+    for (const it of x.reviewItems || []) { const t = by[keyOf(it)]; if (t && t.status === "removed") done++; else if (t ? CR_OPEN.includes(t.status) : !acc || acc.has(keyOf(it))) open++; }
+  }
+  return `${open} offen · ${done} gelöscht${mine.length > 1 ? ` · ${mine.length} Aufträge` : ""}`;
+}
 function payFailTitle(o) { const f = o.payFail; return `${money(f.amount, f.cur === "usd" ? "$" : "€")} · ${PF_REASON[f.reason] || f.msg} · Versuch ${f.tries}/${f.max}`; }
 function PayFailBanner({ o, ctx }) {
   const f = o.payFail;

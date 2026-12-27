@@ -1078,3 +1078,9 @@
 .an .disc.fail .pfb{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:0;background:#d92d20;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .an .disc.fail .pfb:disabled{opacity:.6}
 .an .disc.fail .pfb svg{width:14px;height:14px}
+
+/* Bewertungen ansehen (oben im Auftrag) + Kunden-Gruppe in der Liste (27.12.2026) */
+.an .amrv{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;height:44px;padding:0 14px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.an .amrv svg{width:16px;height:16px;flex:none}
+.an .amrv span{flex:1;font-weight:400;opacity:.75;font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an .ktag.kgrp{background:#efe9ff;color:#5b21b6;font-weight:600}

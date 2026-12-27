@@ -18,7 +18,7 @@ import { FORM_QUESTIONS } from "@/lib/order-form";
 import { asset } from "@/lib/base";
 import { STAFF, staffOf, computeOffer, readTplUsage, bumpTplUsage, STORNO_KEYS, AUTO_KEYS, isOffen, revState, cur, payPrefOf, bucketsOf, orderParts, money, pendingWhy, SERVICE_L } from "./model";
 import PaidCelebration from "./Celebrate";
-import { OrdersList, OrderDetail, ReviewsScreen, keyOf, freeItems, OrderInfoScreen, isPayOpen, RStars, rvStars } from "./OrdersScreens";
+import { OrdersList, OrderDetail, ReviewsScreen, CustomerReviewsScreen, keyOf, freeItems, OrderInfoScreen, isPayOpen, RStars, rvStars } from "./OrdersScreens";
 import NewOrder from "./NewOrder";
 import AddReviews from "./AddReviews";
 import PriceEdit from "./PriceEdit";
@@ -171,7 +171,7 @@ export default function AdminNext() {
     if (!isDesk) requestAnimationFrame(() => scrollTop("push"));
     void fromOtherTab;
   };
-  const pushSub = (v, id) => { setStack((s) => [...s.filter((x) => !["reviews", "act", "mails", "info", "addrev", "prices", "bill"].includes(x.v)), { v, id }]); requestAnimationFrame(() => scrollTop("push")); };
+  const pushSub = (v, id) => { setStack((s) => [...s.filter((x) => !["reviews", "act", "mails", "info", "addrev", "prices", "bill", "creviews"].includes(x.v)), { v, id }]); requestAnimationFrame(() => scrollTop("push")); };
   const pushAct = (id) => { setStack((s) => [...s.filter((x) => x.v !== "reviews" && x.v !== "act"), { v: "act", id }]); requestAnimationFrame(() => scrollTop("push")); };
   const pushReviews = (id) => { setStack((s) => [...s.filter((x) => x.v !== "reviews"), { v: "reviews", id }]); requestAnimationFrame(() => scrollTop("push")); };
   const back = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
@@ -325,6 +325,7 @@ export default function AdminNext() {
 
   const top = stack[stack.length - 1];
   const pushBody = top.v === "detail" ? <OrderDetail ctx={ctx} id={top.id} /> : top.v === "reviews" ? <ReviewsScreen ctx={{ ...ctx, back }} id={top.id} focus={top.focus} />
+    : top.v === "creviews" ? <CustomerReviewsScreen ctx={{ ...ctx, back }} id={top.id} />
     : top.v === "act" ? <ActivityScreen ctx={{ ...ctx, back }} id={top.id} />
     : top.v === "mails" ? <MailsScreen ctx={{ ...ctx, back }} id={top.id} payOpen={(x) => isPayOpen(x, now, ptasks)} />
     : top.v === "info" ? <OrderInfoScreen ctx={{ ...ctx, back }} id={top.id} />
