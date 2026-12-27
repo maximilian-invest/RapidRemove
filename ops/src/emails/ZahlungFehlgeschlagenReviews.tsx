@@ -5,9 +5,14 @@
 import * as React from "react";
 import { EmailShell, P, CtaButton, NoteBox, A, brand, type MailLang } from "./components";
 import { BilledReviewList, type BilledReview } from "./BilledReviews";
+import type { ReasonKey } from "./declineReasons";
+import { fixText, escOf, escStageOf } from "./failEscalation";
 
 /** reviews: die abgerechneten Bewertungen (Name des Bewerters + Direktlink) – Liste unter den Buttons (08.11.2026). */
-export type FailProps = { lang?: string; name?: string; amount: string; pm?: string; n: number; dashUrl: string; invoiceUrl?: string; reason?: string | null; kind?: "reviews" | "profile"; business?: string; reviews?: BilledReview[] };
+export type FailProps = { lang?: string; name?: string; amount: string; pm?: string; n: number; dashUrl: string; invoiceUrl?: string; reason?: string | null;
+  /** 27.12.2026: Grund-Schlüssel → konkreter Lösungs-Tipp; step = wievielter Versuch gescheitert ist (1 = erste Mail);
+   *  retried = es gab wirklich einen neuen Versuch (sonst harte Ablehnung → nur Erinnerung); nextAt = Datum nächster Versuch; lastTry = der nächste ist der letzte. */
+  reasonKey?: ReasonKey | null; step?: number; retried?: boolean; nextAt?: string | null; lastTry?: boolean; kind?: "reviews" | "profile"; business?: string; reviews?: BilledReview[] };
 
 interface L {
   subject: string; title: string; hi: (n: string) => string;
@@ -97,21 +102,32 @@ export const T: Record<string, L> = {
 };
 
 const tOf = (lang?: string) => T[String(lang || "en").slice(0, 2)] || T.en;
-export const zahlungFehlgeschlagenSubject = (p: FailProps) => tOf(p.lang).subject;
+export const zahlungFehlgeschlagenSubject = (p: FailProps) => { const st = escStageOf(p.step || 1); return st ? escOf(p.lang).subj[st] : tOf(p.lang).subject; };
 
 export default function ZahlungFehlgeschlagenReviews(p: FailProps) {
   const l = T[String(p.lang || "en").slice(0, 2)] ? String(p.lang).slice(0, 2) : "en";
   const t = T[l];
+  const e = escOf(l);
+  const step = Math.max(1, Number(p.step) || 1);
+  const stage = escStageOf(step);
+  const profile = p.kind === "profile";
   return (
-    <EmailShell preview={t.subject} title={t.title} lang={l as MailLang}>
+    <EmailShell preview={stage ? e.subj[stage] : t.subject} title={stage ? e.title[stage] : t.title} lang={l as MailLang}>
       <P><strong>{t.hi(String(p.name || "").trim())}</strong></P>
-      <P>{p.kind === "profile" ? t.p1p(p.amount, String(p.business || ""), String(p.pm || "")) : t.p1(p.amount, Math.max(1, p.n || 1), String(p.pm || ""))}</P>
-      {p.reason ? <P><span style={{ color: brand.muted }}>{t.why} {p.reason}</span></P> : null}
-      <P><strong>{t.p2}</strong></P>
+      <P>{profile ? t.p1p(p.amount, String(p.business || ""), String(p.pm || "")) : t.p1(p.amount, Math.max(1, p.n || 1), String(p.pm || ""))}</P>
+      {step > 1 ? <P>{p.retried === false ? e.still : e.again(step)}</P> : null}
+      {p.reason || p.reasonKey ? (
+        <div style={{ background: "#FFF4EC", border: "1px solid #FFD9BF", borderRadius: 12, padding: "12px 14px", margin: "6px 0 12px" }}>
+          {p.reason ? <P><span style={{ color: brand.muted }}>{t.why}</span> <strong>{p.reason}</strong></P> : null}
+          {p.reasonKey ? <P><strong>{e.fixH}</strong> {fixText(l, p.reasonKey)}</P> : null}
+        </div>
+      ) : null}
+      {step === 1 ? <P><strong>{t.p2}</strong></P> : <P><strong>{p.nextAt ? (p.lastTry ? e.last(p.nextAt) : e.next(p.nextAt)) : e.none}</strong></P>}
+      {stage === "warn" || stage === "final" ? <P><strong>{profile ? e.warnP : e.warnR}</strong></P> : null}
       <div style={{ textAlign: "center", margin: "14px 0 10px" }}><CtaButton href={p.dashUrl}>{t.btn}</CtaButton></div>
       {p.invoiceUrl ? <P><span style={{ display: "block", textAlign: "center" }}><A href={p.invoiceUrl}>{t.alt}</A></span></P> : null}
-      {p.kind !== "profile" ? <BilledReviewList lang={l} items={p.reviews} /> : null}
-      <NoteBox><span style={{ color: brand.tintText }}>{p.kind === "profile" ? t.note.split(" · ")[0] : t.note}</span></NoteBox>
+      {!profile ? <BilledReviewList lang={l} items={p.reviews} /> : null}
+      <NoteBox><span style={{ color: brand.tintText }}>{profile ? t.note.split(" · ")[0] : t.note}</span></NoteBox>
       <P><span style={{ color: brand.muted }}>{t.close}</span></P>
       <P>{t.signoff}<br />RapidRemove</P>
     </EmailShell>

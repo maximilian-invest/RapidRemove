@@ -19,6 +19,7 @@ import RechnungAuto, { rechnungAutoSubject } from "./emails/RechnungAuto";
 import ZahlungFehlgeschlagenReviews, { zahlungFehlgeschlagenSubject } from "./emails/ZahlungFehlgeschlagenReviews";
 import DeckungAbgelehnt, { deckungAbgelehntSubject } from "./emails/DeckungAbgelehnt";
 import { reasonKeyOf, reasonText, type ReasonKey } from "./emails/declineReasons";
+import { fmtDay } from "./emails/failEscalation";
 import { getDunPause } from "./dunPause";
 import { checkAddress, checkVat } from "./billingCheck";
 import { pool, insertEvent, setOrderRawField } from "./db";
@@ -131,6 +132,8 @@ async function init(): Promise<void> {
     status text NOT NULL DEFAULT 'open', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
   await pool.query(`CREATE INDEX IF NOT EXISTS cust_autopay_retry_open ON cust_autopay_retry (email) WHERE status='open'`);
   await pool.query(`ALTER TABLE cust_autopay_retry ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'reviews', ADD COLUMN IF NOT EXISTS order_id text`);
+  // Laufende Mails während der Versuche (27.12.2026): Anzahl gesendeter Fehlschlag-Mails + Zeitpunkt der letzten (max. 1 je 20 h).
+  await pool.query(`ALTER TABLE cust_autopay_retry ADD COLUMN IF NOT EXISTS mails int NOT NULL DEFAULT 1, ADD COLUMN IF NOT EXISTS mail_at timestamptz`);
   // Letzte abgelehnte Deckungsprüfung (Dashboard-Hinweis bis eine Zahlungsart durchgeht; Mail max. 1× je 30 Min.)
   await pool.query(`CREATE TABLE IF NOT EXISTS cust_cov_fail (email text PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), amount numeric, cur text, label text, reason text, mailed_at timestamptz)`);
   ready = true;
@@ -527,7 +530,7 @@ const MAX_TRIES = RETRY_DAYS.length + 1;
 const DAY = 24 * 3600e3;
 const HARD = new Set(["lost_card", "stolen_card", "pickup_card", "fraudulent", "restricted_card", "security_violation", "revocation_of_authorization", "revocation_of_all_authorizations", "stop_payment_order", "invalid_account", "new_account_information_available", "card_not_supported"]);
 const isHard = (e: StripeErr) => e.advice === "do_not_try_again" || HARD.has(String(e.decline || ""));
-type RetryRow = { id: string; email: string; mode: Mode; cur: string; inv: string; pay_id: string; amount: string | number; n: number; picks: PayRef[]; orders: string[]; label: string | null; tries: number; hard: boolean; next_at: string | null; created_at: string; kind?: string; order_id?: string | null };
+type RetryRow = { id: string; email: string; mode: Mode; cur: string; inv: string; pay_id: string; amount: string | number; n: number; picks: PayRef[]; orders: string[]; label: string | null; tries: number; hard: boolean; next_at: string | null; created_at: string; kind?: string; order_id?: string | null; mails?: number; mail_at?: string | null; last_error?: string | null };
 async function openRetries(email: string): Promise<RetryRow[]> {
   if (!pool) return [];
   await init();
@@ -556,20 +559,62 @@ async function settleReviewsPaid(email: string, k: { mode: Mode }, label: string
 }
 
 /** Mail „Zahlung fehlgeschlagen – bitte Zahlungsart aktualisieren" (einmal je fehlgeschlagener Rechnung). */
-async function sendFailMail(email: string, inv: any, amount: number, cur: string, label: string, n: number, orderIds: string[], kind: "reviews" | "profile" = "reviews", picks: PayRef[] = [], reasonKey: ReasonKey | null = null): Promise<void> {
-  if (!pool) return;
+type FailMailOpts = { step?: number; retried?: boolean; nextAt?: Date | null; lastTry?: boolean };
+async function sendFailMail(email: string, inv: any, amount: number, cur: string, label: string, n: number, orderIds: string[], kind: "reviews" | "profile" = "reviews", picks: PayRef[] = [], reasonKey: ReasonKey | null = null, opts: FailMailOpts = {}): Promise<boolean> {
+  if (!pool) return false;
   if (await getDunPause(email).catch(() => null)) { // Admin hat Auto-Mahnungen für diesen Kunden pausiert
     for (const oid of orderIds) await insertEvent({ orderId: oid, email, type: "note", title: "Mail „Zahlung fehlgeschlagen“ NICHT gesendet – Auto-Mahnungen pausiert", auto: true }).catch(() => {});
-    return;
+    return false;
   }
+  const step = Math.max(1, Number(opts.step) || 1);
   const o = (await pool.query(`SELECT name, lang, profile, company FROM orders WHERE id = ANY($1::text[]) ORDER BY created_at DESC LIMIT 1`, [orderIds])).rows[0] || {};
   const lang = String(o.lang || "en").slice(0, 2);
   const reviews = kind === "reviews" && picks.length ? await billedReviewRefs(email, { picks }).catch(() => []) : [];
-  const props = { lang, name: o.name || "", amount: fmtReviewMoney(grossOf(inv, amount), cur), pm: label, n, dashUrl: await dashLink(email, lang), invoiceUrl: inv?.hosted_invoice_url || "", kind, business: o.profile || o.company || "", reviews, reason: reasonKey ? reasonText(lang, reasonKey) : null };
+  const props = { lang, name: o.name || "", amount: fmtReviewMoney(grossOf(inv, amount), cur), pm: label, n, dashUrl: await dashLink(email, lang), invoiceUrl: inv?.hosted_invoice_url || "", kind, business: o.profile || o.company || "", reviews, reason: reasonKey ? reasonText(lang, reasonKey) : null,
+    reasonKey, step, retried: opts.retried !== false, nextAt: opts.nextAt ? fmtDay(lang, opts.nextAt) : null, lastTry: !!opts.lastTry };
   const html = await render(React.createElement(ZahlungFehlgeschlagenReviews, props));
   const subject = zahlungFehlgeschlagenSubject(props);
   await sendMail({ to: email, subject, html, replyTo: process.env.MAIL_REPLY_TO });
-  for (const oid of orderIds) await insertEvent({ orderId: oid, email, type: "mail", title: "Zahlungsaufforderung „Abbuchung nicht durchgegangen – Zahlungsart aktualisieren“ gesendet (automatisch)", detail: `${props.amount} · ${label} · neue Versuche nach ${RETRY_DAYS.join("/")} Tagen`, html, subject, auto: true }).catch(() => {});
+  const what = step === 1 ? "Zahlungsaufforderung „Abbuchung nicht durchgegangen – Zahlungsart aktualisieren“" : `Erinnerung ${step}: „${subject}“`;
+  const detail = `${props.amount} · ${label}${reasonKey ? ` · Grund: ${reasonKey}` : ""} · ${step === 1 ? `neue Versuche nach ${RETRY_DAYS.join("/")} Tagen` : opts.nextAt ? `nächster Versuch ${fmtAt(opts.nextAt)}` : "keine automatischen Versuche mehr"}`;
+  for (const oid of orderIds) await insertEvent({ orderId: oid, email, type: "mail", title: `${what} gesendet (automatisch)`, detail, html, subject, auto: true }).catch(() => {});
+  return true;
+}
+
+/** Admin (27.12.2026, Maximilian: „im Dashboard muss ersichtlich sein … dass die Abbuchung fehlgeschlagen ist"):
+ *  offene Fehlschlag-Rechnungen je Auftrag – Betrag, Karte, Grund, Versuch x/7, nächster Versuch, Mails. */
+export type PayFail = { amount: number; cur: string; label: string; reason: ReasonKey; msg: string; tries: number; max: number; next: string | null; hard: boolean; mails: number; mailAt: string | null; since: string; kind: string };
+export async function payFailsByOrder(): Promise<Record<string, PayFail>> {
+  if (!pool) return {};
+  await init().catch(() => {});
+  const rows = (await pool.query(`SELECT * FROM cust_autopay_retry WHERE status='open' ORDER BY id`).catch(() => ({ rows: [] }))).rows as RetryRow[];
+  const out: Record<string, PayFail> = {};
+  for (const r of rows) {
+    const f: PayFail = { amount: Number(r.amount), cur: r.cur, label: r.label || "", reason: reasonOfMsg(r.last_error), msg: String(r.last_error || ""), tries: Number(r.tries) || 1, max: MAX_TRIES,
+      next: r.hard ? null : r.next_at, hard: !!r.hard, mails: Number(r.mails) || 1, mailAt: r.mail_at || null, since: r.created_at, kind: r.kind || "reviews" };
+    const ids = r.kind === "profile" ? [String(r.order_id || "")] : ((Array.isArray(r.orders) ? r.orders : []) as string[]);
+    for (const id of ids) if (id) out[id] = f;
+  }
+  return out;
+}
+
+/** Grund aus dem gespeicherten Fehlertext („… (transaction_not_allowed)") ableiten. */
+const reasonOfMsg = (msg?: string | null): ReasonKey => { const m = String(msg || ""); const code = (m.match(/\(([a-z_]+)\)\s*$/) || [])[1]; return reasonKeyOf(code, m); };
+
+/** Laufende Mail während der automatischen Versuche (27.12.2026): nach jedem gescheiterten Versuch bzw. bei harter Ablehnung
+ *  täglich eine Erinnerung – max. 1 Mail je 20 h, höchstens 6 Stück je Rechnung. Grund-spezifisch, Ton steigt mit der Stufe. */
+async function retryFailMail(email: string, r: RetryRow, inv: any, step: number, msg: string, next: Date | null, retried: boolean): Promise<void> {
+  if (!pool) return;
+  const mails = Number(r.mails) || 1;
+  if (mails >= 6) return;
+  if (r.mail_at && Date.now() - new Date(r.mail_at).getTime() < 20 * 3600e3) return;
+  const kind = r.kind === "profile" ? "profile" : "reviews";
+  const orderIds = (Array.isArray(r.orders) ? r.orders : []) as string[];
+  const picks = (Array.isArray(r.picks) ? r.picks : []) as PayRef[];
+  const lastTry = !!next && step + 1 >= MAX_TRIES;
+  const sent = await sendFailMail(email, inv, Number(r.amount), r.cur, r.label || "", Number(r.n) || picks.length || 1, kind === "profile" ? [String(r.order_id || orderIds[0] || "")] : orderIds, kind, picks, reasonOfMsg(msg), { step, retried, nextAt: next, lastTry })
+    .catch((e) => { console.error("Mail „Zahlung fehlgeschlagen“ (Erinnerung) fehlgeschlagen", e); return false; });
+  if (sent) await pool.query(`UPDATE cust_autopay_retry SET mails=mails+1, mail_at=now() WHERE id=$1`, [r.id]).catch(() => {});
 }
 
 /** Offene Fehlschlag-Rechnung prüfen und ggf. erneut belasten. state "open" = steht noch offen → KEINE neue Rechnung anlegen. */
@@ -596,7 +641,7 @@ async function settleOpen(email: string, k: { key: string; mode: Mode }, row: Ro
   }
   const age = Date.now() - new Date(r.created_at).getTime();
   if (r.hard && !force) {
-    if (age < 7 * DAY) return { state: "open" };
+    if (age < 7 * DAY) { if (age >= (Number(r.mails) || 1) * DAY) await retryFailMail(email, r, inv, (Number(r.mails) || 1) + 1, String(r.last_error || ""), null, false); return { state: "open" }; }
     await sx(k.key, "POST", `invoices/${r.inv}/void`, {}).catch(() => {});
     await closeRetry(r.id, "failed");
     for (const oid of orderIds) await insertEvent({ orderId: oid, email, type: "pay", title: `Abbuchung endgültig fehlgeschlagen – Rechnung nach 7 Tagen storniert (${amount} ${cur.toUpperCase()})`, detail: "Harte Ablehnung, Kunde hat nichts geändert · Mahnungen laufen normal", auto: true }).catch(() => {});
@@ -629,6 +674,7 @@ async function settleOpen(email: string, k: { key: string; mode: Mode }, row: Ro
     await pool?.query(`UPDATE cust_autopay_retry SET tries=$2, hard=$3, next_at=$4, last_error=$5, updated_at=now() WHERE id=$1`, [r.id, tries, hard || r.hard, next, msg]).catch(() => {});
     for (const oid of orderIds) await insertEvent({ orderId: oid, email, type: "pay", title: `Abbuchung Versuch ${tries}/${MAX_TRIES} fehlgeschlagen · ${amount} ${cur.toUpperCase()}`, detail: `${label} · ${msg}${next ? ` · nächster Versuch ${fmtAt(next)}` : " · harte Ablehnung: keine weiteren automatischen Versuche"}`, auto: true }).catch(() => {});
     await holdForCard(orderIds, email, label, msg, `${amount} ${cur.toUpperCase()}`, k.mode === "test").catch(() => {});
+    await retryFailMail(email, r, inv, tries, msg, next, true);
     return { state: "open" };
   }
 }
@@ -672,7 +718,7 @@ async function settleOpenProfile(email: string, k: { key: string; mode: Mode }, 
     if (autopayHooks.profileFallback) await autopayHooks.profileFallback(orderId, msg).catch(() => {});
   };
   const age = Date.now() - new Date(r.created_at).getTime();
-  if (r.hard && !force) { if (age < 7 * DAY) return { state: "open" }; await giveUp("harte Ablehnung, Kunde hat nichts geändert", Number(r.tries) || 1); return { state: "open" }; }
+  if (r.hard && !force) { if (age < 7 * DAY) { if (age >= (Number(r.mails) || 1) * DAY) await retryFailMail(email, r, inv, (Number(r.mails) || 1) + 1, String(r.last_error || ""), null, false); return { state: "open" }; } await giveUp("harte Ablehnung, Kunde hat nichts geändert", Number(r.tries) || 1); return { state: "open" }; }
   if (!force && (!r.next_at || Date.now() < new Date(r.next_at).getTime())) return { state: "open" };
   const tries = (Number(r.tries) || 1) + 1;
   try {
@@ -691,6 +737,7 @@ async function settleOpenProfile(email: string, k: { key: string; mode: Mode }, 
     const next = hard ? null : new Date(new Date(r.created_at).getTime() + RETRY_DAYS[Math.min(tries - 1, RETRY_DAYS.length - 1)] * DAY);
     await pool?.query(`UPDATE cust_autopay_retry SET tries=$2, hard=$3, next_at=$4, last_error=$5, updated_at=now() WHERE id=$1`, [r.id, tries, hard || r.hard, next, msg]).catch(() => {});
     await insertEvent({ orderId, email, type: "pay", title: `Abbuchung Versuch ${tries}/${MAX_TRIES} fehlgeschlagen · ${amount} ${cur.toUpperCase()}`, detail: `${label} · ${msg}${next ? ` · nächster Versuch ${fmtAt(next)}` : " · harte Ablehnung: keine weiteren automatischen Versuche"}`, auto: true }).catch(() => {});
+    await retryFailMail(email, r, inv, tries, msg, next, true);
     return { state: "open" };
   }
 }
@@ -698,7 +745,7 @@ async function settleOpenProfile(email: string, k: { key: string; mode: Mode }, 
 async function openProfileRetry(email: string, k: { mode: Mode }, inv: any, payId: string, orderId: string, amount: number, cur: string, label: string, err: StripeErr | null, msg: string): Promise<void> {
   const hard = err ? isHard(err) : false;
   const next = hard ? null : new Date(Date.now() + RETRY_DAYS[0] * DAY);
-  await pool?.query(`INSERT INTO cust_autopay_retry (email, mode, cur, inv, pay_id, amount, n, picks, orders, label, tries, hard, next_at, last_error, kind, order_id) VALUES ($1,$2,$3,$4,$5,$6,1,'[]'::jsonb,$7,$8,1,$9,$10,$11,'profile',$12)`,
+  await pool?.query(`INSERT INTO cust_autopay_retry (email, mode, cur, inv, pay_id, amount, n, picks, orders, label, tries, hard, next_at, last_error, kind, order_id, mail_at) VALUES ($1,$2,$3,$4,$5,$6,1,'[]'::jsonb,$7,$8,1,$9,$10,$11,'profile',$12,now())`,
     [email, k.mode, cur, inv.id, payId, amount, JSON.stringify([orderId]), label || null, hard, next, msg, orderId]);
   await insertEvent({ orderId, email, type: "pay", title: `Rechnung ${inv.number || inv.id} bleibt offen – neue Abbuchungsversuche laufen`, detail: next ? `nach ${RETRY_DAYS.join("/")} Tagen (nächster ${fmtAt(next)})` : "harte Ablehnung: keine automatischen Versuche, Kunde muss Zahlungsart ändern", auto: true }).catch(() => {});
   await sendFailMail(email, inv, amount, cur, label, 1, [orderId], "profile", [], err ? reasonKeyOf(err.decline || err.code, err.message) : null).catch((e) => console.error("Mail „Zahlung fehlgeschlagen“ (Profil) fehlgeschlagen", e));
@@ -817,7 +864,7 @@ export async function chargeDue(email0: string, why = "Löschung"): Promise<Auto
         if (fin && fin.status === "open") {
           const hard = isHard(err);
           const next = hard ? null : new Date(Date.now() + RETRY_DAYS[0] * DAY);
-          await pool.query(`INSERT INTO cust_autopay_retry (email, mode, cur, inv, pay_id, amount, n, picks, orders, label, tries, hard, next_at, last_error) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,1,$11,$12,$13)`,
+          await pool.query(`INSERT INTO cust_autopay_retry (email, mode, cur, inv, pay_id, amount, n, picks, orders, label, tries, hard, next_at, last_error, mail_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,1,$11,$12,$13,now())`,
             [email, k.mode, cur, fin.id, id, amount, picks.length, JSON.stringify(picks), JSON.stringify(orderIds), row.label || null, hard, next, msg]);
           await insertEvent({ orderId: primary, email, type: "pay", title: `Automatische Abbuchung fehlgeschlagen · ${amount} ${cur.toUpperCase()}`, detail: `${row.label || "Zahlungsart"} · ${msg} → Rechnung ${fin.number || fin.id} bleibt offen · ${next ? `neue Versuche nach ${RETRY_DAYS.join("/")} Tagen (nächster ${fmtAt(next)})` : "harte Ablehnung: keine automatischen Versuche, Kunde muss Zahlungsart ändern"}`, auto: true }).catch(() => {});
           await sendFailMail(email, fin, amount, cur, row.label || "", picks.length, orderIds, "reviews", picks, reasonKeyOf(err.decline || err.code, err.message)).catch((e2) => console.error("Mail „Zahlung fehlgeschlagen“ fehlgeschlagen", e2));

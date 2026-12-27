@@ -135,7 +135,10 @@ async function analyze(email: string, now = Date.now(), horizon = 0): Promise<Pl
   const unpaid = items.filter((i) => i.status === "removed" && !i.paid);
   // Auto-Mahnungen für diesen Kunden pausiert (Admin → Mail-Verlauf, 16.10.2026): keine Zahlungs-Mails, auch keine Fortschritts-Updates mit Betrag.
   const dunPaused = unpaid.length ? await getDunPause(email).catch(() => null) : null;
-  if (unpaid.length && !dunPaused) {
+  // 27.12.2026: Solange eine fehlgeschlagene automatische Abbuchung noch nach Plan wiederholt wird, schickt autopay.ts die
+  // (Grund-spezifischen) Erinnerungen – hier keine zweite Zahlungs-Mail. Nach dem letzten Versuch laufen die Mahnstufen normal.
+  const retryOpen = unpaid.length ? ((await pool.query(`SELECT 1 FROM cust_autopay_retry WHERE email=$1 AND status='open' AND COALESCE(kind,'reviews')='reviews' LIMIT 1`, [email]).catch(() => ({ rows: [] as unknown[] }))).rows.length > 0) : false;
+  if (unpaid.length && !dunPaused && !retryOpen) {
     const first = Math.min(...unpaid.map((i) => ts(i.removedAt) || ts(i.changedAt) || now));
     const payOrder = unpaid[0].o;
     const cur = String(payOrder.cur || "eur");

@@ -38,7 +38,7 @@ import { registerVerifyRoutes, needsVerify } from "./verify";
 import { registerReasonsRoutes, reasonsGateNew } from "./reasons";
 import { registerOrderAddRoutes, registerPriceEditRoute } from "./orderAdd";
 import { startPgRemindWorker, pgNextFor } from "./pgRemind";
-import { registerAutopayRoutes, savedMethodLabel, payGateNeeded, retryTick, autopayAvailable, hasSavedMethod, chargeProfileOrder, coverageForNewOrder, coverageForNewOrderDone, type NewOrderCoverage } from "./autopay";
+import { registerAutopayRoutes, savedMethodLabel, payGateNeeded, retryTick, autopayAvailable, hasSavedMethod, chargeProfileOrder, coverageForNewOrder, coverageForNewOrderDone, payFailsByOrder, type NewOrderCoverage } from "./autopay";
 import { dueDateText } from "./emails/dueText";
 import { payoutTick } from "./payouts";
 import { initPartnerRegistry } from "./partnerRegistry";
@@ -1433,7 +1433,8 @@ app.post("/admin/data", async (req, reply) => {
   const [orders, checks] = await Promise.all([listOrders(lim), listChecks(lim)]);
   // Test-Flag (Inhaber-Adresse, „+test", TEST_EMAILS): Admin markiert diese Aufträge und lässt sie aus allen Zahlen raus.
   const flag = <T extends Record<string, unknown>>(r: T) => ({ ...r, test: isTestEmail(r.email) });
-  const fo = orders.map(flag);
+  const fails = await payFailsByOrder().catch(() => ({} as Record<string, unknown>));
+  const fo = orders.map(flag).map((o) => (fails[String(o.id)] ? { ...o, payFail: fails[String(o.id)] } : o));
   // Prüfung gehört zu einer Testbestellung (Prüfung ohne E-Mail, später mit Test-Adresse bestellt) → auch Test.
   const testIds = new Set(fo.filter((o) => o.test).map((o) => String(o.id)));
   const testChecks = new Set(fo.filter((o) => o.test).map((o) => String((o as Record<string, unknown>).checkId || (o as Record<string, unknown>).check_id || "")).filter(Boolean));

@@ -4,7 +4,7 @@ import React from "react";
 import {
   Bell, Sparkles, ChevronRight, ChevronDown, Search, Users, UserX, ArrowLeft, MoreHorizontal, Hand, Send, Gavel, Check, Clock,
   AlarmClock, UserPlus, Mail, Store, MessageSquareText, MessageCircle, Phone, StarOff, Ban, Receipt,
-  CheckCircle2, XCircle, CreditCard, Loader, MapPin, X, RotateCcw, Undo2, Redo2, Plus, Star, LayoutDashboard, Percent, RefreshCw, Layers, ShieldCheck, CalendarClock, List as ListIcon, ClipboardList, Image as ImageIcon, Download, KeyRound,
+  CheckCircle2, XCircle, CreditCard, Loader, MapPin, X, RotateCcw, Undo2, Redo2, Plus, Star, LayoutDashboard, Percent, RefreshCw, Layers, ShieldCheck, CalendarClock, List as ListIcon, ClipboardList, Image as ImageIcon, Download, KeyRound, AlertTriangle,
 } from "lucide-react";
 import { ST, inTile, IMG, typeOf, ageMin, fmtAge, isLate, orderMoney, avatarOf, staffOf, SERVICE_L, payPrefOf, computeOffer, money, cur, revState, bucketsOf, mainBucket, isOpenB, aboOf, orderParts, pendingWhy } from "./model";
 import { SourceTag } from "./Source";
@@ -17,7 +17,7 @@ import { usePayMails, PayActions, PayRows, MailRow } from "./PayFlow";
 const SCOPE_TILES = { open: ["new", "work", "nopm", "pay", "inkasso"], closed: ["deleted", "cancel"] };
 import { ActivityRow } from "./Activity";
 import { flatRows, SORTS, scannable, useReviewScan, ScanCard, FlatRow, OrderReviews, GoneList } from "./OpenReviews";
-import { correctOrderPayment, custImpersonate, verifyDoc, verifySet, reasonsSet, payGateTransfer, reviewShotUrl, coverageCheckApi, prepayPaidApi, prepayDoneApi } from "@/lib/admin-api";
+import { correctOrderPayment, custImpersonate, verifyDoc, verifySet, reasonsSet, payGateTransfer, reviewShotUrl, coverageCheckApi, prepayPaidApi, prepayDoneApi, reviewsChargeRetryApi } from "@/lib/admin-api";
 const TILE_ICON = { new: Sparkles, work: Loader, nopm: CalendarClock, pay: CreditCard, inkasso: Gavel, deleted: CheckCircle2, cancel: XCircle };
 
 export function Avatar({ o, big }) {
@@ -157,7 +157,7 @@ export function OrdersList({ ctx }) {
           <button type="button" className={"ord" + (selId === o.id ? " sel" : "") + (ctx.leaving && ctx.leaving[o.id] ? " paidout" : "")} style={{ "--pi": Math.min(j, 10) }} onClick={() => openOrder(o.id)}>
             <Avatar o={o} />
             <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b><span className="p">{dueView ? <>{money(r.unpaidAmt, cur(o))}<small className="pof"> offen</small></> : orderMoney(o)}</span></span>
-              <span className="l2"><KTag o={o} />{o.pay === "paid" && (b === "new" || b === "work") ? <span className="ktag kpaid" title="Bereits bezahlt – Status prüfen">Bezahlt</span> : null}{payPrefOf(o) ? <span className="ktag kd" title={(o.prepay ? "Vorauszahlung per " : "Will per ") + payPrefOf(o) + " zahlen"}>−{String(o.payPct || 10).replace(".", ",")} %{o.prepay ? " vorab" : ""}</span> : null}{aboOf(o) ? <span className="ktag kabo" title={aboOf(o).label + (aboOf(o).price ? " · " + aboOf(o).price : "")}><ShieldCheck />{aboOf(o).short}</span> : null}{bs.map((x) => <span key={x} className={"dt d-" + x} />)}{bsLabel(bs)}{bs.includes("nopm") ? <small className="pwhy"> ({pendingWhy(o).join(", ")})</small> : null} · <span className={isLate(b, m) ? "late" : ""}>{fmtAge(m)}</span>
+              <span className="l2">{o.payFail ? <span className="ktag kfail" title={payFailTitle(o)}><AlertTriangle />Abbuchung fehlgeschlagen</span> : null}<KTag o={o} />{o.pay === "paid" && (b === "new" || b === "work") ? <span className="ktag kpaid" title="Bereits bezahlt – Status prüfen">Bezahlt</span> : null}{payPrefOf(o) ? <span className="ktag kd" title={(o.prepay ? "Vorauszahlung per " : "Will per ") + payPrefOf(o) + " zahlen"}>−{String(o.payPct || 10).replace(".", ",")} %{o.prepay ? " vorab" : ""}</span> : null}{aboOf(o) ? <span className="ktag kabo" title={aboOf(o).label + (aboOf(o).price ? " · " + aboOf(o).price : "")}><ShieldCheck />{aboOf(o).short}</span> : null}{bs.map((x) => <span key={x} className={"dt d-" + x} />)}{bsLabel(bs)}{bs.includes("nopm") ? <small className="pwhy"> ({pendingWhy(o).join(", ")})</small> : null} · <span className={isLate(b, m) ? "late" : ""}>{fmtAge(m)}</span>
                 {r ? <> · <b className="rvp">{r.removed}/{r.total} gelöscht</b>{r.unpaidN && !dueView ? <> · <b className="rvo">{money(r.unpaidAmt, cur(o))} offen</b></> : null}</> : o.service === "reviews" ? <> · {(o.reviewItems || []).length} Bew.</> : null}</span>
               {o.addr ? <span className="l3">{profLoc(o)}</span> : null}</span>
           </button>
@@ -247,6 +247,7 @@ export function OrderDetail({ ctx, id }) {
             {r.unpaidN ? <span className="due"><b>{money(r.unpaidAmt, cur(o))}</b> offen · {r.unpaidN} Bew.{r.unbilledN ? ` · ${r.unbilledN} noch nicht abgerechnet` : ""}</span> : null}
           </div>
         ) : null}</div>
+      {o.payFail && o.status !== "storniert" ? <PayFailBanner o={o} ctx={ctx} /> : null}
       {o.prepay && o.status !== "storniert" ? <PrepayBanner o={o} /> : null}
       {payPrefOf(o) && !o.prepay && o.status !== "storniert" ? (
         <div className="disc">
@@ -713,6 +714,38 @@ function CovCheckRow({ o, ctx }) {
       <span className="t"><span>Deckungsprüfung</span><b>{busy ? "Prüft …" : arm ? "Nochmal tippen – Karte jetzt prüfen" : last || "Karte jetzt prüfen · offener Betrag wird kurz reserviert"}</b></span>
       {busy ? <Loader className="spin" /> : <ChevronRight />}
     </button>
+  );
+}
+
+/* Abbuchung fehlgeschlagen (27.12.2026): offene Fehlschlag-Rechnung aus ops/src/autopay.ts › payFailsByOrder.
+   Liste: rotes Label; Auftrag: Kasten ganz oben mit Grund, Versuch x/7, nächstem Versuch, Mails + „Jetzt erneut abbuchen". */
+const PF_REASON = { funds: "Nicht genug Guthaben / Kreditrahmen", limit: "Kartenlimit erreicht", expired: "Karte abgelaufen", wrongdata: "Kartendaten stimmen nicht (evtl. neue Karte)", blocked: "Karte gesperrt", notallowed: "Bank lässt diese Zahlungsart mit der Karte nicht zu", security: "Aus Sicherheitsgründen abgelehnt", bank: "Bank ohne Begründung" };
+const pfAt = (iso) => (iso ? new Date(iso).toLocaleString("de-AT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
+const pfCode = (msg) => (String(msg || "").match(/\(([a-z_]+)\)\s*$/) || [])[1] || "";
+function payFailTitle(o) { const f = o.payFail; return `${money(f.amount, f.cur === "usd" ? "$" : "€")} · ${PF_REASON[f.reason] || f.msg} · Versuch ${f.tries}/${f.max}`; }
+function PayFailBanner({ o, ctx }) {
+  const f = o.payFail;
+  const [busy, setBusy] = React.useState(false);
+  const [arm, setArm] = React.useState(false);
+  React.useEffect(() => { if (!arm) return undefined; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
+  const run = async () => {
+    if (busy) return;
+    if (!arm) { setArm(true); return; }
+    setArm(false); setBusy(true);
+    try { const r = await reviewsChargeRetryApi(o.id); ctx.toast(r && r.paid ? "Bezahlt – Abbuchung hat geklappt" : "Wieder abgelehnt – Versuch ist im Verlauf vermerkt"); if (ctx.refresh) ctx.refresh(true); }
+    catch (e) { ctx.toast("Abbuchung: " + e.message); }
+    setBusy(false);
+  };
+  const code = pfCode(f.msg);
+  return (
+    <div className="disc fail">
+      <span className="di"><AlertTriangle /></span>
+      <span className="t"><b>Abbuchung fehlgeschlagen · {money(f.amount, f.cur === "usd" ? "$" : "€")}{f.label ? " · " + f.label : ""}</b>
+        <span><b>Grund:</b> {PF_REASON[f.reason] || "Abgelehnt"}{code ? ` (${code})` : ""}</span>
+        <span>{f.hard ? <>Harte Ablehnung – keine automatischen Versuche, Kunde muss Zahlungsart ändern</> : <>Versuch <b>{f.tries}/{f.max}</b>{f.next ? <> · nächster Versuch <b>{pfAt(f.next)}</b></> : null}</>} · offen seit {pfAt(f.since)}</span>
+        <span>Kunde informiert: <b>{f.mails} Mail{f.mails === 1 ? "" : "s"}</b>{f.mailAt ? `, zuletzt ${pfAt(f.mailAt)}` : ""} · Hinweis im Kunden-Dashboard</span>
+        <button type="button" className="pfb" disabled={busy} onClick={run}>{busy ? <Loader className="spin" /> : <RefreshCw />}{busy ? "Bucht ab …" : arm ? "Nochmal tippen – jetzt abbuchen" : "Jetzt erneut abbuchen"}</button></span>
+    </div>
   );
 }
 

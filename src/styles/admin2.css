@@ -1068,3 +1068,13 @@
   .an .qsx .qs-tr .l{grid-column:1/-1}
   .an .qsx .qs-tr .l b,.an .qsx .qs-tr .l small{white-space:normal}
 }
+
+/* Abbuchung fehlgeschlagen (27.12.2026) */
+.an .ktag.kfail{background:#fde8e8;color:#b42318;font-weight:600}
+.an .disc.fail{background:#fdecec;color:#7a1d16}
+.an .disc.fail .di{color:#d92d20}
+.an .disc.fail .t>span{color:#8a2e26}
+.an .disc.fail .t>span b{color:#7a1d16}
+.an .disc.fail .pfb{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:0;background:#d92d20;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.an .disc.fail .pfb:disabled{opacity:.6}
+.an .disc.fail .pfb svg{width:14px;height:14px}
