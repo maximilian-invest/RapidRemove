@@ -213,6 +213,8 @@ function CustGroupRow({ g, j, f, ctx, selId, openOrder, isWork, rowsByOrder, ope
 
 /* Alle Bewertungen eines Kunden über alle seine Bewertungs-Aufträge (27.12.2026): offen · gelöscht · ohne Löschung. */
 const CR_OPEN = ["new", "working", "software", "sw_accepted"];
+/** Als gelöscht abgerechnet/vermerkt (auch ohne Partner-Aufgabe, z. B. Admin „als gelöscht vermerkt") – wie revState. */
+const billedSet = (o) => new Set([...(o.reviewsRemovedAll || []), ...(o.reviewsRemoved || [])].map((x) => (typeof x === "string" ? x : keyOf(x))));
 export function CustomerReviewsScreen({ ctx, id }) {
   const { orders, back, ptasks, openSheet, isDesk } = ctx;
   const o0 = orders.find((x) => x.id === id);
@@ -224,8 +226,10 @@ export function CustomerReviewsScreen({ ctx, id }) {
     const pt = (ptasks[o.id] || []).filter((t) => t.status !== "cancelled");
     const by = Object.fromEntries(pt.map((t) => [t.itemKey, t]));
     const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+    const billed = billedSet(o);
     return (o.reviewItems || []).map((it, i) => {
       const k = keyOf(it); const t = by[k];
+      if (billed.has(k) && !(t && t.status === "removed")) return { o, it, i, t, grp: "done", st: ["Gelöscht", "var(--success)"] };
       const grp = o.status === "storniert" ? "other" : t ? (t.status === "removed" ? "done" : CR_OPEN.includes(t.status) ? "open" : "other") : acc && !acc.has(k) ? "other" : "open";
       const st = o.status === "storniert" ? ["Auftrag storniert", "var(--g3)"] : t ? PS[t.status] || PS.new : acc && !acc.has(k) ? ["Abgelehnt (nicht angenommen)", "var(--g3)"] : ["Offen · nicht beim Partner", "var(--orange-800)"];
       return { o, it, i, t, grp, st };
@@ -816,7 +820,8 @@ function custRevCount(o, orders, ptasks) {
   for (const x of mine) {
     const by = Object.fromEntries(((ptasks || {})[x.id] || []).filter((t) => t.status !== "cancelled").map((t) => [t.itemKey, t]));
     const acc = x.reviewsAccepted ? new Set(x.reviewsAccepted.map(keyOf)) : null;
-    for (const it of x.reviewItems || []) { const t = by[keyOf(it)]; if (t && t.status === "removed") done++; else if (t ? CR_OPEN.includes(t.status) : !acc || acc.has(keyOf(it))) open++; }
+    const billed = billedSet(x);
+    for (const it of x.reviewItems || []) { const t = by[keyOf(it)]; if ((t && t.status === "removed") || billed.has(keyOf(it))) done++; else if (t ? CR_OPEN.includes(t.status) : !acc || acc.has(keyOf(it))) open++; }
   }
   return `${open} offen · ${done} gelöscht${mine.length > 1 ? ` · ${mine.length} Aufträge` : ""}`;
 }
