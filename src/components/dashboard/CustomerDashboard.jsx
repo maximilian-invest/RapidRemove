@@ -2401,7 +2401,7 @@ export default function CustomerDashboard() {
           <div className="ph-card">
             <b>{T("phT")}</b>
             <span>{phTxt(o.priceHold)}</span>
-            <p>{T("phP")}</p>
+            <p>{T("phHoldP")}</p>
             <button className="cta" disabled={busy === "ph" || !!adminView} onClick={() => acceptPrice(o)}>{busy === "ph" ? <Loader className="spin" /> : <Check />}{T("phBtn")}</button>
           </div>
         ) : null}
