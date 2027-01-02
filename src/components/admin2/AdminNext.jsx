@@ -11,12 +11,12 @@ import {
   MessageCircle as MsgCircle,
 } from "lucide-react";
 import {
-  fetchAdminData, fetchStripe, fetchTemplates, sendTemplate, setOrderStatus, setOrderAssignee, partnerTasks, partnerConfirmRemoved, partnerSettings, partnersList,
+  fetchAdminData, fetchStripe, fetchTemplates, sendTemplate, setOrderStatus, setOrderAssignee, orderSeenApi, partnerTasks, partnerConfirmRemoved, partnerSettings, partnersList,
   fetchReviewShots, reviewShotUrl, sendReviewsStorno, partnerOrderStatus, partnerWithdraw, partnerAssign, partnerRefundSettled, monitorList, monitorScan, monitorAction, monitorInform, monitorLookup, monitorAdd, monitorShotUrl,
 } from "@/lib/admin-api";
 import { FORM_QUESTIONS } from "@/lib/order-form";
 import { asset } from "@/lib/base";
-import { STAFF, staffOf, computeOffer, readTplUsage, bumpTplUsage, STORNO_KEYS, AUTO_KEYS, isOffen, revState, cur, payPrefOf, bucketsOf, orderParts, money, pendingWhy, SERVICE_L } from "./model";
+import { STAFF, staffOf, computeOffer, readTplUsage, bumpTplUsage, STORNO_KEYS, AUTO_KEYS, isOffen, revState, cur, payPrefOf, bucketsOf, orderParts, money, pendingWhy, SERVICE_L, acceptedKeys, lastOrderAt, isFresh } from "./model";
 import PaidCelebration from "./Celebrate";
 import { OrdersList, OrderDetail, ReviewsScreen, CustomerReviewsScreen, keyOf, freeItems, OrderInfoScreen, isPayOpen, RStars, rvStars } from "./OrdersScreens";
 import NewOrder from "./NewOrder";
@@ -212,6 +212,15 @@ export default function AdminNext() {
 
   /* ---- Aktionen (echte Backend-Calls wie im alten Admin) ---- */
   const patchOrder = (id, patch) => setOrders((os) => os.map((o) => (o.id === id ? { ...o, ...patch } : o)));
+  // Auftrag offen und sichtbar → Label „Neu" weg (am Server gemerkt). Fehlgeschlagen → beim nächsten Laden erneut.
+  const openId = tab === "orders" && stack.length > 1 ? stack[1].id : null;
+  React.useEffect(() => {
+    const o = openId && orders.find((x) => x.id === openId);
+    if (!o || !isFresh(o) || document.visibilityState !== "visible") return;
+    const at = new Date(lastOrderAt(o)).toISOString();
+    patchOrder(o.id, { adminSeenAt: at });
+    orderSeenApi(o.id, at).catch(() => {});
+  }, [openId, orders, now]); // eslint-disable-line react-hooks/exhaustive-deps
   /* „Als bezahlt markieren": erst speichern, dann Feier, dann gleitet der Auftrag aus „Zahlung offen".
      Lokal sofort wie nach dem nächsten Laden: Auftrag bezahlt, bei Bewertungen alle bis jetzt gelöschten als bezahlt
      (das Backend macht dasselbe in markOrderReviewsPaidManual). */
@@ -745,7 +754,7 @@ function Sheet({ ctx, sheet, close, tpls, sendTpl, assign, isDesk, orders, doSto
     // Dem Partner entzogen (Schlüssel umbenannt, origKey = Bewertung) – frei, bis sie wieder zugewiesen wird.
     const wt = it && !t ? (ptasks[o.id] || []).filter((x) => x.withdrawn && x.origKey === keyOf(it)).sort((a, b) => String(b.withdrawn).localeCompare(String(a.withdrawn)))[0] || null : null;
     const sh = (shots[o.id] && shots[o.id].shots || []).find((s) => s.idx === sheet.idx && s.status === "ok");
-    const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+    const acc = acceptedKeys(o);
     const dec = it && acc ? (acc.has(keyOf(it)) ? (it.old ? "Angenommen · älter 4 Wo." : "Angenommen") : "Abgelehnt") : null;
     const title = it ? (t ? t.code + " · " : "#" + (sheet.idx + 1) + " · ") + (it.name || "Bewertung") : "Profil";
     body = (

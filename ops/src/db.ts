@@ -719,6 +719,16 @@ export async function setOrderRawField(id: string, key: string, value: unknown):
   return (r.rowCount ?? 0) > 0;
 }
 
+/** Admin hat den Auftrag geöffnet: „gesehen bis" merken (Label „Neu"). Nie zurückdrehen. */
+export async function markOrderSeen(id: string, at: string): Promise<boolean> {
+  if (!pool || !id) return false;
+  const r = await pool.query(
+    `UPDATE orders SET raw = COALESCE(raw, '{}'::jsonb) || jsonb_build_object('adminSeenAt', $2::text)
+      WHERE id=$1 AND COALESCE((raw->>'adminSeenAt')::timestamptz, '-infinity') < $2::timestamptz`, [id, at]);
+  if (r.rowCount) bumpChange();
+  return (r.rowCount ?? 0) > 0;
+}
+
 /** Minimal-Infos zu einer Bestellung (für die öffentliche Fragebogen-Seite + Push-Texte). */
 export async function getOrderBasic(id: string): Promise<{ id: string; name: string | null; company: string | null; assignee: string | null; status: string | null; service: string | null; lang: string | null; form: unknown } | null> {
   if (!pool || !id) return null;
@@ -790,6 +800,7 @@ export async function reviewsForGamification(): Promise<ReviewsRow[]> {
 
 export async function listOrders(limit = 200): Promise<Record<string, unknown>[]> {
   if (!pool) return [];
+  // Reihenfolge nach letzter Beauftragung (Bestellung oder Nachbestellung) – sonst fiele eine Nachbestellung zu einem alten Auftrag aus dem Limit.
   // Mit Zahlungs-Aktivität pro Bestellung: Anzahl gesendeter Mahnungen + ob ein
   // Zahlungslink rausging (für den granularen Zahlungsstatus in der Übersicht).
   const r = await pool.query(
@@ -798,7 +809,7 @@ export async function listOrders(limit = 200): Promise<Record<string, unknown>[]
             (SELECT count(*) FROM events e WHERE e.order_id = o.id AND ((e.type = 'pay' AND e.title LIKE 'Zahlungslink%') OR (e.type = 'sms' AND e.detail ILIKE '%stripe.com%'))) AS paylink_count,
             (SELECT jsonb_build_object('until', p.until, 'reason', p.reason, 'since', p.created_at) FROM dun_pauses p
               WHERE p.email = lower(trim(o.email)) AND (p.until IS NULL OR p.until > now())) AS dun_pause
-       FROM orders o ORDER BY o.created_at DESC LIMIT $1`,
+       FROM orders o ORDER BY GREATEST(o.created_at, (o.raw->'reviewsAdded'->-1->>'at')::timestamptz) DESC LIMIT $1`,
     [limit],
   );
   return r.rows;

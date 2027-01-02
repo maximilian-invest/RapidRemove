@@ -119,6 +119,8 @@ function mapOrder(r) {
     verify: r.raw && r.raw.verify && typeof r.raw.verify === "object" ? r.raw.verify : null, // Inhaber-Nachweis (4–5 Sterne)
     reasons: r.raw && r.raw.reasons && typeof r.raw.reasons === "object" ? r.raw.reasons : null, // Gründe je Bewertung (Dashboard): pending/ok
     reasonsLog: r.raw && Array.isArray(r.raw.reasonsLog) ? r.raw.reasonsLog : [],
+    reviewsAdded: (r.raw && Array.isArray(r.raw.reviewsAdded)) ? r.raw.reviewsAdded : [], // Nachbestellungen [{ at, by, keys }]
+    adminSeenAt: (r.raw && r.raw.adminSeenAt) || null, // im Admin gesehen bis … (Label „Neu")
     reviewsAccepted: (r.raw && Array.isArray(r.raw.reviewsAccepted) && r.raw.reviewsAccepted.length) ? r.raw.reviewsAccepted.filter((it) => it && (it.url || (it.name && it.text))) : null,
     reviewsSoftware: (r.raw && Array.isArray(r.raw.reviewsSoftware)) ? r.raw.reviewsSoftware.filter((it) => it && (it.url || it.name)) : [],
     reviewsPayments: (r.raw && Array.isArray(r.raw.reviewsPayments)) ? r.raw.reviewsPayments : [],
@@ -718,6 +720,8 @@ async function adminPost(path, body) {
   if (!res.ok || !j.ok) throw new Error(j.error || ("HTTP " + res.status));
   return j;
 }
+/** Auftrag geöffnet → Label „Neu" weg (Team-weit). at = letzte Beauftragung, die dabei zu sehen war. */
+export const orderSeenApi = (orderId, at) => adminPost("/admin/order-seen", { orderId, at });
 export const partnersList = () => adminPost("/admin/partners");
 /** „Mit Google verbinden" (12/2026): Schalter + Einrichtungsstand; Link zum einmaligen Verbinden des RapidRemove-Google-Kontos. */
 export const gbpInfo = () => adminPost("/admin/gbp/info");

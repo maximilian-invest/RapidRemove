@@ -6,7 +6,7 @@ import {
   AlarmClock, UserPlus, Mail, Store, MessageSquareText, MessageCircle, Phone, StarOff, Ban, Receipt,
   CheckCircle2, XCircle, CreditCard, Loader, MapPin, X, RotateCcw, Undo2, Redo2, Plus, Star, LayoutDashboard, Percent, RefreshCw, Layers, ShieldCheck, CalendarClock, List as ListIcon, ClipboardList, Image as ImageIcon, Download, KeyRound, AlertTriangle,
 } from "lucide-react";
-import { ST, inTile, IMG, typeOf, ageMin, fmtAge, isLate, orderMoney, avatarOf, staffOf, SERVICE_L, payPrefOf, computeOffer, money, cur, revState, bucketsOf, mainBucket, isOpenB, aboOf, orderParts, pendingWhy, orderTotal } from "./model";
+import { ST, inTile, IMG, typeOf, ageMin, fmtAge, isLate, orderMoney, avatarOf, staffOf, SERVICE_L, payPrefOf, computeOffer, money, cur, revState, bucketsOf, mainBucket, isOpenB, aboOf, orderParts, pendingWhy, orderTotal, acceptedKeys, lastOrderAt, isFresh } from "./model";
 import { SourceTag } from "./Source";
 /* Direktlink zum Google-Profil des Auftrags (Maps-Link, sonst Place-ID, sonst Suche nach Name + Adresse). */
 const profileHref = (o) => o.mapsUri
@@ -70,8 +70,8 @@ export function OrdersList({ ctx }) {
   const ql = f.q.trim().toLowerCase();
   const list = base.filter(inScope).filter((x) => !f.tile || inTile(f.tile, x.bs))
     .filter((x) => !ql || `${x.o.name} ${x.o.id} ${x.o.email} ${x.o.company} ${x.o.profile}`.toLowerCase().includes(ql))
-    // Zahlung offen / Inkasso: zuletzt fällig gewordene zuerst (kürzeste Wartezeit oben); sonst neueste Bestellung zuerst.
-    .sort((a, b) => (f.tile === "pay" || f.tile === "inkasso" ? a.m - b.m : (new Date(b.o.createdAt || 0) - new Date(a.o.createdAt || 0))));
+    // Zahlung offen / Inkasso: zuletzt fällig gewordene zuerst (kürzeste Wartezeit oben); sonst letzte Beauftragung (Bestellung oder Nachbestellung) zuerst.
+    .sort((a, b) => (f.tile === "pay" || f.tile === "inkasso" ? a.m - b.m : lastOrderAt(b.o) - lastOrderAt(a.o)));
   // Zähler ohne Testbestellungen.
   const real = enriched.filter((x) => !x.o.test);
   const newO = real.filter((x) => x.bs.includes("new"));
@@ -164,7 +164,7 @@ export function OrdersList({ ctx }) {
           <React.Fragment key={o.id}>
           <button type="button" className={"ord" + (selId === o.id ? " sel" : "") + (ctx.leaving && ctx.leaving[o.id] ? " paidout" : "")} style={{ "--pi": Math.min(j, 10) }} onClick={() => openOrder(o.id)}>
             <Avatar o={o} />
-            <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b><span className="p">{dueView ? <>{money(r.unpaidAmt, cur(o))}<small className="pof"> offen</small></> : orderMoney(o)}</span></span>
+            <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b>{isFresh(o) ? <span className="ktag knew">Neu</span> : null}<span className="p">{dueView ? <>{money(r.unpaidAmt, cur(o))}<small className="pof"> offen</small></> : orderMoney(o)}</span></span>
               <span className="l2">{o.payFail ? <span className="ktag kfail" title={payFailTitle(o)}><AlertTriangle />Abbuchung fehlgeschlagen</span> : null}<KTag o={o} />{o.pay === "paid" && (b === "new" || b === "work") ? <span className="ktag kpaid" title="Bereits bezahlt – Status prüfen">Bezahlt</span> : null}{payPrefOf(o) ? <span className="ktag kd" title={(o.prepay ? "Vorauszahlung per " : "Will per ") + payPrefOf(o) + " zahlen"}>−{String(o.payPct || 10).replace(".", ",")} %{o.prepay ? " vorab" : ""}</span> : null}{aboOf(o) ? <span className="ktag kabo" title={aboOf(o).label + (aboOf(o).price ? " · " + aboOf(o).price : "")}><ShieldCheck />{aboOf(o).short}</span> : null}{bs.map((x) => <span key={x} className={"dt d-" + x} />)}{bsLabel(bs)}{bs.includes("nopm") ? <small className="pwhy"> ({pendingWhy(o).join(", ")})</small> : null} · <span className={isLate(b, m) ? "late" : ""}>{fmtAge(m)}</span>
                 {r ? <> · <b className="rvp">{r.removed}/{r.total} gelöscht</b>{r.unpaidN && !dueView ? <> · <b className="rvo">{money(r.unpaidAmt, cur(o))} offen</b></> : null}</> : o.service === "reviews" ? <> · {(o.reviewItems || []).length} Bew.</> : null}</span>
               {o.addr ? <span className="l3">{profLoc(o)}</span> : null}</span>
@@ -182,12 +182,13 @@ export function OrdersList({ ctx }) {
   );
 }
 
-/* Mehrere Bewertungs-Aufträge eines Kunden als eine Zeile (27.12.2026). Klick öffnet den dringendsten Auftrag;
+/* Mehrere Bewertungs-Aufträge eines Kunden als eine Zeile (27.12.2026). Klick öffnet den neuesten ungesehenen, sonst den dringendsten Auftrag;
    dort zeigt „Bewertungen ansehen" alle Bewertungen des Kunden über alle Aufträge. */
 const ST_ORDER = ["new", "work", "nopm", "pay", "inkasso", "deleted", "cancel"];
 function CustGroupRow({ g, j, f, ctx, selId, openOrder, isWork, rowsByOrder, opened, setOpened, sc, now }) {
   const lead = g.reduce((a, x) => (x.m > a.m ? x : a), g[0]);
   const o = lead.o; const c = cur(o);
+  const fresh = g.filter((x) => isFresh(x.o)).sort((a, b) => lastOrderAt(b.o) - lastOrderAt(a.o))[0];
   const sum = g.reduce((t, x) => t + (Number(orderTotal(x.o)) || 0), 0);
   const bsAll = ST_ORDER.filter((k) => g.some((x) => x.bs.includes(k)));
   const rr = g.map((x) => x.r).filter(Boolean);
@@ -199,9 +200,9 @@ function CustGroupRow({ g, j, f, ctx, selId, openOrder, isWork, rowsByOrder, ope
   const rows = isWork ? g.flatMap((x) => rowsByOrder[x.o.id] || []) : [];
   return (
     <React.Fragment>
-      <button type="button" className={"ord" + (g.some((x) => x.o.id === selId) ? " sel" : "")} style={{ "--pi": Math.min(j, 10) }} onClick={() => openOrder(o.id)}>
+      <button type="button" className={"ord" + (g.some((x) => x.o.id === selId) ? " sel" : "")} style={{ "--pi": Math.min(j, 10) }} onClick={() => openOrder((fresh || lead).o.id)}>
         <Avatar o={o} />
-        <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b><span className="p">{unpaidN && (f.tile === "pay" || f.tile === "inkasso") ? <>{money(unpaidAmt, c)}<small className="pof"> offen</small></> : money(sum, c)}</span></span>
+        <span className="t"><span className="l1"><b>{o.name || o.company || o.email || o.id}</b>{fresh ? <span className="ktag knew">Neu</span> : null}<span className="p">{unpaidN && (f.tile === "pay" || f.tile === "inkasso") ? <>{money(unpaidAmt, c)}<small className="pof"> offen</small></> : money(sum, c)}</span></span>
           <span className="l2">{fail ? <span className="ktag kfail" title={payFailTitle(fail.o)}><AlertTriangle />Abbuchung fehlgeschlagen</span> : null}<KTag o={o} /><span className="ktag kgrp" title={g.map((x) => x.o.id).join(", ")}>{g.length} Aufträge</span>{bsAll.map((x) => <span key={x} className={"dt d-" + x} />)}{bsLabel(bsAll)} · <span className={isLate(lead.b, lead.m) ? "late" : ""}>{fmtAge(lead.m)}</span>
             {total ? <> · <b className="rvp">{removed}/{total} gelöscht</b>{unpaidN ? <> · <b className="rvo">{money(unpaidAmt, c)} offen</b></> : null}</> : <> · {nRev} Bew.</>}</span>
           {o.addr ? <span className="l3">{profLoc(o)}</span> : null}</span>
@@ -225,7 +226,7 @@ export function CustomerReviewsScreen({ ctx, id }) {
   const rows = mine.flatMap((o) => {
     const pt = (ptasks[o.id] || []).filter((t) => t.status !== "cancelled");
     const by = Object.fromEntries(pt.map((t) => [t.itemKey, t]));
-    const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+    const acc = acceptedKeys(o);
     const billed = billedSet(o);
     return (o.reviewItems || []).map((it, i) => {
       const k = keyOf(it); const t = by[k];
@@ -697,7 +698,7 @@ export const freeItems = (o, pt, keys) => {
   const items = (o && o.reviewItems) || [];
   const active = new Set((pt || []).filter((t) => t.status !== "cancelled").map((t) => t.itemKey));
   const wd = Object.fromEntries(withdrawnFree(pt).map((t) => [t.origKey, t]));
-  const acc = o && o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+  const acc = acceptedKeys(o);
   return items.map((it) => ({ it, key: keyOf(it), wt: wd[keyOf(it)] || null }))
     .filter((x) => !active.has(x.key) && (keys ? keys.includes(x.key) : !acc || acc.has(x.key)));
 };
@@ -728,7 +729,7 @@ export function ReviewsScreen({ ctx, id, focus }) {
   }, [o, fTasks, fCodes]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!o) return <Nav back={back} isDesk={isDesk} />;
   const items = o.reviewItems || [];
-  const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOf)) : null;
+  const acc = acceptedKeys(o);
   const ptBy = Object.fromEntries((ptasks[o.id] || []).map((t) => [t.itemKey, t]));
   const wdBy = Object.fromEntries(withdrawnFree(ptasks[o.id] || []).map((t) => [t.origKey, t])); // dem Partner entzogen, wieder frei
   const sh = shots[o.id] || null;
@@ -819,7 +820,7 @@ function custRevCount(o, orders, ptasks) {
   let open = 0, done = 0;
   for (const x of mine) {
     const by = Object.fromEntries(((ptasks || {})[x.id] || []).filter((t) => t.status !== "cancelled").map((t) => [t.itemKey, t]));
-    const acc = x.reviewsAccepted ? new Set(x.reviewsAccepted.map(keyOf)) : null;
+    const acc = acceptedKeys(x);
     const billed = billedSet(x);
     for (const it of x.reviewItems || []) { const t = by[keyOf(it)]; if ((t && t.status === "removed") || billed.has(keyOf(it))) done++; else if (t ? CR_OPEN.includes(t.status) : !acc || acc.has(keyOf(it))) open++; }
   }

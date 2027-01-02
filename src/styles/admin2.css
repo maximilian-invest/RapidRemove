@@ -1084,3 +1084,7 @@
 .an .amrv svg{width:16px;height:16px;flex:none}
 .an .amrv span{flex:1;font-weight:400;opacity:.75;font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an .ktag.kgrp{background:#efe9ff;color:#5b21b6;font-weight:600}
+
+/* Label „Neu" (02.01.2027): neue Bestellung/Nachbestellung, bis der Auftrag geöffnet wurde */
+.an .ktag.knew{background:#ea580c;color:#fff;font-weight:700}
+.an .ord .l1 .knew{margin:0;align-self:center}

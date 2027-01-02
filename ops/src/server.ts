@@ -10,7 +10,7 @@ import { sendMail } from "./mailer";
 import stripeWebhook from "./webhooks/stripe";
 import { registerOffers, initOffers, offerTick, offerForOrder, markOfferAccepted } from "./offers";
 import { registerCampaign, campaignTick } from "./campaign";
-import { initDb, dbReady, insertOrder, upsertCheck, setCheckExit, linkCheck, listOrders, listChecks, dbCounts, insertEvent, listEvents, listEventsByEmail, getEventEmail, updateOrderStatus, correctOrderPayment, markOrderPaidById, setOrderForm, setOrderAssignee, getOrderBasic, savePushSubscription, listPushSubscriptions, deletePushSubscription, wipeOrderData, wipeChecks, listRedirects, listEnabledRedirects, upsertRedirect, deleteRedirect, deletionsForGamification, reviewsForGamification, getTemplateOverrides, saveTemplateOverride, setCheckEmail, markCheckEnriched, markCheckRueckgewinnung, setOrderRawField, reportStats, changeVersion } from "./db";
+import { initDb, dbReady, insertOrder, upsertCheck, setCheckExit, linkCheck, listOrders, markOrderSeen, listChecks, dbCounts, insertEvent, listEvents, listEventsByEmail, getEventEmail, updateOrderStatus, correctOrderPayment, markOrderPaidById, setOrderForm, setOrderAssignee, getOrderBasic, savePushSubscription, listPushSubscriptions, deletePushSubscription, wipeOrderData, wipeChecks, listRedirects, listEnabledRedirects, upsertRedirect, deleteRedirect, deletionsForGamification, reviewsForGamification, getTemplateOverrides, saveTemplateOverride, setCheckEmail, markCheckEnriched, markCheckRueckgewinnung, setOrderRawField, reportStats, changeVersion } from "./db";
 import { renderTemplate, editableFields } from "./renderTemplate";
 import { normalizeWebsite, scanWebsiteEmails, pickBestEmail, startLeadEnrichWorker } from "./leadEnrich";
 import { buildBoard, buildReviewsBoard, personStats, rankInfo, PEOPLE, DELETION_SERVICES, type Assignee } from "./gamification";
@@ -1564,6 +1564,17 @@ app.post("/admin/check-enrich-mark", async (req, reply) => {
   if (!id) return reply.code(400).send({ ok: false, error: "checkId erforderlich" });
   if (!dbReady()) return reply.code(503).send({ ok: false, error: "keine DB verbunden" });
   await markCheckEnriched(id, null);
+  return { ok: true };
+});
+
+// Admin: Auftrag geöffnet → Label „Neu" weg. at = letzte Beauftragung, die der Admin gesehen hat (spätere bleiben „Neu").
+app.post("/admin/order-seen", async (req, reply) => {
+  const b = (req.body || {}) as Record<string, unknown>;
+  if (!ADMIN_TOKEN || String(b.token || "") !== ADMIN_TOKEN) return reply.code(401).send({ ok: false, error: "unauthorized" });
+  const id = clip(b.orderId, 40), t = Date.parse(String(b.at || ""));
+  if (!id || !Number.isFinite(t)) return reply.code(400).send({ ok: false, error: "orderId und at erforderlich" });
+  if (!dbReady()) return reply.code(503).send({ ok: false, error: "keine DB verbunden" });
+  await markOrderSeen(id, new Date(Math.min(t, Date.now())).toISOString());
   return { ok: true };
 });
 

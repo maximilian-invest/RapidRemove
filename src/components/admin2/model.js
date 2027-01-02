@@ -56,6 +56,19 @@ export const expressOk = (t) => !!(t && t.express && t.express.at && t.removed) 
 const reviewDiscountPct = (n) => (n >= 10 ? 30 : n >= 5 ? 15 : n >= 3 ? 10 : 0);
 export const rvKey = (it) => it.url || ((it.name || "") + "|" + (it.text || ""));
 
+/* ---- Label „Neu" (02.01.2027): neue Bestellung ODER Nachbestellung, bis der Auftrag im Admin geöffnet wurde ----
+ * Gespeichert wird „gesehen bis" am Auftrag (raw.adminSeenAt) → gilt auf allen Geräten. Ältere Aufträge: nie „Neu". */
+const FRESH_SINCE = Date.parse("2027-01-02T00:00:00+01:00");
+const ms = (v) => (v ? new Date(v).getTime() || 0 : 0);
+/** Wann wurde diese Bewertung beauftragt? Nachbestellung → deren Zeitpunkt, sonst Eingang des Auftrags. */
+export const itemOrderedAt = (o, key) => (o.reviewsAdded || []).reduce((t, a) => (a && Array.isArray(a.keys) && a.keys.includes(key) ? Math.max(t, ms(a.at)) : t), ms(o.createdAt));
+/** Letzte Beauftragung: Eingang des Auftrags oder letzte Nachbestellung. */
+export const lastOrderAt = (o) => (o.reviewsAdded || []).reduce((t, a) => Math.max(t, ms(a && a.at)), ms(o.createdAt));
+export const isFreshAt = (o, at) => o.status !== "storniert" && at >= FRESH_SINCE && at > ms(o.adminSeenAt);
+export const isFresh = (o) => isFreshAt(o, lastOrderAt(o));
+/** Angenommene Bewertungen (null = keine Startbestätigung). Nachbestellte kamen danach dazu und gelten nicht als abgelehnt. */
+export const acceptedKeys = (o) => (o && o.reviewsAccepted ? new Set([...o.reviewsAccepted.map(rvKey), ...(o.reviewsAdded || []).flatMap((a) => (a && a.keys) || [])]) : null);
+
 /** null bei Profil-Aufträgen bzw. wenn (noch) nichts beim Partner liegt. */
 export function revState(o, tasks) {
   if (!o || o.service !== "reviews") return null;
@@ -84,7 +97,7 @@ export function revState(o, tasks) {
   const chatPct = payPct ? 0 : Math.max(0, Math.min(10, Math.round(Number(o.chatPct) || 0)));
   const pct = Math.max(reviewDiscountPct(items.length), chatPct);
   const c = { removed: 0, open: 0, working: 0, waiting: 0, software: 0, notPossible: 0, free: 0 };
-  const accKeys = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(rvKey)) : null;
+  const accKeys = acceptedKeys(o);
   const unpaid = [];
   let started = o.status !== "new";
   for (const it of items) {

@@ -10,7 +10,7 @@
  * Kleine Pakete nacheinander (Server-Browser schafft 2 gleichzeitig) → Fortschritt. */
 import React from "react";
 import { ScanSearch, Zap, CheckCircle2, Eye, HelpCircle, Square, ShieldCheck, Store, ExternalLink, ChevronDown } from "lucide-react";
-import { fmtAge, SERVICE_L, orderMoney } from "./model";
+import { fmtAge, SERVICE_L, orderMoney, acceptedKeys, itemOrderedAt, isFreshAt, isFresh } from "./model";
 import { partnerScan } from "@/lib/admin-api";
 import { openGoogleLink } from "@/lib/open-google";
 
@@ -31,9 +31,8 @@ export const scannable = (r) => r.kind === "review" && !!(r.it && r.it.url || r.
 /** Offene Bewertungen eines Auftrags: jede eingereichte (bzw. angenommene) Bewertung, die weder gelöscht noch abgerechnet ist. */
 export function reviewRowsOf(o, tasks, now) {
   if (!o || o.service !== "reviews") return [];
-  const created = o.createdAt ? new Date(o.createdAt).getTime() : null;
   const items = o.reviewItems || [];
-  const acc = o.reviewsAccepted ? new Set(o.reviewsAccepted.map(keyOfItem)) : null;
+  const acc = acceptedKeys(o);
   const billed = new Set([...(o.reviewsRemovedAll || []), ...(o.reviewsRemoved || [])].map(keyOfItem));
   const byKey = new Map((tasks || []).filter((t) => t.status !== "cancelled").map((t) => [t.itemKey, t]));
   const out = [];
@@ -44,9 +43,10 @@ export function reviewRowsOf(o, tasks, now) {
     if (o.reviewsTooOld && o.reviewsTooOld[key]) return; // automatisch storniert (bearbeitet, ursprünglich zu alt)
     const t = byKey.get(key) || null;
     if (t && (t.status === "removed" || t.paid || t.test)) return;
+    const created = itemOrderedAt(o, key) || null; // Nachbestellung: eigener Zeitpunkt
     const days0 = it.days !== null && it.days !== undefined && it.days !== "" && Number.isFinite(Number(it.days)) ? Number(it.days) : null;
     const age = days0 == null || !created ? null : days0 + Math.floor((now - created) / DAY); // Alter der Bewertung heute
-    out.push({ k: t ? "t" + t.id : "i" + o.id + "#" + idx, kind: "review", o, it, idx, t, age, created, stars: Math.round(Number(it.rating || (t && t.rating)) || 0) });
+    out.push({ k: t ? "t" + t.id : "i" + o.id + "#" + idx, kind: "review", o, it, idx, t, age, created, fresh: isFreshAt(o, created || 0), stars: Math.round(Number(it.rating || (t && t.rating)) || 0) });
   });
   return out;
 }
@@ -55,7 +55,7 @@ export function reviewRowsOf(o, tasks, now) {
 export function flatRows(orders, ptasks, now) {
   const out = [];
   for (const o of orders) {
-    if (o.service !== "reviews") { out.push({ k: "p" + o.id, kind: "profile", o, created: o.createdAt ? new Date(o.createdAt).getTime() : null, age: null }); continue; }
+    if (o.service !== "reviews") { out.push({ k: "p" + o.id, kind: "profile", o, created: o.createdAt ? new Date(o.createdAt).getTime() : null, age: null, fresh: isFresh(o) }); continue; }
     out.push(...reviewRowsOf(o, ptasks[o.id], now));
   }
   return out;
@@ -157,7 +157,7 @@ export function FlatRow({ r, j, now, sc, openOrder, Avatar, RStars, compact, toa
           <Avatar o={o} />
           <span className="t">
             <span className="l1"><b>{o.profile || o.company || o.name || o.email}</b></span>
-            <span className="l2"><span className="ktag kp"><Store />Profil</span><span className="rv">{SERVICE_L[o.service] || o.service}</span></span>
+            <span className="l2">{r.fresh ? <span className="ktag knew">Neu</span> : null}<span className="ktag kp"><Store />Profil</span><span className="rv">{SERVICE_L[o.service] || o.service}</span></span>
             <span className="l3"><span>{o.name && o.name !== (o.profile || o.company) ? o.name + " · " : ""}bestellt {fmtD(r.created)}</span><span className="ps w"><span className="dt" />In Bearbeitung</span></span>
           </span>
         </button>
@@ -182,7 +182,7 @@ export function FlatRow({ r, j, now, sc, openOrder, Avatar, RStars, compact, toa
         {compact ? null : <button type="button" className="orv-av" onClick={() => openOrder(o.id)} title="Auftrag öffnen"><Avatar o={o} /></button>}
         <span className="t">
           {compact ? null : <button type="button" className="l1 lnk" onClick={() => openOrder(o.id)} title="Auftrag öffnen"><b>{o.profile || o.company || o.name}</b></button>}
-          <span className="l2"><RvLink r={r} toast={toast}>{name}</RvLink><RStars n={r.stars} />{t ? <span className="cd">{t.code}</span> : null}</span>
+          <span className="l2">{r.fresh ? <span className="ktag knew">Neu</span> : null}<RvLink r={r} toast={toast}>{name}</RvLink><RStars n={r.stars} />{t ? <span className="cd">{t.code}</span> : null}</span>
           {meta}
         </span>
       </div>
